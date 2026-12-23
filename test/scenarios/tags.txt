@@ -1,0 +1,96 @@
+$ git init -q p && cd p && echo a > a.txt && git add . && git commit -qm one
+-C p repo create tags --push
+$ sleep 1
+-C p tag list
+-C p tag create v1
+-C p tag create v1
+$ sleep 1
+-C p tag create v2 --body "The second"
+$ sleep 1
+E From the editor\n\n**bold**
+-C p tag create v3 --body
+-C p tag create v4 --branch nothing
+-C p tag list
+-C p tag list --page 2
+-C p tag view v1
+-C p tag view v2
+-C p tag view v3
+-C p tag view nothing
+-C p tag delete v1
+-C p tag delete v1
+tag list
+tag list --repo drew/tags
+release list -r drew/tags
+release create First -r drew/tags
+release create First -r drew/tags --tag v2 --create-tag
+release create First -r drew/tags --tag v2 --body "Some **notes**"
+release create Second -r drew/tags --create-tag --draft --body
+release create Third -r drew/tags --create-tag t3 --prerelease --attach p/a.txt --attach p/a.txt:other.txt
+release create Fourth -r drew/tags --create-tag t4 --attach nothing.txt
+release list -r drew/tags
+release list -r drew/tags --include-draft --include-prerelease
+release view First -r drew/tags
+release view Third -r drew/tags
+release view v2 --by-tag -r drew/tags
+release view Nothing -r drew/tags
+release edit First -r drew/tags --rename 1st --body
+release view 1st -r drew/tags
+release edit 1st -r drew/tags --draft true
+release list -r drew/tags --include-draft
+release asset create 1st p/a.txt -r drew/tags
+release asset create 1st p/a.txt named.txt -r drew/tags
+release view 1st -r drew/tags
+release asset download 1st named.txt -r drew/tags
+$ cat named.txt
+release asset download 1st named.txt -r drew/tags
+release asset download 1st named.txt -r drew/tags -o out.txt
+release asset download 1st nosuch -r drew/tags
+release asset download Third source.zip -r drew/tags
+$ unzip -l source.zip | tail -3
+release asset delete 1st named.txt -r drew/tags
+release asset delete 1st named.txt -r drew/tags
+release browse -r drew/tags
+release browse Third -r drew/tags
+release delete 1st -r drew/tags
+release delete t3 --by-tag -r drew/tags
+release delete Nothing -r drew/tags
+release list -r drew/tags --include-draft --include-prerelease
+milestone search -r drew/tags
+milestone create -r drew/tags M1 open
+milestone create -r drew/tags M2 closed -d "About **M2**"
+milestone create -r drew/tags M3 open -d
+milestone search -r drew/tags
+milestone search -r drew/tags --state all
+milestone view -r drew/tags M2
+milestone view -r drew/tags Nothing
+milestone edit -r drew/tags M1 --new-title M9 --description new --state closed
+milestone view -r drew/tags M9
+milestone delete -r drew/tags M9
+milestone delete -r drew/tags M9
+wiki contents -r drew/tags
+$ curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: token $(sed -n 's/.*token": "\([0-9a-f]*\)".*/\1/p' ~/.local/share/forgejo-cli/keys.json)" -H 'Content-Type: application/json' -d '{"title":"Home page","content_base64":"IyBUaXRsZQoKU29tZSB0ZXh0Lgo="}' {B}/api/v1/repos/drew/tags/wiki/new
+wiki contents -r drew/tags
+wiki view "Home page" -r drew/tags
+wiki view Nothing -r drew/tags
+wiki browse "Home page" -r drew/tags
+wiki clone -r drew/tags
+wiki clone -r drew/tags --path w2
+$ ls tags-wiki w2
+wiki contents
+actions tasks -r drew/tags
+actions variables list -r drew/tags
+actions variables create ONE 1 -r drew/tags
+actions variables create ONE 2 -r drew/tags
+actions variables create ONE 3 --force -r drew/tags
+actions variables create TWO -r drew/tags
+actions variables list -r drew/tags
+actions variables list --verbose -r drew/tags
+actions variables delete ONE -r drew/tags
+actions variables delete ONE -r drew/tags
+actions secrets list -r drew/tags
+actions secrets create S1 abc -r drew/tags
+actions secrets list -r drew/tags
+actions secrets delete S1 -r drew/tags
+actions secrets delete S1 -r drew/tags
+actions dispatch build.yml main -r drew/tags
+actions tasks

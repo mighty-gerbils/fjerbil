@@ -1,0 +1,106 @@
+$ git init -q p && cd p && seq 30 > a.txt && git add . && git commit -qm "first"
+-C p repo create prs --push
+$ sleep 1
+pr search -r drew/prs
+-C p pr view
+$ cd p && git checkout -qb topic && echo new >> a.txt && git commit -qam "Add a line" && git push -qu origin topic
+-C p pr view
+-C p pr create "WIP: Topic" --body "What it **does**"
+-C p pr create "Again" --body "x"
+-C p pr create --autofill
+-C p pr view
+-C p pr view body
+-C p pr view files
+-C p pr view commits
+-C p pr view commits --oneline
+-C p pr view diff
+-C p pr view diff --patch
+-C p pr view diff --editor
+-C p pr view labels
+-C p pr view comments
+-C p pr view comment 0
+-C p pr view assignees
+-C p pr status
+pr view drew/prs#1
+issue view drew/prs#1
+pr view drew/prs#9
+$ cd p && git checkout -q main && git checkout -qb two && echo x > x.txt && git add . && printf 'Two: one\n\nWith a body\nof two lines\n' | git commit -qF - && echo y > y.txt && git add . && git commit -qm "Two: two" && git push -qu origin two
+E Edited body
+-C p pr create "Second"
+$ cd p && git checkout -q main && git checkout -qb three && echo x > z.txt && git add . && git commit -qm "Three" -m "Its body" && git push -qu origin three
+-C p pr create --autofill
+-C p pr view
+pr create "By name" -r drew/prs --head three --base two --body b
+pr create "No such" -r drew/prs --head nosuch --base main --body b
+pr create -r drew/prs --head two --web
+pr create "Up" -r drew/prs --head two --base ^ --body b
+pr search -r drew/prs
+pr search -r drew/prs --state all --all
+pr search -r drew/prs -q Topic
+pr comment drew/prs#1 "Looks good"
+pr view drew/prs#1 comments
+pr edit drew/prs#1 title "Topic"
+pr edit drew/prs#1 body "Changed"
+repo labels -r drew/prs create bug ff0000
+-C p pr edit --help
+pr edit drew/prs#1 labels --add bug
+pr view drew/prs#1 labels
+milestone create -r drew/prs M1 open
+pr edit drew/prs#1 milestone M1
+pr edit drew/prs#1 milestone --unset
+pr assign drew/prs#1 ann
+pr unassign drew/prs#1 ann
+pr depend add drew/prs#1 2
+pr depend list drew/prs#1
+pr block list drew/prs#2
+pr depend remove drew/prs#1 2
+pr status drew/prs#1
+pr review drew/prs#1
+pr review drew/prs#1 request --reviewers ann
+pr review drew/prs#1 list
+$ curl -s -o /dev/null -w '%{http_code}\n' -u ann:password1 -H 'Content-Type: application/json' -d '{"event":"REQUEST_CHANGES","body":"Not **yet**","comments":[{"path":"a.txt","new_position":31,"body":"Why this?"}]}' {B}/api/v1/repos/drew/prs/pulls/1/reviews
+pr review drew/prs#1 list
+pr review drew/prs#1 list --comments
+pr review drew/prs#1 list --all
+$ S=$(cd p && git rev-parse topic); for s in success pending failure warning; do curl -s -o /dev/null -w '%{http_code}\n' -u drew:password1 -H 'Content-Type: application/json' -d "{\"state\":\"$s\",\"context\":\"ci/$s\"}" {B}/api/v1/repos/drew/prs/statuses/$S; done
+pr status drew/prs#1
+pr browse drew/prs#1
+-C p pr browse
+$ cd p && git checkout -q main && echo dirty >> a.txt
+-C p pr checkout 1
+$ cd p && git checkout -q a.txt
+-C p pr checkout 1
+$ cd p && git status -sb && git log --oneline
+-C p pr checkout 1
+-C p pr checkout 2 mybranch
+-C p pr checkout ^1
+-C p pr checkout 99
+$ cd p && git branch
+pr merge drew/prs#1 --title "Merged" --method rebase
+pr merge drew/prs#1 --title "Merged" --message "Its message" --delete
+pr merge drew/prs#1
+pr view drew/prs#1
+pr status drew/prs#1
+pr status drew/prs#1 --wait
+pr merge drew/prs#2 --method squash
+pr close drew/prs#3 -w "No longer needed"
+pr view drew/prs#3
+$ sleep 1; cd p && git checkout -q main && git pull -q && git log --format=%s
+$ cd p && git checkout -qb agit && echo q > q.txt && git add . && git commit -qm "Agit one"
+< no
+-C p pr create "By agit" --agit --body "Its body"
+< ?\nyes
+-C p pr create "By agit" --agit --body "Its body"
+$ cd p && git config --get-regexp 'branch.agit.*|push.default'
+-C p pr view
+$ cd p && git checkout -q --detach
+-C p pr view
+@ ann
+repo fork drew/prs
+repo clone ann/prs f
+$ cd f && git checkout -qb mine && echo f > f.txt && git add . && git commit -qm "From a fork" && git push -qu origin mine
+-C f pr create "Fork" --base ^ --body "from ann"
+-C f pr create "Fork" --base ^main --autofill
+-C f pr view
+-C f pr checkout ^2
+pr search

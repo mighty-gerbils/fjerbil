@@ -1,0 +1,12 @@
+name: Pull
+about: For pull requests
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: Why
+  - type: checkboxes
+    attributes:
+      label: Checks
+      options:
+        - label: Tests pass

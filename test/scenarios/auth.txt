@@ -1,0 +1,46 @@
+@ -
+auth list
+auth use-ssh
+auth login
+auth logout nowhere.example
+auth add-token abc
+auth list
+auth add-token abc
+whoami
+$ sed 's/"token": *"[^"]*"/T/' ~/.local/share/forgejo-cli/keys.json
+auth use-ssh
+auth use-ssh
+auth use-ssh true
+$ cat ~/.local/share/forgejo-cli/keys.json
+auth use-ssh false
+auth use-ssh false
+auth logout localhost:{P}
+auth list
+< abc
+auth add-token
+-H other.example:1 auth add-token zzz
+auth list
+$ cat ~/.local/share/forgejo-cli/keys.json
+$ mkdir -p ~/.config/forgejo-cli && printf '# mine\nhost.example\n' > ~/.config/forgejo-cli/client_ids
+auth login
+$ echo 'not json' > ~/.local/share/forgejo-cli/keys.json
+auth list
+@ drew
+$ echo > /dev/null
+repo create keyed
+auth logout localhost:{P}
+$ echo '{"hosts":{},"aliases":{},"default_ssh":[]}' > ~/.local/share/forgejo-cli/keys.json
+$ git init -q p && cd p && git remote add a http://localhost:{P}/drew/keyed && git remote add b http://other.example/x/y
+-C p repo view
+$ cd p && git -c user.name=x commit -q --allow-empty -m x
+-C p repo view
+-C p repo view --remote a
+-C p repo view --remote nosuch
+-C p -H localhost:{P} repo view
+-C p -H {B} repo view
+-C p -H {B} issue search
+repo view --remote a
+$ cd p && git config remote.a.url git@localhost:drew/keyed.git
+-C p repo view --remote a
+$ cd p && git config remote.a.url nonsense
+-C p repo view --remote a

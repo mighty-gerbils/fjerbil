@@ -1,0 +1,12 @@
+---
+name: Small
+about: A small one
+body:
+- type: dropdown
+  attributes:
+    label: Must be several
+    multiple: true
+    options: [a, b]
+  validations: {required: true}
+- type: input
+  attributes: {label: Free}

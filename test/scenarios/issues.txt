@@ -1,0 +1,102 @@
+repo create issues
+issue search -r drew/issues
+issue templates -r drew/issues
+issue create "No body given" -r drew/issues --body "The *body* of it\n\nwith https://example.com/a-long-address-that-goes-on and more words so that the line has to be wrapped somewhere in the middle" --no-template
+issue create "First" -r drew/issues --body "The body"
+E Written in the editor\n\n- a\n- b
+issue create "Second" -r drew/issues
+$ echo "from a file" > body.txt
+issue create "Third" -r drew/issues --body-file body.txt
+issue create "Fourth" -r drew/issues --body-file nothing.txt
+< from stdin\nsecond line
+issue create "Fifth" -r drew/issues --body-file -
+issue create "Sixth" -r drew/issues --template nothing --body x
+issue create --web -r drew/issues
+issue create "Milestoned" -r drew/issues --body x --milestone Nothing
+issue search -r drew/issues
+issue search -r drew/issues --all
+issue search -r drew/issues --page 2
+issue search -r drew/issues -q First
+issue search -r drew/issues --state closed
+issue view drew/issues#1
+issue view drew/issues#2 body
+issue view drew/issues#3 comments
+issue view drew/issues#999
+issue view 1
+issue comment drew/issues#1 "A comment with `code`"
+issue comment drew/issues#1 --body-file body.txt
+issue comment drew/issues#1
+issue view drew/issues#1 comments
+issue view drew/issues#1 comment 0
+issue view drew/issues#1 comment 7
+issue view drew/issues#1 assignees
+issue edit drew/issues#1 title "New title"
+issue edit drew/issues#1 title
+E Title from the editor
+issue edit drew/issues#1 title
+issue edit drew/issues#1 title "  "
+issue edit drew/issues#1 body "New body"
+issue edit drew/issues#1 body
+issue edit drew/issues#1 comment 0 "New comment"
+issue edit drew/issues#1 comment 0
+issue edit drew/issues#1 comment 9 "x"
+issue view drew/issues#1
+issue view drew/issues#1 comments
+repo labels -r drew/issues create bug ff0000
+repo labels -r drew/issues create kind/ui 00ff80 --exclusive
+issue edit drew/issues#1 labels --add bug --add kind/ui
+issue view drew/issues#1
+issue edit drew/issues#1 labels --rm bug --add nothing
+issue edit drew/issues#1 labels --add a --add b
+issue edit drew/issues#1 labels --rm nothing
+issue search -r drew/issues --labels kind/ui
+issue search -r drew/issues --creator drew --assignee ann
+milestone create -r drew/issues M1 open
+issue edit drew/issues#1 milestone M1
+issue edit drew/issues#1 milestone Nothing
+issue edit drew/issues#1 milestone --unset
+issue assign drew/issues#1 drew ann
+issue assign drew/issues#1 drew bob
+issue assign drew/issues#1 nobody
+issue view drew/issues#1 assignees
+issue unassign drew/issues#1 ann drew
+issue view drew/issues#1 assignees
+issue depend add drew/issues#1 2
+issue depend add drew/issues#1 drew/issues#3 
+issue depend add drew/issues#1 2
+issue depend add drew/issues#1
+issue depend list drew/issues#1
+issue depend remove drew/issues#1 2
+issue depend list drew/issues#1
+issue depend list drew/issues#4
+issue block add drew/issues#1 4
+issue block list drew/issues#1
+issue block list drew/issues#4
+issue block remove drew/issues#1 4
+issue block add 1 4
+issue close drew/issues#2
+issue close drew/issues#3 -w "Done with it"
+E closing words
+issue close drew/issues#4 -w
+issue view drew/issues#3 comments
+issue view drew/issues#3
+issue search -r drew/issues --state all
+issue browse drew/issues#1
+issue browse drew/issues#99
+$ git init -q p && cd p && mkdir -p .forgejo/issue_template && printf -- '---\nname: Bug report\nabout: Say what is wrong\ntitle: ""\nlabels:\n  - bug\n---\n\n## What happened\n' > .forgejo/issue_template/bug.md && git add . && git commit -qm one
+-C p repo create templates --push
+$ sleep 3
+repo labels -r drew/templates create bug ff0000
+issue templates -r drew/templates
+issue create "No" -r drew/templates --body x
+issue create "Yes" -r drew/templates --body x --no-template
+E ## What happened\n\nMuch
+issue create "Bug" -r drew/templates --template bug
+issue create "Bug" -r drew/templates --template nosuch
+issue view drew/templates#2
+issue search
+issue search -r drew/nothing
+@ bob
+issue search -r drew/issues
+issue assign drew/issues#1 bob
+issue edit drew/issues#1 title "By bob"

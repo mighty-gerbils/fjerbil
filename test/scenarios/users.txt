@@ -1,0 +1,91 @@
+@ bob
+user view
+user view ann
+user view nobody
+user search ann
+user search zzz
+user search a --page 3
+user search a --page 0
+user browse
+user browse ann
+user edit name "Bob B."
+user edit bio "I am **bob**"
+user edit pronouns they/them
+user edit location Here
+user edit website http://example.com
+user view
+user edit name ""
+user edit name --unset
+user edit pronouns --unset
+user edit location --unset
+user edit website --unset
+E Bio by the editor
+user edit bio
+user edit activity hidden
+user edit activity public
+user edit email --visibility hidden
+user edit email --add b2@example.com
+user edit email --rm b2@example.com
+user edit email --rm none@example.com
+user view
+user following
+user followers
+user following ann
+user followers ann
+user follow ann
+user follow nobody
+user following
+user followers ann
+user following bob
+user followers
+user unfollow ann
+user block ann
+user unblock ann
+user unblock ann
+user repos
+user orgs
+user orgs ann
+user repos --starred
+user repos nobody
+user repos ann --starred
+repo create b1
+repo create a1
+repo star bob/a1
+user repos
+user repos --sort created
+user repos --sort stars
+user repos --starred
+user repos bob --page 2
+issue create One -r bob/a1 --body x
+issue comment bob/a1#1 hello
+issue close bob/a1#1
+$ sleep 1
+user activity
+user activity bob
+$ ssh-keygen -q -t ed25519 -N '' -C bob@here -f k && mkdir -p ~/.ssh && cp k.pub ~/.ssh/id_ed25519.pub && printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBl8q1mYp8mJ0h1K1mQ0x0m0yVw0mXyJx1yXh0a0b0c0 bob@fixed\n' > fixed.pub
+user key list
+user key upload fixed.pub --title fixed
+user key list
+user key list --verbose
+user key upload fixed.pub --title fixed
+user key upload nothing.pub --title x
+user key upload k --title x
+user key upload body.txt
+< no
+user key upload k.pub
+< no
+user key upload
+user key view 99
+user key delete 99
+user gpg list
+user gpg view 5
+user gpg upload nokey
+< no
+user gpg delete 5
+user gpg delete 5 --force
+user gpg verify 5
+$ gpg --batch --quiet --pinentry-mode loopback --passphrase '' --quick-gen-key 'Bob <bob@example.com>' ed25519 sign never
+user gpg upload bob@example.com --no-verify
+@ -
+user view
+user edit name x

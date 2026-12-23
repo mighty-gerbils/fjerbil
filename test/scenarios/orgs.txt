@@ -1,0 +1,73 @@
+@ ann
+org list
+org create team-one --full-name "Team One" --description "All **of** it" --visibility public --location Here --website http://example.com --email o@example.com
+org create team-one
+org create "bad name"
+org create -- -bad
+org create bad-
+org create bad--name
+org create two --visibility private
+org list
+org list --only-member-of
+org view team-one
+org view two
+org view nothing
+org edit team-one --full-name "Team 1" --description ""
+org view team-one
+org members team-one
+org members nothing
+org visibility team-one
+org visibility team-one --set public
+org visibility team-one --set private
+org visibility nothing
+org activity team-one
+org label list team-one
+org label add team-one bug '#ff0000' --description Broken
+org label add team-one kind/x 00ff00 --exclusive
+org label list team-one
+org label edit team-one bug --new-name bugs --color '#0000ff' --archived true
+org label edit team-one nosuch --new-name x
+org label rm team-one bugs
+org label rm team-one bugs
+org repo list team-one
+org repo create team-one r1 --description x
+org repo create team-one r2 --private
+org repo list team-one
+org repo list team-one --page 4
+org team list team-one
+org team create team-one devs --description "They **dev**" --read-permissions code,issues --write-permissions wiki
+org team create team-one admins --admin --include-all-repos --can-create-repos
+org team create team-one devs --read-permissions all
+org team list team-one
+org team view team-one devs
+org team view team-one devs --list-permissions
+org team view team-one admins --list-permissions
+org team view team-one Owners --list-permissions
+org team view team-one nosuch
+org team edit team-one devs --new-name dev --description Changed --write-permissions all
+org team edit team-one dev --read-permissions all
+org team view team-one dev --list-permissions
+org team member list team-one dev
+org team member add team-one dev bob
+org team member add team-one dev nobody
+org team member list team-one dev
+org team member rm team-one dev bob
+org team repo list team-one dev
+org team repo add team-one dev r1
+org team repo add team-one dev nothing
+org team repo list team-one dev
+org team repo rm team-one dev r1
+< no
+org team delete team-one dev
+< y
+org team delete team-one dev
+org team delete team-one dev
+org team list team-one
+org activity team-one
+user orgs
+user orgs ann
+@ bob
+org members team-one
+org visibility team-one
+org view two
+org team list team-one

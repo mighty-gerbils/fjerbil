@@ -1,0 +1,76 @@
+;;; api.ss: asks Forgejo. (hit api 'issue_get_issue owner name 3) gives the answer, or fails with what fj would say.
+(import :std/net/http/client :std/net/ssl (only-in :std/net/url as-url) ./text ./fail ./url ./json)
+(export make-Api Api-url Api-token hit hit/total hit-all fetch user-agent query-string write-u8vector)
+
+(defsyntax (include-datum stx)
+  (syntax-case stx ()
+    ((_ path) (let (path (gx#core-resolve-path #'path (stx-source stx)))
+                (with-syntax ((x (datum->syntax #'path (call-with-input-file path read)))) #'(quote x))))))
+(def endpoints (let (h (make-hash-table-eq)) (for-each (lambda (e) (hash-put! h (car e) (cdr e))) (include-datum "endpoints.scm")) h))
+(defstruct Api (url token))
+(def user-agent "forgejo-cli/0.7.0 (https://codeberg.org/forgejo-contrib/forgejo-cli/)")
+
+;; ---- certificates: a static OpenSSL knows only its own directory, each system has its own
+(def ca-files '("/etc/ssl/certs/ca-certificates.crt" "/etc/pki/tls/certs/ca-bundle.crt" "/etc/ssl/ca-bundle.pem" "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem" "/etc/ssl/cert.pem"))
+(def (find-certificates!) (unless (getenv "SSL_CERT_FILE" #f) (let (f (pick file-exists? ca-files)) (when f (setenv "SSL_CERT_FILE" f)))))
+
+(def +reasons+ '((400 . "Bad Request") (401 . "Unauthorized") (403 . "Forbidden") (404 . "Not Found") (405 . "Method Not Allowed") (408 . "Request Timeout") (409 . "Conflict") (410 . "Gone") (412 . "Precondition Failed") (413 . "Payload Too Large")
+                 (415 . "Unsupported Media Type") (422 . "Unprocessable Entity") (423 . "Locked") (429 . "Too Many Requests") (500 . "Internal Server Error") (501 . "Not Implemented") (502 . "Bad Gateway") (503 . "Service Unavailable") (504 . "Gateway Timeout")
+                 (200 . "OK") (201 . "Created") (202 . "Accepted") (204 . "No Content") (301 . "Moved Permanently") (302 . "Found") (303 . "See Other") (304 . "Not Modified") (307 . "Temporary Redirect") (308 . "Permanent Redirect")))
+(def (reason code) (cond ((assv code +reasons+) => cdr) (else "")))
+(def +kinds+ '((api-error . "api error") (forbidden . "access denied") (topics . "invalid topics") (not-found . "not found") (archived . "repo archived") (unauthorized . "unauthorized") (invalid . "validation failed")))
+
+;; three values: status, headers, body as bytes
+(def (fetch url method: (method "GET") headers: (headers []) body: (body '#u8()))
+  (find-certificates!)
+  (let (r (with-catch (lambda (e) (raise (make-Fail (str "error sending request for url (" url (if (index-of url "?") "" "?") ")") (list "client error (Connect)" (short-error e)) 'network)))
+            (lambda () (http-request (as-url url) method: method headers: (append headers (if (and (= 0 (u8vector-length body)) (member method '("POST" "PUT" "PATCH"))) '(("Content-Length" . "0")) [])) body: body follow-redirects: #t redirect-history: [] max-redirects: 10 ssl-context: (default-client-ssl-context)))))
+    (let ((status (Request-status r)) (h (Request-headers r)) (body (with-catch (lambda (e) '#u8()) (lambda () (Request-content r)))))
+      (Request-close r) (values status h body))))
+(def (short-error e) (let (t (with-catch (lambda (_) "?") (lambda () (call-with-output-string (lambda (p) (display-exception e p)))))) (let (l (keep (lambda (x) (not (blank? (trim x)))) (split t #\newline))) (if (null? l) "?" (let* ((s (trim (car l))) (i (index-of s "]: "))) (if i (from s (+ i 3)) s))))))
+(def (header h name) (let (p (pick (lambda (p) (string-ci=? (car p) name)) h)) (and p (cdr p))))
+
+(def (fill path args)   ; {owner} … are filled in order
+  (let loop ((p path) (args args) (acc ""))
+    (let (i (index-of p "{"))
+      (if i (loop (from p (+ 1 (index-of p "}" i))) (cdr args) (str acc (upto p i) (url-encode (str (car args))))) (str acc p)))))
+(def (form-encode s) (percent s (lambda (c) (or (and (unreserved? c) (not (eqv? c #\~))) (eqv? c #\*)))))
+(def (query-string q) (join (map (lambda (p) (str (car p) "=" (replace-all (form-encode (str (cdr p))) "%20" "+"))) (keep cdr q)) "&"))
+(def (multipart parts)
+  (let* ((mark (str "----fjerbil" (number->string (random-integer (expt 2 100)) 16))) (o (open-output-u8vector)) (put (lambda (s) (write-u8vector (string->utf8 s) o))))
+    (for-each (lambda (p) (put (str "--" mark "\r\nContent-Disposition: form-data; name=\"" (car p) "\"; filename=\"file\"\r\n\r\n")) (write-u8vector (cdr p) o) (put "\r\n")) parts)
+    (put (str "--" mark "--\r\n")) (values (str "multipart/form-data; boundary=" mark) (get-output-u8vector o))))
+(def (write-u8vector v port) (write-subu8vector v 0 (u8vector-length v) port))
+
+;; args: the path's parts, then query: ((k . v) …) body: page: limit: form:
+(def (hit/total api name . args)   ; the answer and x-total-count
+  (let* ((e (or (hash-get endpoints name) (error "no such endpoint" name))) (method (car e)) (path (cadr e)) (kind (caddr e)) (codes (cdddr e)))
+    (let split-args ((l args) (parts []))
+      (if (and (pair? l) (not (keyword? (car l)))) (split-args (cdr l) (cons (car l) parts))
+          (let* ((opt (lambda (k) (let (m (memq k l)) (and m (cadr m)))))
+                 (q (query-string (append (or (opt query:) []) (if (opt page:) (list (cons "page" (opt page:))) []) (if (opt limit:) (list (cons "limit" (opt limit:))) []))))
+                 (url (str (origin (Api-url api)) "/api/v1" (fill path (reverse parts)) (if (blank? q) "" (str "?" q)))))
+            (let*-values (((type body) (cond ((opt form:) => multipart) ((opt body:) => (lambda (b) (values "application/json" (string->utf8 (to-json b))))) (else (values #f '#u8()))))
+                          ((status headers body)
+                           (fetch url method: method body: body
+                                  headers: (append `(("User-Agent" . ,user-agent) ("Accept" . "*/*")) (if (Api-token api) (list (cons "Authorization" (str "token " (Api-token api)))) []) (if type (list (cons "Content-Type" type)) [])))))
+              (answer kind (assv status codes) status headers body)))))))
+(def (answer kind code status headers body)
+  (def (text) (utf8->string body))
+  (def (structured thunk) (with-catch (lambda (e) (if (Fail? e) (raise e) (fail! "the response from forgejo was not properly structured" (short-error e)))) thunk))
+  (case (and code (cadr code))
+    ((#f) (raise (make-Fail (str "unexpected status code " status " " (reason status)) [] (list 'status status))))
+    ((ok) (values (case kind ((bytes) body) ((none) #f) ((text) (structured text)) (else (structured (lambda () (when (= 0 (u8vector-length body)) (fail! "the response from forgejo was not properly structured" "nothing was returned when a value was expected")) (let (j (parse-json (text))) (when (void? j) (fail! "the response from forgejo was not properly structured" "invalid type: null, expected a value at line 1 column 4")) j)))))
+                  (let (t (header headers "x-total-count")) (and t (string->number (trim t))))))
+    ((empty) (values #f #f))
+    ((plain) (let (k (case status ((404) 'not-found) ((403) 'forbidden) ((401) 'unauthorized) (else #f))) (raise (make-Fail (if k (cdr (assq k +kinds+)) (str "status code " status " " (reason status))) [] k))))
+    (else (let* ((m (structured (lambda () (let (j (parse-json (text))) (@ j 'message))))) (k (cadr code)))
+            (raise (make-Fail (str (cdr (assq k +kinds+)) (if m (str ": " m) "")) [] k))))))
+(def (hit api name . args) (let-values (((v n) (apply hit/total api name args))) v))
+;; every page. Forgejo's count can be more than what it gives: an empty page is the end too
+(def (hit-all api name . args)
+  (let loop ((page #f) (seen 0) (acc []))
+    (let-values (((l total) (apply hit/total api name (append args (if page (list page: page) [])))))
+      (let ((l (if (pair? l) l [])) (acc acc))
+        (unless total (fail! "the response from forgejo was not properly structured" "failed to find header `x-total-count`"))
+        (let ((acc (append acc l)) (seen (+ seen (length l)))) (if (or (null? l) (>= seen total)) acc (loop (+ 1 (or page 1)) seen acc)))))))

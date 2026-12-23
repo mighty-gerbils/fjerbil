@@ -1,0 +1,4 @@
+.gerbil/
+.out/
+__pycache__/
+.static/

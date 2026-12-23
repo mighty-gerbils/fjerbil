@@ -1,0 +1,78 @@
+# every document is one case; numbers stay words in ours
+a: 1
+b: "two # not a comment"   # a comment
+c: 'it''s'
+d: plain words, with it
+---
+- a
+-   b
+- - c
+  - d
+- e: f
+  g: h
+-
+  i: j
+---
+text: |
+  one
+    two
+
+  three
+
+folded: >-
+  one
+  two
+
+  three
+    four
+  five
+keep: |+
+  x
+
+strip: |-
+  y
+last: z
+---
+{a: b, "c d": [1, {x: y}, 'z, w'], e: {}, f: []}
+---
+list:
+- a
+- b
+nested:
+    deep:
+        deeper: true
+    empty:
+    null: ~
+no: false
+---
+long: this goes on
+  over lines
+  and more
+quoted: "a
+  b
+
+  c\n\td \u00e9"
+url: https://example.com/a#b
+time: 10:30
+flow: [a,
+  b, # comment
+  c]
+---
+body:
+  - type: input
+    id: x
+
+    # a remark
+    attributes:
+      label: L
+      description: |
+        - a
+        - b
+      options: [A, B]
+  - type: markdown
+    attributes:
+      value: >
+        folded
+        text
+---
+"quoted key": 1

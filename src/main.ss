@@ -1,0 +1,21 @@
+;;; main.ss: fj, in Gerbil.
+(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./completion)
+(export main)
+
+(def groups
+  [["repo" run-repo] ["issue" run-issue] ["pr" run-pr] ["milestone" run-milestone] ["wiki" run-wiki] ["actions" run-actions] ["whoami" run-whoami] ["auth" run-auth]
+   ["release" run-release] ["tag" run-tag] ["user" run-user] ["org" run-org] ["version" run-version] ["completion" run-completion]])
+(def (run path table)
+  (set-options! table)
+  (let (d (opt "cwd")) (when d (with-catch (lambda (e) (fail! "No such file or directory (os error 2)")) (lambda () (current-directory d)))))
+  (set-fancy! (not (equal? (opt "style") "minimal")))
+  (set-keys! (load-keys))
+  ((cadr (assoc (car path) groups)) (string->symbol (join (cdr path) "-"))))
+(def (main . argv)
+  (%default-sigpipe!)
+  (for-each (lambda (p) (port-settings-set! p '(char-encoding: UTF-8))) (list (current-output-port) (current-error-port)))
+  (let-values (((path table) (parse-command-line argv)))
+    (let (failed? (with-catch (lambda (e) (force-output)
+                                (let (p (current-error-port)) (if (Fail? e) (display (fail->string e) p) (begin (display "Error: " p) (display-exception e p))) (force-output p)) #t)
+                    (lambda () (run path table) #f)))
+      (force-output) (when failed? (exit 1)))))

@@ -1,0 +1,98 @@
+name: Full form
+about: Everything a form can have
+title: "[Bug]: "
+labels: ["bug", 'help wanted']
+ref: main
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Thanks for *writing*!
+
+        Read the [guide](https://example.com/guide) first.
+        - one
+        - two
+  - type: markdown
+    attributes:
+      value: "Only a line, without an end"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Also tell us, what did you expect to happen?
+      placeholder: Tell us what you see!
+      value: "A bug happened!"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Relevant `log` output"
+      description: >-
+        Please copy and paste any relevant log output.
+        This will be formatted.
+      render: shell
+  - type: input
+    id: contact
+    attributes:
+      label: Contact Details
+      description: How can we get in touch with you?
+      placeholder: ex. email@example.com
+    validations:
+      required: false
+  - type: input
+    id: count
+    attributes:
+      label: How many
+      value: "3"
+    validations:
+      required: true
+      is_number: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      value: "1.0"
+    validations:
+      regex: '^[0-9]+\.[0-9]+$'
+  - type: dropdown
+    id: browsers
+    attributes:
+      label: What browsers?
+      description: |
+        Those you *use*.
+      multiple: true
+      options:
+        - Firefox
+        - Chrome *beta*
+        - Safari
+  - type: dropdown
+    id: one
+    attributes:
+      label: Pick one
+      options: [Yes please, "No, thanks"]
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Pick at most one
+      options:
+        - A
+        - B
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      description: By submitting this, you agree to our [rules](https://example.com)
+      options:
+        - label: I agree to follow the rules
+          required: true
+        - label: I like it
+        - label: Only in the form
+          visible: [form]
+        - label: Only in the text
+          visible: [content]
+  - type: input
+    visible: [form]
+    attributes:
+      label: Only asked

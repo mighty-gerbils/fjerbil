@@ -1,0 +1,6 @@
+name: Broken
+about: Not right
+body:
+  - type: slider
+    attributes:
+      label: x

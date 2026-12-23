@@ -1,0 +1,27 @@
+# over SSH, with a key made here (ssh looks in the real home folder, so its settings are named by GIT_SSH_COMMAND; the real fj looks in $HOME/.ssh)
+$ mkdir -p ~/.ssh && ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519 -C test && for i in 1 2 3 4 5 6 7 8 9; do ssh-keyscan -p {S} 127.0.0.1 2>/dev/null | sed 's/127.0.0.1/localhost/' > ~/.ssh/known_hosts; [ -s ~/.ssh/known_hosts ] && break; sleep 1; done; wc -l < ~/.ssh/known_hosts
+$ cp ~/.ssh/id_ed25519.pub k.pub
+< y
+user key upload k.pub
+$ curl -s -o /dev/null -w '%{http_code}\n' -u drew:password1 -H 'Content-Type: application/json' -d "{\"title\":\"k\",\"key\":\"$(cat k.pub)\"}" {B}/api/v1/user/keys
+$ git init -q p && cd p && echo hi > a && git add . && git commit -qm one
+-C p repo create overssh --push --ssh
+$ cd p && git remote -v
+repo clone drew/overssh c1 --ssh
+$ cd c1 && git remote -v && git log --format=%s
+repo clone drew/overssh c2 --ssh --identity-file k.pub
+$ cp ~/.ssh/id_ed25519 other && chmod 600 other
+repo clone drew/overssh c3 --ssh -I other
+auth use-ssh
+repo clone drew/overssh c4
+$ cd c4 && git remote -v
+repo clone drew/overssh c5 --ssh false
+$ cd c5 && git remote -v
+-C c4 repo view
+repo fork ann/none
+$ cd c4 && git checkout -qb t && echo b > b && git add . && git commit -qm two && git push -q origin t 2>/dev/null
+-C c4 pr create "Two" --base main --head t
+$ cd c1 && git checkout -q main
+-C c1 pr checkout 1
+$ cd c1 && git branch -vv | cut -c1-60
+repo clone drew/nothing --ssh

@@ -1,0 +1,25 @@
+;;; sys.ss: what needs C: is this a terminal, how wide is it, die quietly when the reader of a pipe goes away.
+(export #t)
+(extern %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc)
+(begin-foreign
+  (namespace ("fjerbil/src/sys#" %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc))
+  (define-macro (define-c-lambda id args ret name) `(define ,id (c-lambda ,args ,ret ,name)))
+  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
+  (define-c-lambda %tty? (int) bool "isatty")
+  (define-c-lambda %columns () int "fj_cols")
+  (define-c-lambda %default-sigpipe! () void "signal(SIGPIPE, SIG_DFL);")
+  (define-c-lambda %chmod (UTF-8-string int) int "chmod")
+  (define-c-lambda %getc () int "fj_getc")
+  (define-c-lambda %umask (int) int "umask")
+  (define-c-lambda %mkfile (UTF-8-string) int "fj_mk"))
+
+(def out-tty? (%tty? 1))
+(def err-tty? (%tty? 2))
+(def (columns) (let (n (%columns)) (and (> n 0) n)))
+;; an empty file only its owner can read; fails when it exists
+(def (make-private-file! path) (unless (zero? (%mkfile path)) (error "cannot create file" path)))
+;; standard input, read here: Gerbil's own port never sees the end of an empty pipe
+(def (read-stdin line?)   ; bytes: a line without its end, or all of it
+  (let loop ((acc [])) (let (c (%getc)) (if (or (< c 0) (and line? (= c 10))) (list->u8vector (reverse acc)) (loop (cons c acc))))))
+(def (stdin-line) (utf8->string (read-stdin #t)))
+(def (stdin-all) (utf8->string (read-stdin #f)))

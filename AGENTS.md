@@ -1,0 +1,29 @@
+# Fjerbil: forgejo-cli's `fj` in Gerbil Scheme
+
+A port of `fj` 0.7.0 (Rust). First it does exactly what `fj` does, new things come after that. One static, small program.
+
+## What is where
+
+- `src/cli-spec.scm`: every command and option, as data (made by `tools/cli-from-rust.py`, then by hand). `src/clap.ss` reads the command line and writes help and errors like clap 4.6. `src/completion.ss`, `completion-text.scm`: `fj completion`.
+- `src/endpoints.scm`: the API's addresses (made by `tools/endpoints-from-rust.py` from forgejo-api 0.12; `repo_get_release_attachment` was added by hand, the script misses it). `src/api.ss`: asks them. `src/repo-info.ss`: which forge, which repository, who asks: `(ask r 'endpoint arg … body: query: page: limit:)`, `ask-all`, `hit` (by address, without a repository), `(opt "name")` for an option.
+- `src/messages.ss` holds `data/locale/*.ftl`, fj's own texts; `src/ftl.ss` is Fluent. `(say "issue-create-success" 'number n)` prints `msg-issue-create-success`. `src/date.ss`: dates as ICU writes them.
+- `src/fail.ss`: errors, written like eyre: `fail!`, `need`, `bail`, `rescue`.
+- `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: finds and reads repositories itself, runs `git` for the rest. `src/keys.ss`, `client-ids.ss`: who is signed in. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
+- `src/cmd-*.ss`: the commands. `src/main.ss`: which file has which group.
+- `src/sys.ss`: C. Standard input is read here, never through Gambit's console port: on an empty, closed pipe that hangs.
+
+## Working on it
+
+- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fj`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fj`, to give away. One build at a time.
+- Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fj test/play.sh -f`.
+- Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
+- A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
+- JSON objects are tables with symbols as keys: `(@ x 'user 'login)`, `#f` when it isn't there.
+
+## Tests
+
+The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host network); it needs the image `localhost/fj:0.7.0`.
+
+- `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
+- `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step; `-f` starts from new servers, `--pty` gives them a terminal. 20 seconds. What still differs is in the README, or is a random id, or the server being a moment late.
+- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.

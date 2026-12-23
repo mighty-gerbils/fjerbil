@@ -1,0 +1,11 @@
+name: Odd
+about: Asks less than it shows
+body:
+  - type: textarea
+    visible: [content]
+    attributes:
+      label: Never asked
+      value: x
+  - type: input
+    attributes:
+      label: Asked

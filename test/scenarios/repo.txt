@@ -1,0 +1,104 @@
+whoami
+version
+version --verbose
+auth list
+repo create one -d "The first <repo> & more"
+repo create one
+repo create two --private --push
+$ git init -q proj && cd proj && printf '# Hello\n\nA *small* **thing** with `code` and a [link](http://example.com).\n\n- one\n- two\n' > README.md && git add . && git commit -qm "first commit"
+-C proj repo create proj --push --remote origin
+$ cd proj && git remote -v && git status -sb && git config --get branch.main.remote
+-C proj repo create proj2 --remote origin
+-C proj repo view
+$ sleep 1
+-C proj repo readme
+-C proj whoami
+repo view drew/one
+repo view {B}/drew/one
+repo view localhost:{P}/drew/one
+repo view drew/nothing
+repo view nothing
+repo view
+repo readme drew/one
+repo star drew/one
+repo star drew/one
+repo star-status drew/one
+repo star-status --list
+repo star-status
+repo unstar drew/one
+repo unstar drew/one
+repo star-status drew/one
+repo star-status drew/nothing
+repo star-status --list
+repo watch-status drew/one
+repo unwatch drew/one
+repo unwatch drew/one
+repo watch-status drew/one
+repo watch drew/one
+repo watch drew/one
+repo watch-status --list
+repo watch-status drew/nothing
+repo edit drew/one --description "changed" --website http://example.com/x --template true --private true
+repo view drew/one
+repo edit drew/one --private false --archived true
+repo view drew/one
+repo edit drew/one --archived false
+repo edit drew/one --avatar nothing.png
+repo edit drew/one --unset-avatar
+repo edit drew/one
+repo units --repo drew/one issues --enable false
+repo units --repo drew/one prs --enable true --default-merge-style squash --default-update-style rebase --allow-rebase false
+repo units --repo drew/one wiki --external-url http://example.com/wiki
+repo units --repo drew/one releases --enable false
+repo units --repo drew/one actions --enable true
+repo view drew/one
+repo labels --repo drew/proj create bug ff0000 -d "Something is wrong"
+repo labels --repo drew/proj create kind/ui 00ff80 --exclusive
+E words from the editor
+repo labels --repo drew/proj create later 0000ff --archived -d
+repo labels --repo drew/proj create bad zzz
+repo labels --repo drew/proj view
+repo labels --repo drew/proj view --archived
+repo labels --repo drew/proj edit bug --name bugs --color 123456 --description other
+repo labels --repo drew/proj edit nosuch --name x
+repo labels --repo drew/proj delete bugs
+repo labels --repo drew/proj delete 99999
+repo labels --repo drew/proj view
+repo browse drew/proj
+-C proj repo browse
+repo clone drew/proj there
+$ cd there && git log --oneline && git remote -v
+repo clone drew/proj there
+repo clone drew/proj
+repo clone drew/nothing
+@ ann
+repo fork drew/proj
+repo fork drew/proj
+repo fork drew/proj --name mine
+repo view ann/proj
+repo clone ann/proj annproj
+$ cd annproj && git remote -v
+-H http://other.example repo fork {B}/drew/proj
+repo delete drew/proj
+< no
+repo delete ann/mine
+< yes
+repo delete ann/mine
+< yes
+repo delete drew/one
+@ drew
+repo migrate {B}/drew/proj moved
+repo migrate {B}/drew/proj.git drew/moved2 --mirror --private
+repo view drew/moved2
+repo migrate {B}/drew/proj moved3 --include issues,labels
+< drew\npassword1
+repo migrate {B}/drew/two moved4 --login
+repo migrate {B}/drew/proj moved5 --include issues,labels --service forgejo
+-C proj repo create x --remote origin --push
+$ mkdir empty && cd empty && git init -q
+-C empty repo view
+-C nowhere repo view
+@ -
+repo view drew/proj
+whoami
+auth list

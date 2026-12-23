@@ -1,0 +1,4 @@
+# The test bench: the real fj 0.7.0 (localhost/fj:0.7.0, from homelab/fj) with git and python; ours is mounted from .gerbil/bin.
+FROM localhost/fj:0.7.0
+RUN apk add --no-cache curl git python3 openssh-client gnupg util-linux-misc
+ENTRYPOINT []
