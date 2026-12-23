@@ -21,6 +21,14 @@
         (and i (let skip ((j (+ i (string-length key))))
                  (case (string-ref text j) ((#\space) (skip (+ j 1))) ((#\=) (+ j 1)) (else (loop (+ i 1))))))))))
 
+(def (our-name s)   ; the texts say fj
+  (if (string=? program "fj") s
+    (let (letter? (lambda (i) (and (< -1 i (string-length s)) (let (c (string-ref s i)) (or (memv c '(#\- #\_ #\/ #\.)) (char-numeric? c) (char<=? #\a (char-downcase c) #\z))))))
+      (let loop ((from-at 0) (acc ""))
+        (let (i (index-of s "fj" from-at))
+          (cond ((not i) (string-append acc (from s from-at)))
+                ((or (letter? (- i 1)) (and (letter? (+ i 2)) (not (memv (string-ref s (+ i 2)) '(#\. #\-))))) (loop (+ i 2) (string-append acc (substring s from-at (+ i 2)))))
+                (else (loop (+ i 2) (string-append acc (substring s from-at i) program)))))))))
 (def (parse-message text start)   ; the value's pattern and the attributes, ((name . pattern) …)
   (def end (string-length text))
   (def pos start)
@@ -41,7 +49,7 @@
   (def (pattern!)
     (skip-spaces!)
     (let loop ((acc []) (run pos))
-      (def (flush) (if (> pos run) (cons (substring text run pos) acc) acc))
+      (def (flush) (if (> pos run) (cons (our-name (substring text run pos)) acc) acc))
       (let (c (peek))
         (cond ((or (>= pos end) (char=? c #\})) (finish (flush)))
               ((char=? c #\newline)

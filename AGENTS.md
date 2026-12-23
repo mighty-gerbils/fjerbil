@@ -1,6 +1,6 @@
 # Fjerbil: forgejo-cli's `fj` in Gerbil Scheme
 
-A port of `fj` 0.7.0 (Rust). First it does exactly what `fj` does, new things come after that. One static, small program.
+A port of `fj` 0.7.0 (Rust). First it does exactly what `fj` does, new things come after that. The program is `fjerb`; under the name `fj` (a link) it calls itself `fj` (`program` in `src/sys.ss`). One static, small program.
 
 ## What is where
 
@@ -14,13 +14,15 @@ A port of `fj` 0.7.0 (Rust). First it does exactly what `fj` does, new things co
 
 ## Working on it
 
-- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fj`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fj`, to give away. One build at a time.
-- Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fj test/play.sh -f`.
+- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time.
+- Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fjerb test/play.sh -f`.
 - Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
 - A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
 - JSON objects are tables with symbols as keys: `(@ x 'user 'login)`, `#f` when it isn't there.
 
 ## Tests
+
+They run ours through a link named `fj` (`test/as-fj.sh`), so the outputs can be compared.
 
 The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host network); it needs the image `localhost/fj:0.7.0`.
 

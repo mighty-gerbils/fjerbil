@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.." || exit 1
 opts=; while [ "${1#--}" != "$1" ]; do opts="$opts $1"; [ "$1" = --lang ] && { opts="$opts $2"; shift; }; shift; done
 files=; for s in "$@"; do files="$files test/scenarios/$s.txt"; done; [ -n "$files" ] || files=$(ls test/scenarios/*.txt)
 podman exec -w "$PWD" fjerbil-real python3 test/play.py fj 3117 $opts $files > .out/play-real.txt &
-podman exec -w "$PWD" fjerbil-real python3 test/play.py "${FJ:-$PWD/.gerbil/bin/fj}" 3118 $opts $files > .out/play-ours.txt; wait
+podman exec -w "$PWD" fjerbil-real python3 test/play.py "$(test/as-fj.sh)" 3118 $opts $files > .out/play-ours.txt; wait
 python3 - <<'P'
 import difflib,re
 def cut(f):

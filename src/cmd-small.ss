@@ -1,12 +1,12 @@
 ;;; cmd-small.ss: fj whoami, version, wiki, tag, milestone, actions.
-(import :std/encoding/base64 ./text ./ftl ./style ./fail ./types ./url ./date ./json ./api ./keys ./repo-info ./ui ./cmd-repo)
+(import ./sys :std/encoding/base64 ./text ./ftl ./style ./fail ./types ./url ./date ./json ./api ./keys ./repo-info ./ui ./cmd-repo)
 (export #t)
 
 (def (run-whoami _)
   (let* ((i (rescue (lambda (e) (wrap "could not find host, try specifying with --host" e)) (lambda () (get-current #f (opt "remote"))))) (me (hit (api-for keys (Info-url i)) 'user_get_current)))
     (say "whoami" 'name (need (@ me 'login) "user does not have login name") 'host (host-name (Info-url i)))))
 (def (run-version _)
-  (outln "fj v0.7.0")
+  (outln program " v0.7.0")
   (when (opt "verbose") (outln "user agent: " user-agent) (outln "build type: from source") (outln "    target: x86_64-unknown-linux-musl")))
 
 (def (common missing) (open-repo (opt "repo") (opt "remote") missing))

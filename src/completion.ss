@@ -1,5 +1,5 @@
 ;;; completion.ss: `fj completion SHELL`: the scripts that clap_complete 4.6 makes (bash, elvish, fish, power-shell, zsh), and fj's own for nushell.
-(import (for-syntax :std/misc/ports) ./text ./fail ./ftl ./clap ./repo-info)
+(import (for-syntax :std/misc/ports) ./sys ./text ./fail ./ftl ./clap ./repo-info)
 (export run-completion)
 
 (defsyntax (include-datum stx)
@@ -155,4 +155,4 @@
 
 (def (run-completion cmd)
   (let (make (cadr (assoc (opt "shell") [["bash" bash] ["elvish" elvish] ["fish" fish] ["power-shell" power-shell] ["zsh" zsh] ["nushell" nushell]])))
-    (display (make (tree (build-root) "forgejo-cli" (or (opt "bin_name") "fj"))))))
+    (display (make (tree (build-root) "forgejo-cli" (or (opt "bin_name") program))))))

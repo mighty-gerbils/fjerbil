@@ -1,9 +1,9 @@
 # Fjerbil
 
-[forgejo-cli](https://codeberg.org/forgejo-contrib/forgejo-cli)'s `fj` in [Gerbil Scheme](https://git.cons.io/mighty-gerbils/gerbil): a port of `fj` 0.7.0, the command line for [Forgejo](https://forgejo.org).
+[forgejo-cli](https://codeberg.org/forgejo-contrib/forgejo-cli)'s `fj` in [Gerbil Scheme](https://git.cons.io/mighty-gerbils/gerbil): a port of `fj` 0.7.0, the command line for [Forgejo](https://forgejo.org). The program is called `fjerb`, so both can be installed.
 
 - **The same commands.** Every command and option of `fj` 0.7.0, with the same help, output, errors and exit codes, in English, German and Chinese.
-- **The same files.** It reads and writes `fj`'s own `keys.json` and `client_ids`: put it in place of `fj` and you are still signed in.
+- **The same files.** It reads and writes `fj`'s own `keys.json` and `client_ids`: if you are signed in with `fj`, you are with `fjerb`. A program or link named `fj` calls itself `fj`.
 - **One file.** A static program for Linux on x86-64 that needs no libraries. `git` does the git work, `ssh` and `gpg` are used by the commands that need them.
 - **Checked against the original.** The tests do the same things with the real `fj` and with this one, each on its own Forgejo, and compare every answer.
 
@@ -13,10 +13,12 @@ You need Linux, `podman` and the image `localhost/forgerbil-gerbil` (Gerbil from
 
 ```sh
 tools/build.sh static      # three minutes
-cp .static/bin/fj ~/.local/bin/
+cp .static/bin/fjerb ~/.local/bin/
 ```
 
-Then as always: `fj auth login`, `fj repo view`, `fj issue search`, `fj completion bash`.
+That is 35 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` is 20 MB, and `.small/bin/fjerb-packed` 4.5 MB. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that allows running programs from memory (`vm.memfd_noexec` below 2, as is usual). The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
+
+Then as with `fj`: `fjerb auth login`, `fjerb repo view`, `fjerb issue search`, `fjerb completion bash`.
 
 HTTPS needs the system's list of certificates; `SSL_CERT_FILE` names another one.
 
@@ -33,7 +35,7 @@ Better, on purpose:
 
 Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and what `git` says when it fails (`fj` has libgit2, this runs `git`). `~/.ssh/config` therefore counts in full when cloning.
 
-`fj`'s other quirks are kept for now. `fj version` says 0.7.0, the version it does the work of.
+`fj`'s other quirks are kept for now. `fjerb version` says 0.7.0, the version it does the work of.
 
 ## Working on it
 

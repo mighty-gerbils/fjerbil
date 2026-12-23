@@ -34,7 +34,7 @@
   (let* ((own (build-args (get spec args: []))) (subs (get spec subs: [])))
     (make-Cmd (car spec) spec path usage-name (append own (keep (lambda (g) (not (pick (lambda (a) (equal? (Arg-id a) (Arg-id g))) own))) inherited) (list help-arg))
               subs (and (pair? subs) (not (get spec sub-optional:))))))
-(def (build-root) (build cli-spec "fj" "fj" []))
+(def (build-root) (build cli-spec program program []))
 (def (build-sub c spec)
   (build spec (str (Cmd-path c) " " (car spec)) (join (append (list (Cmd-usage-name c)) (required-usage c [] #f) (list (car spec))) " ") (keep Arg-global? (Cmd-args c))))
 
