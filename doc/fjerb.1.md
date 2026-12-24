@@ -134,7 +134,7 @@ Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs F
 
 `pr overview` shows every open pull request with its checks and reviews, and whether it can be merged. `pr update` brings what is new in the base into the branch, and `pr reopen` and `issue reopen` undo `close`.
 
-`pr merge --auto` merges as soon as the checks have passed, and `--cancel-auto` takes that back. With `--head-commit` it only merges what you have looked at.
+`pr merge --auto` merges as soon as the checks have passed that the protection of the base branch requires, and `--cancel-auto` takes that back. When the branch requires none, Forgejo merges after the first check that passes, even if others still run: `--auto` warns about that. With `--head-commit` it only merges what you have looked at.
 
 To go on with somebody's pull request, `pr checkout 12 --track` gives the branch its own name and lets `git pull` and `git push` go there, also when it's in a fork. If you have a branch of that name with other commits, it's left alone.
 
@@ -155,6 +155,23 @@ A line is counted as in the new file, and with `^` as in the old one. It has to 
     fjerb pr review 12 unrequest bob
 
 When you began a review on the web page and didn't send it, the next one from here is added to it and sends both.
+
+## NOTIFICATIONS
+
+*Not in fj.* What happened in the issues, pull requests and repositories that you follow:
+
+    fjerb notifications list
+    fjerb notifications view 42
+    fjerb notifications read 42 43
+    fjerb notifications read --all --repo drew/fjerbil
+
+`list` shows what is new and what you have pinned, with `--all` also what you have read. The number before a title is what the other commands want. It's not the number of the issue, and it stays the same when more happens there.
+
+`view` shows the newest comment, or what the issue or pull request began with when there is none. It doesn't mark anything as read. `browse` opens the same place in your browser, and without a number the page with all notifications.
+
+`read` marks as read, `unread` as new again, and `pin` keeps one in the list until you mark it as read. `read --all` leaves pinned ones alone.
+
+`count` prints only a number, for a status bar or a prompt. In a clone all of these ask the server that the clone came from. Elsewhere, name it with `-H`.
 
 ## COMMANDS
 
@@ -1603,7 +1620,7 @@ Merge a pull request.
 :   The body of the merge or squash commit to be created
 
 `-a, --auto`
-:   Merge as soon as all checks have passed
+:   Merge when the checks have passed that the base branch requires. If it requires none, the first one that passes is enough
 
     Not in fj.
 
@@ -3515,6 +3532,102 @@ Create a new repository in this organization.
 :   Use SSH for the new remote instead of HTTP(S)
 
     [possible values: true, false]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+## notifications
+
+*Not in fj.* What happened in the issues, pull requests and repositories that you follow.
+
+`fjerb notifications [OPTIONS] <COMMAND>`
+
+### notifications list
+
+*Not in fj.* List the new ones, and those that are pinned.
+
+`fjerb notifications list [OPTIONS]`
+
+`-r, --repo <REPO>`
+:   Only those of this repository, as [HOST/]OWNER/NAME
+
+`-a, --all`
+:   Also those that were read
+
+`-t, --type <TYPE>`
+:   Only those about this [possible values: issue, pull, commit, repository]
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### notifications count
+
+*Not in fj.* Print how many are new.
+
+`fjerb notifications count [OPTIONS]`
+
+`-r, --repo <REPO>`
+:   Only those of this repository, as [HOST/]OWNER/NAME
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### notifications view
+
+*Not in fj.* Show one, with the newest comment.
+
+`fjerb notifications view [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the title in the list
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### notifications browse
+
+*Not in fj.* Open one in your browser, or the page with all of them.
+
+`fjerb notifications browse [OPTIONS] [ID]`
+
+`[ID]`
+:   The number before the title in the list; without it, the page with all of them opens
+
+### notifications read
+
+*Not in fj.* Mark as read.
+
+`fjerb notifications read [OPTIONS] [IDS]...`
+
+`[IDS]...`
+:   The numbers before the titles in the list
+
+`-a, --all`
+:   All that are new. What is pinned stays pinned
+
+`-r, --repo <REPO>`
+:   Only those of this repository, as [HOST/]OWNER/NAME
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### notifications unread
+
+*Not in fj.* Mark as new again.
+
+`fjerb notifications unread [OPTIONS] <IDS>...`
+
+`<IDS>...`
+:   The numbers before the titles in the list
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### notifications pin
+
+*Not in fj.* Pin: it stays in the list until it's marked as read.
+
+`fjerb notifications pin [OPTIONS] <IDS>...`
+
+`<IDS>...`
+:   The numbers before the titles in the list
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 

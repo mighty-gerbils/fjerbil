@@ -158,7 +158,6 @@
       (when (and text? (blank? body)) (bail "pr-review-no_text"))
       (give (ask r 'repo_create_pull_review n body: (obj 'event event 'body body 'comments comments)))
       (say done 'number n 'comments (length lines)))))
-(def (map-in-order f l) (let loop ((l l) (acc [])) (if (null? l) (reverse acc) (loop (cdr l) (cons (f (car l)) acc)))))
 
 ;; PATH:LINE:TEXT. LINE is 12 or 12-15, or ^12 for a line as it was before the change
 (defstruct LineComment (path old? first last text))
@@ -241,7 +240,8 @@
       (let* ((said (opt "message")) (usual (lambda () (T "pr-merge-default_message" 'pr_url url))) (message (cond ((eq? said 'empty) (editor (usual) "md")) (else (or said (usual))))))
         (when-checked (lambda () (ask r (if (opt "auto") 'repo_merge_when_ready 'repo_merge_pull_request) n body: (obj 'Do how 'MergeMessageField message 'MergeTitleField title 'delete_branch_after_merge (bool (opt "delete"))
                                                                                                                       'head_commit_id (opt "head_commit") 'merge_when_checks_succeed (and (opt "auto") #t)))))
-        (say (if (and (opt "auto") (not (@ (ask r 'repo_get_pull_request n) 'merged))) "pr-merge-scheduled" "pr-merge-success") 'number n 'title (need (@ x 'title) "pr does not have title") 'base_branch (need (@ (need (@ x 'base) "pr does not have base") 'label) "base does not have label"))))))
+        (say (if (and (opt "auto") (not (@ (ask r 'repo_get_pull_request n) 'merged))) "pr-merge-scheduled" "pr-merge-success") 'number n 'title (need (@ x 'title) "pr does not have title") 'base_branch (need (@ (need (@ x 'base) "pr does not have base") 'label) "base does not have label"))
+        (when (opt "auto") (let* ((to (@s (@ x 'base) 'ref)) (b (rescue (lambda (e) #f) (lambda () (ask r 'repo_get_branch to))))) (when (and b (not (@ b 'enable_status_check))) (say-err "pr-merge-auto_first" 'branch to))))))))
 ;; For a moment after a push Forgejo doesn't know yet whether a pull request can be merged, and says "Please try again later"
 (def (when-checked thunk (tries 8))
   (rescue (lambda (e) (if (and (> tries 0) (index-of (fail->string e) "try again later")) (begin (thread-sleep! 0.7) (when-checked thunk (- tries 1))) (raise e))) thunk))

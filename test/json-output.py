@@ -73,6 +73,15 @@ for line, want in [(f'pr unassign -p {P} drew', dict), (f'pr close {P}', named('
 git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_output=True, env={'HOME': home, 'PATH': os.environ['PATH']})
 git('clone', '-q', H.replace('//', f'//drew:{token}@') + f'/drew/{R}', 'w'); git('-C', 'w', 'checkout', '-qb', 'agit'); open(f'{home}/w/c.txt', 'w').write('c'); git('-C', 'w', 'add', '.'); git('-C', 'w', '-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-qm', 'three')
 report(check('-C w pr create Agit --agit --body Text', named('title', 'Agit')))
+# notifications: pr depend made none for drew, so ann makes one
+ann = dict(l.split() for l in open('.out/tokens'))['ann']; urllib.request.urlopen(urllib.request.Request(f'{H}/api/v1/repos/drew/{R}/issues/1/comments', b'{"body": "Hello, @drew"}', {'Content-Type': 'application/json', 'Authorization': 'token ' + ann}))
+for _ in range(40):
+    N = json.loads(run(f'notifications list -r {D} --json').stdout)
+    if N: break
+    time.sleep(0.25)
+T = N[0]['id']
+for line, want in [(f'notifications list -r {D}', lambda x: x[0]['id'] == T), (f'notifications count -r {D}', lambda x: x['new'] == len(N)), ('notifications count', lambda x: x['new'] >= 1), (f'notifications view {T}', lambda x: x['id'] == T and 'comment' in x), (f'notifications pin {T}', lambda x: x[0]['pinned']),
+    (f'notifications unread {T}', lambda x: x[0]['unread']), (f'notifications read {T}', lambda x: not x[0]['unread']), (f'notifications read --all -r {D}', list)]: report(check(line, want))
 # nothing on standard output when it fails, and --json where there is none
 r = run('repo view drew/none --json'); n += 1
 if r.stdout or r.returncode != 1 or 'not found' not in r.stderr: bad += 1; print('WRONG not found', r)

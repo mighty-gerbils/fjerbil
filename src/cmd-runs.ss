@@ -64,7 +64,6 @@
                 (for-each (lambda (s) (outln "    " (status-mark (@s s 'status)) " " (one-line (@s s 'name)) (time-taken s))) (@l j 'steps)))
               jobs)
     (when failed? (force-output) (exit 1))))
-(def (map-in-order f l) (let loop ((l l) (acc [])) (if (null? l) (reverse acc) (loop (cdr l) (cons (f (car l)) acc)))))
 (def (with-steps r j)   ; before version 17 a Forgejo doesn't tell them
   (rescue (lambda (e) (if (not-found? e) j (raise e))) (lambda () (ask r 'get_action_job (id-of j)))))
 (def (wait-for r x)   ; until it's finished

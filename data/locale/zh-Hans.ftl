@@ -1561,7 +1561,7 @@ own-help-cmd-pr-reopen = 重新打开已关闭的拉取请求
 own-help-cmd-issue-reopen = 重新打开已关闭的议题
 own-help-issue-reopen-issue = 要重新打开的议题
 own-help-reopen-with_msg = 重新打开之前留下的评论
-own-help-pr-merge-auto = 所有检查通过后立即合并
+own-help-pr-merge-auto = 目标分支要求的检查通过后合并。如果没有要求任何检查，第一个检查通过后就会合并
 own-help-pr-merge-cancel_auto = 撤回之前的 --auto
 own-help-pr-merge-head_commit = 仅当这仍是拉取请求的最后一个提交时才合并（完整哈希）
 msg-reopen-success = 已重新打开 #{$number}："{$title}"
@@ -1574,7 +1574,8 @@ msg-pr-create-ask_title = 标题：{""}
 msg-pr-create-ask_title_guess = 标题 [{$guess}]：{""}
 msg-pr-checkout-no_branch = 此拉取请求的分支已不存在，或从未有过。不使用 --track 仍可检出
 msg-pr-checkout-diverged = 你的分支 {$branch} 含有拉取请求中没有的提交。请先推送，或用 --branch-name 指定其他名称
-msg-pr-merge-scheduled = 所有检查通过后将合并 #{$number}
+msg-pr-merge-scheduled = 检查通过后将合并 #{$number}
+msg-pr-merge-auto_first = {$branch} 没有要求任何检查：第一个检查通过后 Forgejo 就会合并，即使其他检查仍在运行或失败。可在分支保护中设置要求
 msg-pr-merge-cancelled = #{$number} 不再自动合并
 msg-pr-merge-not_scheduled = #{$number} 没有设置自动合并
 msg-pr-update-success = {$head} 现已包含 {$base} 的全部内容
@@ -1589,3 +1590,39 @@ msg-pr-overview-approved = {$reviews} 人批准
 msg-pr-overview-changes = {$reviews} 人要求修改
 msg-pr-overview-asked = 等待 {$reviews} 人审查
 msg-pr-overview-not_mergeable = 无法合并
+
+## notifications
+own-help-cmd-notifications = 您关注的工单、拉取请求和仓库中发生的事
+own-help-cmd-notifications-list = 列出新通知和已置顶的通知
+own-help-cmd-notifications-count = 输出新通知的数量
+own-help-cmd-notifications-view = 显示一条通知及其最新评论
+own-help-cmd-notifications-browse = 在浏览器中打开一条通知，或打开通知页面
+own-help-cmd-notifications-read = 标记为已读
+own-help-cmd-notifications-unread = 重新标记为未读
+own-help-cmd-notifications-pin = 置顶：在标记为已读之前一直留在列表中
+own-help-notifications-id = 列表中标题前的编号
+own-help-notifications-ids = 列表中标题前的编号
+own-help-notifications-browse-id = 列表中标题前的编号；不给出则打开通知页面
+own-help-notifications-repo = 仅此仓库的通知，格式为 [HOST/]OWNER/NAME
+own-help-notifications-list-all = 也包括已读的通知
+own-help-notifications-list-type = 仅此类通知
+own-help-notifications-read-all = 所有新通知。已置顶的保持置顶
+msg-notifications-none = 没有通知
+msg-notifications-none_new = 没有新通知
+msg-notifications-which = 哪些通知？请给出编号，或使用 --all
+msg-notifications-kind = {$kind ->
+    [Issue] 工单
+    [Pull] 拉取请求
+    [Commit] 提交
+   *[other] 仓库
+}
+msg-notifications-is_read = 已读
+msg-notifications-is_pinned = 已置顶
+msg-notifications-at = {DATETIME($at, dateStyle: "medium", timeStyle: "short")}
+msg-notifications-read = 已将 {$id} 标记为已读：{$title}
+msg-notifications-unread = 已将 {$id} 标记为未读：{$title}
+msg-notifications-pinned = 已置顶 {$id}：{$title}
+msg-notifications-read_all = {$count ->
+    [0] 没有新通知
+   *[other] 已将 {$count} 条通知标记为已读
+}

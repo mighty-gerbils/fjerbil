@@ -66,8 +66,8 @@ ok('fork', run('pr', 'checkout', str(i), '--track'), out=None); true('its remote
 # merge, when the checks are done
 S = lambda b, s: api('POST', f'/repos/{D}/statuses/{tip(b)}', {'state': s, 'context': 'ci'}); S('one', 'pending')
 ok('wrong commit', run('pr', 'merge', '1', '--head-commit', '0' * 40), 1, err='head out of date'); ok('nothing scheduled', run('pr', 'merge', '1', '--cancel-auto'), 1, err="#1 wasn't going to be merged")
-ok('auto', run('pr', 'merge', '1', '--auto'), out='#1 will be merged when all checks have passed\n'); ok('cancel', run('pr', 'merge', '1', '--cancel-auto'), out="#1 won't be merged by itself any more\n")
-ok('auto again', run('pr', 'merge', '1', '--auto', '--head-commit', tip('one')), out='#1 will be merged when all checks have passed\n')
+ok('auto', run('pr', 'merge', '1', '--auto'), out='#1 will be merged when its checks have passed\n', err="main doesn't require any checks"); ok('cancel', run('pr', 'merge', '1', '--cancel-auto'), out="#1 won't be merged by itself any more\n")
+api('POST', f'/repos/{D}/branch_protections', {'rule_name': 'main', 'enable_status_check': True, 'status_check_contexts': ['ci']}); r = run('pr', 'merge', '1', '--auto', '--head-commit', tip('one')); true('no warning', r.stderr == '', r); ok('auto again', r, out='#1 will be merged when its checks have passed\n')
 
 # overview
 api('PUT', f'/repos/{D}/collaborators/ann', {'permission': 'write'}); api('POST', f'/repos/{D}/pulls/2/reviews', {'event': 'REQUEST_CHANGES', 'body': 'no'}, 'ann'); api('POST', f'/repos/{D}/pulls/2/reviews', {'event': 'APPROVED'}, 'ann'); S('two', 'failure')

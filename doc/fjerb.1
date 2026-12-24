@@ -213,8 +213,11 @@ reviews, and whether it can be merged.
 \f[CR]pr update\f[R] brings what is new in the base into the branch, and
 \f[CR]pr reopen\f[R] and \f[CR]issue reopen\f[R] undo \f[CR]close\f[R].
 .PP
-\f[CR]pr merge \-\-auto\f[R] merges as soon as the checks have passed,
-and \f[CR]\-\-cancel\-auto\f[R] takes that back.
+\f[CR]pr merge \-\-auto\f[R] merges as soon as the checks have passed
+that the protection of the base branch requires, and
+\f[CR]\-\-cancel\-auto\f[R] takes that back.
+When the branch requires none, Forgejo merges after the first check that
+passes, even if others still run: \f[CR]\-\-auto\f[R] warns about that.
 With \f[CR]\-\-head\-commit\f[R] it only merges what you have looked at.
 .PP
 To go on with somebody\(aqs pull request,
@@ -252,6 +255,36 @@ fjerb pr review 12 unrequest bob
 .PP
 When you began a review on the web page and didn\(aqt send it, the next
 one from here is added to it and sends both.
+.SH NOTIFICATIONS
+\f[I]Not in fj.\f[R] What happened in the issues, pull requests and
+repositories that you follow:
+.IP
+.EX
+fjerb notifications list
+fjerb notifications view 42
+fjerb notifications read 42 43
+fjerb notifications read \-\-all \-\-repo drew/fjerbil
+.EE
+.PP
+\f[CR]list\f[R] shows what is new and what you have pinned, with
+\f[CR]\-\-all\f[R] also what you have read.
+The number before a title is what the other commands want.
+It\(aqs not the number of the issue, and it stays the same when more
+happens there.
+.PP
+\f[CR]view\f[R] shows the newest comment, or what the issue or pull
+request began with when there is none.
+It doesn\(aqt mark anything as read.
+\f[CR]browse\f[R] opens the same place in your browser, and without a
+number the page with all notifications.
+.PP
+\f[CR]read\f[R] marks as read, \f[CR]unread\f[R] as new again, and
+\f[CR]pin\f[R] keeps one in the list until you mark it as read.
+\f[CR]read \-\-all\f[R] leaves pinned ones alone.
+.PP
+\f[CR]count\f[R] prints only a number, for a status bar or a prompt.
+In a clone all of these ask the server that the clone came from.
+Elsewhere, name it with \f[CR]\-H\f[R].
 .SH COMMANDS
 What \f[CR][OPTIONS]\f[R] stands for is listed with each command,
 without those for all of them.
@@ -1608,7 +1641,8 @@ The title of the merge or squash commit to be created
 The body of the merge or squash commit to be created
 .TP
 \f[CR]\-a, \-\-auto\f[R]
-Merge as soon as all checks have passed
+Merge when the checks have passed that the base branch requires.
+If it requires none, the first one that passes is enough
 .RS
 .PP
 Not in fj.
@@ -3515,6 +3549,91 @@ Use SSH for the new remote instead of HTTP(S)
 .PP
 [possible values: true, false]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SH notifications
+\f[I]Not in fj.\f[R] What happened in the issues, pull requests and
+repositories that you follow.
+.PP
+\f[CR]fjerb notifications [OPTIONS] <COMMAND>\f[R]
+.SS notifications list
+\f[I]Not in fj.\f[R] List the new ones, and those that are pinned.
+.PP
+\f[CR]fjerb notifications list [OPTIONS]\f[R]
+.TP
+\f[CR]\-r, \-\-repo <REPO>\f[R]
+Only those of this repository, as [HOST/]OWNER/NAME
+.TP
+\f[CR]\-a, \-\-all\f[R]
+Also those that were read
+.TP
+\f[CR]\-t, \-\-type <TYPE>\f[R]
+Only those about this [possible values: issue, pull, commit, repository]
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS notifications count
+\f[I]Not in fj.\f[R] Print how many are new.
+.PP
+\f[CR]fjerb notifications count [OPTIONS]\f[R]
+.TP
+\f[CR]\-r, \-\-repo <REPO>\f[R]
+Only those of this repository, as [HOST/]OWNER/NAME
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS notifications view
+\f[I]Not in fj.\f[R] Show one, with the newest comment.
+.PP
+\f[CR]fjerb notifications view [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the title in the list
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS notifications browse
+\f[I]Not in fj.\f[R] Open one in your browser, or the page with all of
+them.
+.PP
+\f[CR]fjerb notifications browse [OPTIONS] [ID]\f[R]
+.TP
+\f[CR][ID]\f[R]
+The number before the title in the list; without it, the page with all
+of them opens
+.SS notifications read
+\f[I]Not in fj.\f[R] Mark as read.
+.PP
+\f[CR]fjerb notifications read [OPTIONS] [IDS]...\f[R]
+.TP
+\f[CR][IDS]...\f[R]
+The numbers before the titles in the list
+.TP
+\f[CR]\-a, \-\-all\f[R]
+All that are new.
+What is pinned stays pinned
+.TP
+\f[CR]\-r, \-\-repo <REPO>\f[R]
+Only those of this repository, as [HOST/]OWNER/NAME
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS notifications unread
+\f[I]Not in fj.\f[R] Mark as new again.
+.PP
+\f[CR]fjerb notifications unread [OPTIONS] <IDS>...\f[R]
+.TP
+\f[CR]<IDS>...\f[R]
+The numbers before the titles in the list
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS notifications pin
+\f[I]Not in fj.\f[R] Pin: it stays in the list until it\(aqs marked as
+read.
+.PP
+\f[CR]fjerb notifications pin [OPTIONS] <IDS>...\f[R]
+.TP
+\f[CR]<IDS>...\f[R]
+The numbers before the titles in the list
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH api

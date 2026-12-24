@@ -707,6 +707,26 @@
                                 ("remote" long: "remote" short: #\r help: "help-arg-repo-create-remote")
                                 ("push" long: "push" short: #\p kind: flag help: "help-arg-repo-create-push" long-help: "help-arg-repo-create-push-long")
                                 ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))))))
+        ("notifications" own: #t own-about: "own-help-cmd-notifications"
+         subs: (("list" json: #t own-about: "own-help-cmd-notifications-list"
+                 args: (("repo" long: "repo" short: #\r type: repo own-help: "own-help-notifications-repo")
+                        ("all" long: "all" short: #\a kind: flag own-help: "own-help-notifications-list-all")
+                        ("type" long: "type" short: #\t type: (("issue") ("pull") ("commit") ("repository")) own-help: "own-help-notifications-list-type")
+                        ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                ("count" json: #t own-about: "own-help-cmd-notifications-count"
+                 args: (("repo" long: "repo" short: #\r type: repo own-help: "own-help-notifications-repo")))
+                ("view" json: #t own-about: "own-help-cmd-notifications-view"
+                 args: (("id" required: #t type: usize own-help: "own-help-notifications-id")))
+                ("browse" own-about: "own-help-cmd-notifications-browse"
+                 args: (("id" type: usize own-help: "own-help-notifications-browse-id")))
+                ("read" json: #t own-about: "own-help-cmd-notifications-read"
+                 args: (("ids" kind: many type: usize own-help: "own-help-notifications-ids")
+                        ("all" long: "all" short: #\a kind: flag conflicts: ("ids") own-help: "own-help-notifications-read-all")
+                        ("repo" long: "repo" short: #\r type: repo conflicts: ("ids") own-help: "own-help-notifications-repo")))
+                ("unread" json: #t own-about: "own-help-cmd-notifications-unread"
+                 args: (("ids" required: #t kind: many type: usize own-help: "own-help-notifications-ids")))
+                ("pin" json: #t own-about: "own-help-cmd-notifications-pin"
+                 args: (("ids" required: #t kind: many type: usize own-help: "own-help-notifications-ids")))))
         ("api" own: #t own-about: "own-help-cmd-api"
          args: (("path" required: #t own-help: "own-help-api-path")
                 ("method" long: "method" short: #\X own-help: "own-help-api-method")

@@ -45,3 +45,4 @@
 (def (uniq l) (let loop ((l l) (acc [])) (cond ((null? l) (reverse acc)) ((member (car l) acc) (loop (cdr l) acc)) (else (loop (cdr l) (cons (car l) acc))))))
 (def (take-at-most l n) (if (or (null? l) (<= n 0)) [] (cons (car l) (take-at-most (cdr l) (- n 1)))))
 (def (utf8-length s) (u8vector-length (string->utf8 s)))
+(def (map-in-order f l) (let loop ((l l) (acc [])) (if (null? l) (reverse acc) (loop (cdr l) (cons (f (car l)) acc)))))

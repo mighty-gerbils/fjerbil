@@ -1820,7 +1820,7 @@ own-help-cmd-pr-reopen = Open a closed pull request again
 own-help-cmd-issue-reopen = Open a closed issue again
 own-help-issue-reopen-issue = The issue to open again
 own-help-reopen-with_msg = A comment to leave before opening it again
-own-help-pr-merge-auto = Merge as soon as all checks have passed
+own-help-pr-merge-auto = Merge when the checks have passed that the base branch requires. If it requires none, the first one that passes is enough
 own-help-pr-merge-cancel_auto = Take back an earlier --auto
 own-help-pr-merge-head_commit = Merge only if this is still the last commit of the pull request, given in full
 msg-reopen-success = Opened #{$number} again: "{$title}"
@@ -1836,7 +1836,8 @@ msg-pr-create-ask_title = Title: {""}
 msg-pr-create-ask_title_guess = Title [{$guess}]: {""}
 msg-pr-checkout-no_branch = The branch of this pull request is gone, or it never had one. Without --track it can still be checked out
 msg-pr-checkout-diverged = Your branch {$branch} has commits that the pull request doesn't have. Push them, or use --branch-name for another name
-msg-pr-merge-scheduled = #{$number} will be merged when all checks have passed
+msg-pr-merge-scheduled = #{$number} will be merged when its checks have passed
+msg-pr-merge-auto_first = {$branch} doesn't require any checks: Forgejo merges as soon as the first one passes, also when others still run or fail. The protection of the branch is where to require them
 msg-pr-merge-cancelled = #{$number} won't be merged by itself any more
 msg-pr-merge-not_scheduled = #{$number} wasn't going to be merged by itself
 msg-pr-update-success = {$head} has everything of {$base} now
@@ -1863,3 +1864,40 @@ msg-pr-overview-asked = {$reviews ->
         *[other] waits for {$reviews} reviews
     }
 msg-pr-overview-not_mergeable = can't be merged
+
+## notifications
+own-help-cmd-notifications = What happened in the issues, pull requests and repositories that you follow
+own-help-cmd-notifications-list = List the new ones, and those that are pinned
+own-help-cmd-notifications-count = Print how many are new
+own-help-cmd-notifications-view = Show one, with the newest comment
+own-help-cmd-notifications-browse = Open one in your browser, or the page with all of them
+own-help-cmd-notifications-read = Mark as read
+own-help-cmd-notifications-unread = Mark as new again
+own-help-cmd-notifications-pin = Pin: it stays in the list until it's marked as read
+own-help-notifications-id = The number before the title in the list
+own-help-notifications-ids = The numbers before the titles in the list
+own-help-notifications-browse-id = The number before the title in the list; without it, the page with all of them opens
+own-help-notifications-repo = Only those of this repository, as [HOST/]OWNER/NAME
+own-help-notifications-list-all = Also those that were read
+own-help-notifications-list-type = Only those about this
+own-help-notifications-read-all = All that are new. What is pinned stays pinned
+msg-notifications-none = No notifications
+msg-notifications-none_new = No new notifications
+msg-notifications-which = Which ones? Give their numbers, or --all
+msg-notifications-kind = {$kind ->
+    [Issue] issue
+    [Pull] pull request
+    [Commit] commit
+   *[other] repository
+}
+msg-notifications-is_read = read
+msg-notifications-is_pinned = pinned
+msg-notifications-at = {DATETIME($at, dateStyle: "medium", timeStyle: "short")}
+msg-notifications-read = Marked {$id} as read: {$title}
+msg-notifications-unread = Marked {$id} as new: {$title}
+msg-notifications-pinned = Pinned {$id}: {$title}
+msg-notifications-read_all = {$count ->
+    [0] Nothing was new
+    [one] Marked 1 notification as read
+   *[other] Marked {$count} notifications as read
+}
