@@ -1,0 +1,74 @@
+;;; cmd-extras.ss: what fj lacks for wikis, organisations and users, and fjerb package ….
+(import ./sys :std/encoding/base64 ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui (only-in ./cmd-small run-wiki) (only-in ./cmd-org run-org) (only-in ./cmd-user run-user))
+(export run-wikis run-orgs run-users run-package)
+
+(def (sure! id . args) (unless (or (opt "yes") (apply confirm? id args)) (bail "not_confirmed")))
+(def (when-of x key) (let (d (and (@ x key) (parse-date (@s x key)))) (if d (T "notifications-at" 'at d) "")))
+(def (api-here) (let-values (((api _) (open-host (opt "remote")))) api))
+(def (image) (base64-encode (read-bytes (opt "file"))))
+
+;; ---- wiki create, edit, delete, revisions
+(def (run-wikis cmd)
+  (def (here) (open-repo (opt "repo") (opt "remote") (lambda () (fail! "couldn't guess repo"))))
+  (def (text before) (base64-encode (string->utf8 (or (opt "body") (and (opt "body_file") (read-file-or-stdin (opt "body_file"))) (editor before "md")))))
+  (case cmd
+    ((create) (let (x (give (ask (here) 'repo_create_wiki_page body: (obj 'title (opt "title") 'content_base64 (text "") 'message (opt "message"))))) (say "wiki-created" 'page (@s x 'title)) (outln (@s x 'html_url))))
+    ((edit)
+     (let* ((r (here)) (p (the-page r (opt "page"))) (old (@s (ask r 'repo_get_wiki_page (address p)) 'content_base64)) (rename? (and (opt "title") (not (opt "body")) (not (opt "body_file"))))
+            ;; without a title Forgejo calls the page "unnamed"
+            (x (give (ask r 'repo_edit_wiki_page (address p) body: (obj 'title (or (opt "title") (@s p 'title)) 'content_base64 (if rename? old (text (utf8->string (base64-decode old)))) 'message (opt "message"))))))
+       (say "wiki-edited" 'page (@s x 'title))))
+    ((delete) (let* ((r (here)) (p (the-page r (opt "page")))) (sure! "wiki-delete-confirm" 'page (@s p 'title)) (ask r 'repo_delete_wiki_page (address p)) (say "wiki-deleted" 'page (@s p 'title))))
+    ((revisions)
+     (let* ((r (here)) (p (the-page r (opt "page"))) (l (give (@l (ask r 'repo_get_wiki_page_revisions (address p) page: (opt "number")) 'commits))))
+       (if (null? l) (say-err "commits-none") (for-each (lambda (c) (outln (style 'bright-blue) (let (s (@s c 'sha)) (upto s (min 10 (string-length s)))) (style 'reset) " " (let-values (((a _) (cut (@s c 'message) #\newline))) a) " (" (@s c 'author 'name) ", " (when-of (@ c 'author) 'date) ")")) l))))
+    (else (run-wiki cmd))))
+(def (the-page r name)   ; by its title, or as its address has it
+  (let (l (ask-all r 'repo_get_wiki_pages))
+    (or (pick (lambda (p) (equal? (@s p 'title) name)) l) (pick (lambda (p) (or (equal? (@s p 'sub_url) name) (equal? (address p) name))) l) (bail "wiki-no_page" 'page name))))
+(def (address p)   ; its sub_url without the %
+  (let loop ((l (string->list (@s p 'sub_url))) (bytes []))
+    (cond ((null? l) (utf8->string (list->u8vector (reverse bytes))))
+          ((and (char=? (car l) #\%) (pair? (cdr l)) (pair? (cddr l)) (string->number (string (cadr l) (caddr l)) 16)) => (lambda (b) (loop (cdddr l) (cons b bytes))))
+          (else (loop (cdr l) (append (reverse (u8vector->list (string->utf8 (string (car l))))) bytes))))))
+
+;; ---- org delete, rename, remove-member, avatar
+(def (run-orgs cmd)
+  (def org (opt "org"))
+  (case cmd
+    ((delete) (let (api (api-here)) (sure! "org-delete-confirm" 'org org) (hit api 'org_delete org) (say "org-deleted" 'org org)))
+    ((rename) (hit (api-here) 'org_rename org body: (obj 'new_name (opt "new_name"))) (say "org-renamed" 'org org 'name (opt "new_name")))
+    ((remove-member) (hit (api-here) 'org_delete_member org (opt "user")) (say "org-member-removed" 'org org 'user (opt "user")))
+    ((avatar) (if (opt "unset") (begin (hit (api-here) 'org_delete_avatar org) (say "avatar-unset"))
+                  (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'org_update_avatar org body: (obj 'image i)) (say "avatar-set"))))
+    (else (run-org cmd))))
+
+;; ---- user blocked, avatar
+(def (run-users cmd)
+  (case cmd
+    ((blocked)
+     (let* ((api (api-here)) (l (hit-all api 'user_list_blocked_users)))   ; only ids: their names are asked for one by one
+       (for-each (lambda (x) (hash-put! x 'login (@s (let (l (@l (hit api 'user_search query: `(("uid" . ,(@n x 'block_id)))) 'data)) (if (pair? l) (car l) (obj))) 'login))) l)
+       (give l) (if (null? l) (say-err "user-blocked-none") (for-each (lambda (x) (outln (bullet) " " (if (blank? (@s x 'login)) (str "#" (@n x 'block_id)) (@s x 'login)) ", " (when-of x 'created_at))) l))))
+    ((avatar) (if (opt "unset") (begin (hit (api-here) 'user_delete_avatar) (say "avatar-unset"))
+                  (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'user_update_avatar body: (obj 'image i)) (say "avatar-set"))))
+    (else (run-user cmd))))
+
+;; ---- package
+(def (run-package cmd)
+  (let* ((api (api-here)) (owner (or (opt "owner") (need (@ (hit api 'user_get_current) 'login) "user does not have login"))) (type (opt "type")) (name (opt "name")) (version (opt "version")) (full (and name (str owner "/" type "/" name))))
+    (case cmd
+      ((list)
+       (let-values (((l total) (hit/total api 'list_packages owner page: (opt "page") limit: 50 query: `(("type" . ,type) ("q" . ,(opt "query"))))))
+         (give (or l []))
+         (if (null? (or l [])) (say-err "package-none" 'owner owner) (for-each show l))
+         (when (> (or total 0) 50) (say-err "runs-page_number" 'page (opt "page") 'total (quotient (+ total 49) 50)))))
+      ((view)
+       (let* ((x (hit api 'get_package owner type name version)) (files (hit api 'list_package_files owner type name version)))
+         (hash-put! x 'files files) (give x) (show x) (outln (@s x 'html_url))
+         (for-each (lambda (f) (outln (bullet) " " (@s f 'name) ", " (@n f 'Size) " bytes, sha256 " (@s f 'sha256))) files)))
+      ((delete) (sure! "package-delete-confirm" 'package full 'version version) (hit api 'delete_package owner type name version) (say "package-deleted" 'package full 'version version))
+      ((link) (hit api 'link_package owner type name (opt "repo_name")) (say "package-linked" 'package full 'repo (str owner "/" (opt "repo_name"))))
+      ((unlink) (hit api 'unlink_package owner type name) (say "package-unlinked" 'package full)))))
+(def (show x)
+  (outln (@s x 'type) "/" (style 'bold) (@s x 'name) (style 'reset) " " (style 'bright-green) (@s x 'version) (style 'reset) " (" (join (keep (lambda (s) (not (blank? s))) (list (@s x 'repository 'full_name) (when-of x 'created_at))) ", ") ")"))

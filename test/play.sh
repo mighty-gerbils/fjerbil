@@ -23,5 +23,6 @@ for f in a:
             if shown<int(os.environ.get('SHOW','12')):
                 shown+=1; print(f'--- {f}'); print('\n'.join(l[:220] for l in list(difflib.unified_diff(x.split('\n'),y.split('\n'),'real','ours',lineterm='',n=2))[2:][:24]))
                 if x.split('\n')[0] not in '\n'.join(list(difflib.unified_diff(x.split('\n'),y.split('\n'),lineterm='',n=2))): print('  in '+x.split('\n')[0])
+if bad>shown: print(f'{bad-shown} more that differ: SHOW=99 shows them')
 print(f'{n-bad} of {n} steps the same')
 P

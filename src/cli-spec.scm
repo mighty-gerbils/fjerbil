@@ -552,7 +552,24 @@
                         ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-wiki-clone-ssh")
                         ("identity_file" long: "identity-file" short: #\I type: path help: "help-arg-wiki-clone-identity_file")))
                 ("browse" own-about: "own-help-cmd-wiki-browse"
-                 args: (("page" required: #t own-help: "own-help-wiki-page")))))
+                 args: (("page" required: #t own-help: "own-help-wiki-page")))
+                ("create" own: #t json: #t own-about: "own-help-cmd-wiki-create"
+                 args: (("title" required: #t own-help: "own-help-wiki-title")
+                        ("body" long: "body" short: #\b own-help: "own-help-wiki-body")
+                        ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-wiki-body_file")
+                        ("message" long: "message" short: #\m own-help: "own-help-wiki-message")))
+                ("edit" own: #t json: #t own-about: "own-help-cmd-wiki-edit"
+                 args: (("page" required: #t own-help: "own-help-wiki-page")
+                        ("title" long: "title" short: #\t own-help: "own-help-wiki-new_title")
+                        ("body" long: "body" short: #\b own-help: "own-help-wiki-body")
+                        ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-wiki-body_file")
+                        ("message" long: "message" short: #\m own-help: "own-help-wiki-message")))
+                ("delete" own: #t own-about: "own-help-cmd-wiki-delete"
+                 args: (("page" required: #t own-help: "own-help-wiki-page")
+                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
+                ("revisions" own: #t json: #t own-about: "own-help-cmd-wiki-revisions"
+                 args: (("page" required: #t own-help: "own-help-wiki-page")
+                        ("number" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))))
         ("actions" own-about: "own-help-cmd-actions"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
@@ -819,7 +836,11 @@
                          args: (("key" required: #t help: "help-arg-user-gpg-upload-key")
                                 ("no_verify" long: "no-verify" short: #\n kind: flag help: "help-arg-user-gpg-upload-no_verify")))
                         ("verify" about: "help-cmd-user-gpg-verify" long-about: "help-cmd-user-gpg-verify-long"
-                         args: (("id" required: #t type: i64 help: "help-arg-user-gpg-verify-id")))))))
+                         args: (("id" required: #t type: i64 help: "help-arg-user-gpg-verify-id")))))
+                ("blocked" own: #t json: #t own-about: "own-help-cmd-user-blocked")
+                ("avatar" own: #t own-about: "own-help-cmd-user-avatar"
+                 args: (("file" type: path own-help: "own-help-org-more-file")
+                        ("unset" long: "unset" short: #\u kind: flag conflicts: ("file") own-help: "own-help-unset")))))
         ("org" own-about: "own-help-cmd-org"
          args: (("remote" long: "remote" short: #\R help: "help-arg-remote"))
          subs: (("list" json: #t about: "help-cmd-org-list"
@@ -939,7 +960,43 @@
                                 ("private" long: "private" short: #\P kind: flag own-help: "own-help-private")
                                 ("remote" long: "remote" short: #\r help: "help-arg-repo-create-remote")
                                 ("push" long: "push" short: #\p kind: flag help: "help-arg-repo-create-push" long-help: "help-arg-repo-create-push-long")
-                                ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))))))
+                                ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))))
+                ("rename" own: #t own-about: "own-help-cmd-org-rename"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")
+                        ("new_name" required: #t own-help: "own-help-org-more-new_name")))
+                ("delete" own: #t own-about: "own-help-cmd-org-delete"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")
+                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
+                ("remove-member" own: #t own-about: "own-help-cmd-org-remove-member"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")
+                        ("user" required: #t own-help: "own-help-org-more-user")))
+                ("avatar" own: #t own-about: "own-help-cmd-org-avatar"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")
+                        ("file" type: path own-help: "own-help-org-more-file")
+                        ("unset" long: "unset" short: #\u kind: flag conflicts: ("file") own-help: "own-help-unset")))))
+        ("package" own: #t own-about: "own-help-cmd-package"
+         args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                ("owner" long: "owner" short: #\o global: #t own-help: "own-help-package-owner"))
+         subs: (("list" own: #t json: #t own-about: "own-help-cmd-package-list"
+                 args: (("query" own-help: "own-help-package-query")
+                        ("type" long: "type" short: #\t own-help: "own-help-package-of_type")
+                        ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                ("view" own: #t json: #t own-about: "own-help-cmd-package-view"
+                 args: (("type" required: #t own-help: "own-help-package-type")
+                        ("name" required: #t own-help: "own-help-package-name")
+                        ("version" required: #t own-help: "own-help-package-version")))
+                ("delete" own: #t own-about: "own-help-cmd-package-delete"
+                 args: (("type" required: #t own-help: "own-help-package-type")
+                        ("name" required: #t own-help: "own-help-package-name")
+                        ("version" required: #t own-help: "own-help-package-version")
+                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
+                ("link" own: #t own-about: "own-help-cmd-package-link"
+                 args: (("type" required: #t own-help: "own-help-package-type")
+                        ("name" required: #t own-help: "own-help-package-name")
+                        ("repo_name" required: #t own-help: "own-help-package-repo_name")))
+                ("unlink" own: #t own-about: "own-help-cmd-package-unlink"
+                 args: (("type" required: #t own-help: "own-help-package-type")
+                        ("name" required: #t own-help: "own-help-package-name")))))
         ("dashboard" own: #t json: #t own-about: "own-help-cmd-dashboard"
          args: (("owner" long: "owner" short: #\o own-help: "own-help-dashboard-owner")))
         ("notifications" own: #t own-about: "own-help-cmd-notifications"

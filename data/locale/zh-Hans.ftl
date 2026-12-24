@@ -1979,3 +1979,70 @@ msg-runners-state = {$state ->
     [active] 工作中
    *[other] {$state}
 }
+
+## packages, and what fj wiki, org and user lack
+own-help-wiki-body = Markdown 内容。不给出则打开编辑器
+own-help-wiki-body_file = 内容所在文件，或 - 表示标准输入
+own-help-wiki-message = 提交信息
+own-help-wiki-title = 标题
+own-help-cmd-wiki-create = 创建页面
+own-help-wiki-new_title = 新标题。单独使用时仅更改标题
+own-help-cmd-wiki-edit = 更改页面或其标题
+own-help-cmd-wiki-delete = 删除页面
+own-help-cmd-wiki-revisions = 列出页面的更改
+own-help-org-more-org = 组织
+own-help-org-more-file = 图片：PNG、JPEG、GIF 或 WebP
+own-help-org-more-new_name = 新名称
+own-help-cmd-org-rename = 重命名组织
+own-help-cmd-org-delete = 删除组织。组织不能有仓库
+own-help-org-more-user = 用户
+own-help-cmd-org-remove-member = 将用户移出组织的所有团队
+own-help-cmd-org-avatar = 设置或移除组织头像
+own-help-cmd-user-blocked = 列出您屏蔽的用户
+own-help-cmd-user-avatar = 设置或移除您的头像
+own-help-package-type = 类型，例如 generic、container、npm 或 debian
+own-help-package-name = 名称
+own-help-package-version = 版本
+own-help-package-owner = 所属用户或组织。不给出则为您自己
+own-help-package-query = 仅名称包含此内容的
+own-help-package-of_type = 仅此类型
+own-help-cmd-package-list = 列出软件包
+own-help-cmd-package-view = 显示某个版本及其文件
+own-help-cmd-package-delete = 删除某个版本
+own-help-package-repo_name = 仓库名称
+own-help-cmd-package-link = 关联到同一所有者的仓库
+own-help-cmd-package-unlink = 取消与仓库的关联
+own-help-cmd-package = 软件包：发布到注册表的内容
+msg-wiki-created = 已创建页面 {$page}
+msg-wiki-edited = 已更改页面 {$page}
+msg-wiki-deleted = 已删除页面 {$page}
+msg-wiki-no_page = Wiki 中没有页面 {$page}
+msg-org-deleted = 已删除 {$org}
+msg-org-renamed = 已将 {$org} 重命名为 {$name}
+msg-org-member-removed = {$user} 不再是 {$org} 的成员
+msg-avatar-set = 已更改头像
+msg-avatar-unset = 已移除头像
+msg-avatar-which = 哪张图片？请给出文件，或使用 --unset
+msg-user-blocked-none = 您没有屏蔽任何人
+msg-package-none = {$owner} 没有匹配的软件包
+msg-package-deleted = 已删除 {$package} {$version}
+msg-package-linked = {$package} 已关联到 {$repo}
+msg-package-unlinked = {$package} 已取消与仓库的关联
+msg-wiki-delete-confirm = 删除页面 {$page}？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-org-delete-confirm = 永久删除组织 {$org}？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-package-delete-confirm = 删除 {$package} {$version}？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y

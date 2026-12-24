@@ -2263,3 +2263,70 @@ msg-runners-state = {$state ->
     [active] at work
    *[other] {$state}
 }
+
+## packages, and what fj wiki, org and user lack
+own-help-wiki-body = What it says, as Markdown. Without it, your editor opens
+own-help-wiki-body_file = A file with it, or - for standard input
+own-help-wiki-message = The message of the commit
+own-help-wiki-title = Its title
+own-help-cmd-wiki-create = Create a page
+own-help-wiki-new_title = Its new title. By itself, only that changes
+own-help-cmd-wiki-edit = Change a page, or its title
+own-help-cmd-wiki-delete = Delete a page
+own-help-cmd-wiki-revisions = List the changes of a page
+own-help-org-more-org = The organisation
+own-help-org-more-file = The picture: PNG, JPEG, GIF or WebP
+own-help-org-more-new_name = Its new name
+own-help-cmd-org-rename = Give the organisation another name
+own-help-cmd-org-delete = Delete the organisation. It must have no repositories
+own-help-org-more-user = The user
+own-help-cmd-org-remove-member = Take somebody out of all teams of the organisation
+own-help-cmd-org-avatar = Set or remove the picture of the organisation
+own-help-cmd-user-blocked = List whom you have blocked
+own-help-cmd-user-avatar = Set or remove your picture
+own-help-package-type = Its type, such as generic, container, npm or debian
+own-help-package-name = Its name
+own-help-package-version = The version
+own-help-package-owner = The user or organisation it belongs to. Without it, you
+own-help-package-query = Only names with this in them
+own-help-package-of_type = Only of this type
+own-help-cmd-package-list = List them
+own-help-cmd-package-view = Show a version and its files
+own-help-cmd-package-delete = Delete a version
+own-help-package-repo_name = The name of the repository
+own-help-cmd-package-link = Show it on the page of a repository of the same owner
+own-help-cmd-package-unlink = Take it off the page of its repository
+own-help-cmd-package = Packages: what is published in the registries of the forge
+msg-wiki-created = Created the page {$page}
+msg-wiki-edited = Changed the page {$page}
+msg-wiki-deleted = Deleted the page {$page}
+msg-wiki-no_page = The wiki has no page {$page}
+msg-org-deleted = Deleted {$org}
+msg-org-renamed = Renamed {$org} to {$name}
+msg-org-member-removed = {$user} isn't a member of {$org} any more
+msg-avatar-set = Changed the picture
+msg-avatar-unset = Removed the picture
+msg-avatar-which = Which picture? Give a file, or --unset
+msg-user-blocked-none = You haven't blocked anybody
+msg-package-none = {$owner} has no packages like that
+msg-package-deleted = Deleted {$package} {$version}
+msg-package-linked = {$package} is on the page of {$repo} now
+msg-package-unlinked = {$package} isn't on the page of a repository any more
+msg-wiki-delete-confirm = Delete the page {$page}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-org-delete-confirm = Delete the organisation {$org}, for good? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-package-delete-confirm = Delete {$package} {$version}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y

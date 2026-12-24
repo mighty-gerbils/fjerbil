@@ -364,6 +364,30 @@ folder, and \f[CR]repo commits\f[R] lists commits:
 fjerb repo files README.md \-r drew/one \-\-ref topic > README.md
 fjerb repo commits \-r drew/one \-\-path src
 .EE
+.SH WIKIS, PACKAGES, ORGANISATIONS
+\f[I]Not in fj.\f[R] Pages of a wiki, without cloning it:
+.IP
+.EX
+fjerb wiki create \(dqHow to build\(dq \-\-body\-file build.md
+fjerb wiki edit \(dqHow to build\(dq \-\-title Building
+fjerb wiki revisions Building
+.EE
+.PP
+\f[CR]wiki edit\f[R] opens your editor with what the page says now,
+unless you give a new text, or only a new title.
+.PP
+Packages are in no repository but belong to a user or an organisation,
+you if you name none with \f[CR]\-\-owner\f[R]:
+.IP
+.EX
+fjerb package list \-\-owner mighty\-gerbils
+fjerb package view generic program 1.0 \-o mighty\-gerbils
+.EE
+.PP
+For organisations there are \f[CR]org rename\f[R],
+\f[CR]org delete\f[R], \f[CR]org remove\-member\f[R] and
+\f[CR]org avatar\f[R], and for yourself \f[CR]user avatar\f[R] and
+\f[CR]user blocked\f[R].
 .SH DASHBOARD
 \f[I]Not in fj.\f[R] What waits for you, in all repositories of a server
 at once:
@@ -2820,6 +2844,82 @@ The name of the page
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS wiki create
+\f[I]Not in fj.\f[R] Create a page.
+.PP
+\f[CR]fjerb wiki create [OPTIONS] <TITLE>\f[R]
+.TP
+\f[CR]<TITLE>\f[R]
+Its title
+.TP
+\f[CR]\-b, \-\-body <BODY>\f[R]
+What it says, as Markdown.
+Without it, your editor opens
+.TP
+\f[CR]\-\-body\-file <BODY_FILE>\f[R]
+A file with it, or \- for standard input
+.TP
+\f[CR]\-m, \-\-message <MESSAGE>\f[R]
+The message of the commit
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS wiki edit
+\f[I]Not in fj.\f[R] Change a page, or its title.
+.PP
+\f[CR]fjerb wiki edit [OPTIONS] <PAGE>\f[R]
+.TP
+\f[CR]<PAGE>\f[R]
+The name of the page
+.TP
+\f[CR]\-t, \-\-title <TITLE>\f[R]
+Its new title.
+By itself, only that changes
+.TP
+\f[CR]\-b, \-\-body <BODY>\f[R]
+What it says, as Markdown.
+Without it, your editor opens
+.TP
+\f[CR]\-\-body\-file <BODY_FILE>\f[R]
+A file with it, or \- for standard input
+.TP
+\f[CR]\-m, \-\-message <MESSAGE>\f[R]
+The message of the commit
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS wiki delete
+\f[I]Not in fj.\f[R] Delete a page.
+.PP
+\f[CR]fjerb wiki delete [OPTIONS] <PAGE>\f[R]
+.TP
+\f[CR]<PAGE>\f[R]
+The name of the page
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS wiki revisions
+\f[I]Not in fj.\f[R] List the changes of a page.
+.PP
+\f[CR]fjerb wiki revisions [OPTIONS] <PAGE>\f[R]
+.TP
+\f[CR]<PAGE>\f[R]
+The name of the page
+.TP
+\f[CR]\-p, \-\-page <NUMBER>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH actions
 Forgejo Actions: tasks, variables, secrets, and starting a workflow.
 .PP
@@ -4203,6 +4303,22 @@ This command requires \f[CR]gpg\f[R] to be installed.
 .TP
 \f[CR]<ID>\f[R]
 The ID of the GPG key to verify as shown in \f[CR]user gpg list\f[R]
+.SS user blocked
+\f[I]Not in fj.\f[R] List whom you have blocked.
+.PP
+\f[CR]fjerb user blocked [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user avatar
+\f[I]Not in fj.\f[R] Set or remove your picture.
+.PP
+\f[CR]fjerb user avatar [OPTIONS] [FILE]\f[R]
+.TP
+\f[CR][FILE]\f[R]
+The picture: PNG, JPEG, GIF or WebP
+.TP
+\f[CR]\-u, \-\-unset\f[R]
+Take it out of its milestone
 .SH org
 Organizations.
 .PP
@@ -4814,6 +4930,161 @@ Use SSH for the new remote instead of HTTP(S)
 .RE
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS org rename
+\f[I]Not in fj.\f[R] Give the organisation another name.
+.PP
+\f[CR]fjerb org rename [OPTIONS] <ORG> <NEW_NAME>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<NEW_NAME>\f[R]
+Its new name
+.SS org delete
+\f[I]Not in fj.\f[R] Delete the organisation.
+It must have no repositories.
+.PP
+\f[CR]fjerb org delete [OPTIONS] <ORG>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.SS org remove\-member
+\f[I]Not in fj.\f[R] Take somebody out of all teams of the organisation.
+.PP
+\f[CR]fjerb org remove\-member [OPTIONS] <ORG> <USER>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<USER>\f[R]
+The user
+.SS org avatar
+\f[I]Not in fj.\f[R] Set or remove the picture of the organisation.
+.PP
+\f[CR]fjerb org avatar [OPTIONS] <ORG> [FILE]\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR][FILE]\f[R]
+The picture: PNG, JPEG, GIF or WebP
+.TP
+\f[CR]\-u, \-\-unset\f[R]
+Take it out of its milestone
+.SH package
+\f[I]Not in fj.\f[R] Packages: what is published in the registries of
+the forge.
+.PP
+\f[CR]fjerb package [OPTIONS] <COMMAND>\f[R]
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+The user or organisation it belongs to.
+Without it, you
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS package list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb package list [OPTIONS] [QUERY]\f[R]
+.TP
+\f[CR][QUERY]\f[R]
+Only names with this in them
+.TP
+\f[CR]\-t, \-\-type <TYPE>\f[R]
+Only of this type
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+The user or organisation it belongs to.
+Without it, you
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS package view
+\f[I]Not in fj.\f[R] Show a version and its files.
+.PP
+\f[CR]fjerb package view [OPTIONS] <TYPE> <NAME> <VERSION>\f[R]
+.TP
+\f[CR]<TYPE>\f[R]
+Its type, such as generic, container, npm or debian
+.TP
+\f[CR]<NAME>\f[R]
+Its name
+.TP
+\f[CR]<VERSION>\f[R]
+The version
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+The user or organisation it belongs to.
+Without it, you
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS package delete
+\f[I]Not in fj.\f[R] Delete a version.
+.PP
+\f[CR]fjerb package delete [OPTIONS] <TYPE> <NAME> <VERSION>\f[R]
+.TP
+\f[CR]<TYPE>\f[R]
+Its type, such as generic, container, npm or debian
+.TP
+\f[CR]<NAME>\f[R]
+Its name
+.TP
+\f[CR]<VERSION>\f[R]
+The version
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+The user or organisation it belongs to.
+Without it, you
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS package link
+\f[I]Not in fj.\f[R] Show it on the page of a repository of the same
+owner.
+.PP
+\f[CR]fjerb package link [OPTIONS] <TYPE> <NAME> <REPO_NAME>\f[R]
+.TP
+\f[CR]<TYPE>\f[R]
+Its type, such as generic, container, npm or debian
+.TP
+\f[CR]<NAME>\f[R]
+Its name
+.TP
+\f[CR]<REPO_NAME>\f[R]
+The name of the repository
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+The user or organisation it belongs to.
+Without it, you
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS package unlink
+\f[I]Not in fj.\f[R] Take it off the page of its repository.
+.PP
+\f[CR]fjerb package unlink [OPTIONS] <TYPE> <NAME>\f[R]
+.TP
+\f[CR]<TYPE>\f[R]
+Its type, such as generic, container, npm or debian
+.TP
+\f[CR]<NAME>\f[R]
+Its name
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+The user or organisation it belongs to.
+Without it, you
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SH dashboard
 \f[I]Not in fj.\f[R] Show what waits for you in all repositories:
 reviews, your pull requests, failing checks, issues.

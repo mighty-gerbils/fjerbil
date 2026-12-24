@@ -224,6 +224,23 @@ Without a clone at hand, `repo files` prints a file or lists a folder, and `repo
     fjerb repo files README.md -r drew/one --ref topic > README.md
     fjerb repo commits -r drew/one --path src
 
+## WIKIS, PACKAGES, ORGANISATIONS
+
+*Not in fj.* Pages of a wiki, without cloning it:
+
+    fjerb wiki create "How to build" --body-file build.md
+    fjerb wiki edit "How to build" --title Building
+    fjerb wiki revisions Building
+
+`wiki edit` opens your editor with what the page says now, unless you give a new text, or only a new title.
+
+Packages are in no repository but belong to a user or an organisation, you if you name none with `--owner`:
+
+    fjerb package list --owner mighty-gerbils
+    fjerb package view generic program 1.0 -o mighty-gerbils
+
+For organisations there are `org rename`, `org delete`, `org remove-member` and `org avatar`, and for yourself `user avatar` and `user blocked`.
+
 ## DASHBOARD
 
 *Not in fj.* What waits for you, in all repositories of a server at once:
@@ -2787,6 +2804,83 @@ Open a page in your browser.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+### wiki create
+
+*Not in fj.* Create a page.
+
+`fjerb wiki create [OPTIONS] <TITLE>`
+
+`<TITLE>`
+:   Its title
+
+`-b, --body <BODY>`
+:   What it says, as Markdown. Without it, your editor opens
+
+`--body-file <BODY_FILE>`
+:   A file with it, or - for standard input
+
+`-m, --message <MESSAGE>`
+:   The message of the commit
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### wiki edit
+
+*Not in fj.* Change a page, or its title.
+
+`fjerb wiki edit [OPTIONS] <PAGE>`
+
+`<PAGE>`
+:   The name of the page
+
+`-t, --title <TITLE>`
+:   Its new title. By itself, only that changes
+
+`-b, --body <BODY>`
+:   What it says, as Markdown. Without it, your editor opens
+
+`--body-file <BODY_FILE>`
+:   A file with it, or - for standard input
+
+`-m, --message <MESSAGE>`
+:   The message of the commit
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### wiki delete
+
+*Not in fj.* Delete a page.
+
+`fjerb wiki delete [OPTIONS] <PAGE>`
+
+`<PAGE>`
+:   The name of the page
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### wiki revisions
+
+*Not in fj.* List the changes of a page.
+
+`fjerb wiki revisions [OPTIONS] <PAGE>`
+
+`<PAGE>`
+:   The name of the page
+
+`-p, --page <NUMBER>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ## actions
 
 Forgejo Actions: tasks, variables, secrets, and starting a workflow.
@@ -4183,6 +4277,26 @@ Verifies a GPG key You need to have the to-be-verified key installed locally in 
 `<ID>`
 :   The ID of the GPG key to verify as shown in `user gpg list`
 
+### user blocked
+
+*Not in fj.* List whom you have blocked.
+
+`fjerb user blocked [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user avatar
+
+*Not in fj.* Set or remove your picture.
+
+`fjerb user avatar [OPTIONS] [FILE]`
+
+`[FILE]`
+:   The picture: PNG, JPEG, GIF or WebP
+
+`-u, --unset`
+:   Take it out of its milestone
+
 ## org
 
 Organizations.
@@ -4769,6 +4883,172 @@ Create a new repository in this organization.
     [possible values: true, false]
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### org rename
+
+*Not in fj.* Give the organisation another name.
+
+`fjerb org rename [OPTIONS] <ORG> <NEW_NAME>`
+
+`<ORG>`
+:   The organisation
+
+`<NEW_NAME>`
+:   Its new name
+
+### org delete
+
+*Not in fj.* Delete the organisation. It must have no repositories.
+
+`fjerb org delete [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The organisation
+
+`-y, --yes`
+:   Don't ask first
+
+### org remove-member
+
+*Not in fj.* Take somebody out of all teams of the organisation.
+
+`fjerb org remove-member [OPTIONS] <ORG> <USER>`
+
+`<ORG>`
+:   The organisation
+
+`<USER>`
+:   The user
+
+### org avatar
+
+*Not in fj.* Set or remove the picture of the organisation.
+
+`fjerb org avatar [OPTIONS] <ORG> [FILE]`
+
+`<ORG>`
+:   The organisation
+
+`[FILE]`
+:   The picture: PNG, JPEG, GIF or WebP
+
+`-u, --unset`
+:   Take it out of its milestone
+
+## package
+
+*Not in fj.* Packages: what is published in the registries of the forge.
+
+`fjerb package [OPTIONS] <COMMAND>`
+
+`-o, --owner <OWNER>`
+:   The user or organisation it belongs to. Without it, you
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### package list
+
+*Not in fj.* List them.
+
+`fjerb package list [OPTIONS] [QUERY]`
+
+`[QUERY]`
+:   Only names with this in them
+
+`-t, --type <TYPE>`
+:   Only of this type
+
+`-o, --owner <OWNER>`
+:   The user or organisation it belongs to. Without it, you
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### package view
+
+*Not in fj.* Show a version and its files.
+
+`fjerb package view [OPTIONS] <TYPE> <NAME> <VERSION>`
+
+`<TYPE>`
+:   Its type, such as generic, container, npm or debian
+
+`<NAME>`
+:   Its name
+
+`<VERSION>`
+:   The version
+
+`-o, --owner <OWNER>`
+:   The user or organisation it belongs to. Without it, you
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### package delete
+
+*Not in fj.* Delete a version.
+
+`fjerb package delete [OPTIONS] <TYPE> <NAME> <VERSION>`
+
+`<TYPE>`
+:   Its type, such as generic, container, npm or debian
+
+`<NAME>`
+:   Its name
+
+`<VERSION>`
+:   The version
+
+`-y, --yes`
+:   Don't ask first
+
+`-o, --owner <OWNER>`
+:   The user or organisation it belongs to. Without it, you
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### package link
+
+*Not in fj.* Show it on the page of a repository of the same owner.
+
+`fjerb package link [OPTIONS] <TYPE> <NAME> <REPO_NAME>`
+
+`<TYPE>`
+:   Its type, such as generic, container, npm or debian
+
+`<NAME>`
+:   Its name
+
+`<REPO_NAME>`
+:   The name of the repository
+
+`-o, --owner <OWNER>`
+:   The user or organisation it belongs to. Without it, you
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### package unlink
+
+*Not in fj.* Take it off the page of its repository.
+
+`fjerb package unlink [OPTIONS] <TYPE> <NAME>`
+
+`<TYPE>`
+:   Its type, such as generic, container, npm or debian
+
+`<NAME>`
+:   Its name
+
+`-o, --owner <OWNER>`
+:   The user or organisation it belongs to. Without it, you
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 ## dashboard
 
