@@ -66,8 +66,12 @@ ok('fork', run('pr', 'checkout', str(i), '--track'), out=None); true('its remote
 # merge, when the checks are done
 S = lambda b, s: api('POST', f'/repos/{D}/statuses/{tip(b)}', {'state': s, 'context': 'ci'}); S('one', 'pending')
 ok('wrong commit', run('pr', 'merge', '1', '--head-commit', '0' * 40), 1, err='head out of date'); ok('nothing scheduled', run('pr', 'merge', '1', '--cancel-auto'), 1, err="#1 wasn't going to be merged")
-ok('auto', run('pr', 'merge', '1', '--auto'), out='#1 will be merged when its checks have passed\n', err="main doesn't require any checks"); ok('cancel', run('pr', 'merge', '1', '--cancel-auto'), out="#1 won't be merged by itself any more\n")
-api('POST', f'/repos/{D}/branch_protections', {'rule_name': 'main', 'enable_status_check': True, 'status_check_contexts': ['ci']}); r = run('pr', 'merge', '1', '--auto', '--head-commit', tip('one')); true('no warning', r.stderr == '', r); ok('auto again', r, out='#1 will be merged when its checks have passed\n')
+# protected first: Forgejo merges into a branch that requires no checks as soon as anything happens there
+api('POST', f'/repos/{D}/branches', {'new_branch_name': 'loose', 'old_branch_name': 'main'}); api('POST', f'/repos/{D}/contents/l.txt', {'content': 'bA==', 'branch': 'loose', 'new_branch': 'three', 'message': 'l'}); l = api('POST', f'/repos/{D}/pulls', {'title': 'Loose', 'head': 'three', 'base': 'loose'})['number']; S('three', 'pending')
+ok('warns', run('pr', 'merge', str(l), '--auto'), out=None, err="loose doesn't require any checks"); run('pr', 'close', str(l))
+api('POST', f'/repos/{D}/branch_protections', {'rule_name': 'main', 'enable_status_check': True, 'status_check_contexts': ['ci']})
+ok('auto', run('pr', 'merge', '1', '--auto'), out='#1 will be merged when its checks have passed\n'); ok('cancel', run('pr', 'merge', '1', '--cancel-auto'), out="#1 won't be merged by itself any more\n")
+r = run('pr', 'merge', '1', '--auto', '--head-commit', tip('one')); true('no warning', r.stderr == '', r); ok('auto again', r, out='#1 will be merged when its checks have passed\n')
 
 # overview
 api('PUT', f'/repos/{D}/collaborators/ann', {'permission': 'write'}); api('POST', f'/repos/{D}/pulls/2/reviews', {'event': 'REQUEST_CHANGES', 'body': 'no'}, 'ann'); api('POST', f'/repos/{D}/pulls/2/reviews', {'event': 'APPROVED'}, 'ann'); S('two', 'failure')

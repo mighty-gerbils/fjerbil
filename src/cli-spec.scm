@@ -707,6 +707,8 @@
                                 ("remote" long: "remote" short: #\r help: "help-arg-repo-create-remote")
                                 ("push" long: "push" short: #\p kind: flag help: "help-arg-repo-create-push" long-help: "help-arg-repo-create-push-long")
                                 ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))))))
+        ("dashboard" own: #t json: #t own-about: "own-help-cmd-dashboard"
+         args: (("owner" long: "owner" short: #\o own-help: "own-help-dashboard-owner")))
         ("notifications" own: #t own-about: "own-help-cmd-notifications"
          subs: (("list" json: #t own-about: "own-help-cmd-notifications-list"
                  args: (("repo" long: "repo" short: #\r type: repo own-help: "own-help-notifications-repo")

@@ -1865,6 +1865,21 @@ msg-pr-overview-asked = {$reviews ->
     }
 msg-pr-overview-not_mergeable = can't be merged
 
+## dashboard
+own-help-cmd-dashboard = Show what waits for you in all repositories: reviews, your pull requests, failing checks, issues
+own-help-dashboard-owner = Only the repositories of this user or organisation
+msg-dashboard-reviews = Waiting for your review
+msg-dashboard-failing = Failing on the main branch
+msg-dashboard-pulls = Your pull requests
+msg-dashboard-issues = Issues assigned to you
+msg-dashboard-more = … and {$count} more
+msg-dashboard-due = due {DATETIME($at, dateStyle: "medium")}
+msg-dashboard-notifications = {$count ->
+    [one] 1 new notification: see `fj notifications list`
+   *[other] {$count} new notifications: see `fj notifications list`
+}
+msg-dashboard-nothing = Nothing waits for you
+
 ## notifications
 own-help-cmd-notifications = What happened in the issues, pull requests and repositories that you follow
 own-help-cmd-notifications-list = List the new ones, and those that are pinned

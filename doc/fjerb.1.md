@@ -156,6 +156,17 @@ A line is counted as in the new file, and with `^` as in the old one. It has to 
 
 When you began a review on the web page and didn't send it, the next one from here is added to it and sends both.
 
+## DASHBOARD
+
+*Not in fj.* What waits for you, in all repositories of a server at once:
+
+    fjerb dashboard
+    fjerb dashboard --owner mighty-gerbils
+
+It shows the pull requests that wait for your review, repositories whose main branch has a check that failed, your own open pull requests with their checks and reviews, and the issues assigned to you. The last line says how many notifications are new. What there is none of is left out.
+
+Of each kind it shows the 20 that changed last, and says how many more there are. For failing checks it looks at the 20 repositories of yours, or that you work on, that changed last. In a clone it asks the server that the clone came from. Elsewhere, name it with `-H`.
+
 ## NOTIFICATIONS
 
 *Not in fj.* What happened in the issues, pull requests and repositories that you follow:
@@ -3532,6 +3543,17 @@ Create a new repository in this organization.
 :   Use SSH for the new remote instead of HTTP(S)
 
     [possible values: true, false]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+## dashboard
+
+*Not in fj.* Show what waits for you in all repositories: reviews, your pull requests, failing checks, issues.
+
+`fjerb dashboard [OPTIONS]`
+
+`-o, --owner <OWNER>`
+:   Only the repositories of this user or organisation
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 

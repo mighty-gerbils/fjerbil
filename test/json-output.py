@@ -80,7 +80,7 @@ for _ in range(40):
     if N: break
     time.sleep(0.25)
 T = N[0]['id']
-for line, want in [(f'notifications list -r {D}', lambda x: x[0]['id'] == T), (f'notifications count -r {D}', lambda x: x['new'] == len(N)), ('notifications count', lambda x: x['new'] >= 1), (f'notifications view {T}', lambda x: x['id'] == T and 'comment' in x), (f'notifications pin {T}', lambda x: x[0]['pinned']),
+for line, want in [(f'notifications list -r {D}', lambda x: x[0]['id'] == T), (f'notifications count -r {D}', lambda x: x['new'] == len(N)), ('dashboard', lambda x: isinstance(x['pull_requests'], list)), ('notifications count', lambda x: x['new'] >= 1), (f'notifications view {T}', lambda x: x['id'] == T and 'comment' in x), (f'notifications pin {T}', lambda x: x[0]['pinned']),
     (f'notifications unread {T}', lambda x: x[0]['unread']), (f'notifications read {T}', lambda x: not x[0]['unread']), (f'notifications read --all -r {D}', list)]: report(check(line, want))
 # nothing on standard output when it fails, and --json where there is none
 r = run('repo view drew/none --json'); n += 1

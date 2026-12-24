@@ -1591,6 +1591,18 @@ msg-pr-overview-changes = {$reviews} 人要求修改
 msg-pr-overview-asked = 等待 {$reviews} 人审查
 msg-pr-overview-not_mergeable = 无法合并
 
+## dashboard
+own-help-cmd-dashboard = 显示所有仓库中等待您处理的事项：审查、您的拉取请求、失败的检查、工单
+own-help-dashboard-owner = 仅此用户或组织的仓库
+msg-dashboard-reviews = 等待您审查
+msg-dashboard-failing = 主分支检查失败
+msg-dashboard-pulls = 您的拉取请求
+msg-dashboard-issues = 指派给您的工单
+msg-dashboard-more = … 还有 {$count} 个
+msg-dashboard-due = 截止 {DATETIME($at, dateStyle: "medium")}
+msg-dashboard-notifications = {$count} 条新通知：参见 `fj notifications list`
+msg-dashboard-nothing = 没有等待您处理的事项
+
 ## notifications
 own-help-cmd-notifications = 您关注的工单、拉取请求和仓库中发生的事
 own-help-cmd-notifications-list = 列出新通知和已置顶的通知

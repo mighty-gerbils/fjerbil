@@ -1,6 +1,6 @@
 ;;; cmd-pr.ss: fj pr …
 (import ./sys ./text ./ftl ./style ./fail ./types ./url ./git ./date ./json ./api ./repo-info ./ui ./cmd-repo ./cmd-small ./template ./cmd-issue)
-(export run-pr)
+(export run-pr state-of show-state)
 
 (def (run-pr cmd)
   (let* ((id (or (opt "pr") (opt "id"))) (n (and id (IssueId-number id))) (group (symbol->string cmd))
@@ -367,11 +367,11 @@
     (if (null? l) acc
         (let* ((v (car l)) (who (or (@ v 'user 'login) (list (@ v 'team 'name)))))
           (if (and (member (@ v 'state) '("APPROVED" "REQUEST_CHANGES" "REQUEST_REVIEW")) (not (@ v 'dismissed)) (not (member who seen))) (loop (cdr l) (cons who seen) (cons v acc)) (loop (cdr l) seen acc))))))
-(def (show-state x)
+(def (show-state x (where ""))   ; where: the repository, when there are several
   (let* ((checks (@l (@ x 'combined_status) 'statuses)) (of (lambda (states) (length (keep (lambda (s) (member (@ s 'status) states)) checks)))) (bad (of '("failure" "error"))) (open (of '("pending")))
          (verdicts (lambda (state) (length (keep (lambda (v) (equal? (@ v 'state) state)) (@l x 'reviews))))) (yes (verdicts "APPROVED")) (no (verdicts "REQUEST_CHANGES"))
          (part (lambda (colour id . args) (str (style colour) (apply T id args) (style 'reset)))))
-    (outln "#" (style 'bold) (number->string (@n x 'number)) (style 'reset) " " (style 'yellow) (@s x 'title) (style 'reset))
+    (outln where "#" (style 'bold) (number->string (@n x 'number)) (style 'reset) " " (style 'yellow) (@s x 'title) (style 'reset))
     (outln "    " (@s (@ x 'user) 'login) ", " (@s (@ x 'head) 'ref) " → " (@s (@ x 'base) 'ref) ": "
            (join (keep identity
                    (list (and (@ x 'draft) (part 'light-grey "pr-overview-draft"))

@@ -255,6 +255,27 @@ fjerb pr review 12 unrequest bob
 .PP
 When you began a review on the web page and didn\(aqt send it, the next
 one from here is added to it and sends both.
+.SH DASHBOARD
+\f[I]Not in fj.\f[R] What waits for you, in all repositories of a server
+at once:
+.IP
+.EX
+fjerb dashboard
+fjerb dashboard \-\-owner mighty\-gerbils
+.EE
+.PP
+It shows the pull requests that wait for your review, repositories whose
+main branch has a check that failed, your own open pull requests with
+their checks and reviews, and the issues assigned to you.
+The last line says how many notifications are new.
+What there is none of is left out.
+.PP
+Of each kind it shows the 20 that changed last, and says how many more
+there are.
+For failing checks it looks at the 20 repositories of yours, or that you
+work on, that changed last.
+In a clone it asks the server that the clone came from.
+Elsewhere, name it with \f[CR]\-H\f[R].
 .SH NOTIFICATIONS
 \f[I]Not in fj.\f[R] What happened in the issues, pull requests and
 repositories that you follow:
@@ -3549,6 +3570,16 @@ Use SSH for the new remote instead of HTTP(S)
 .PP
 [possible values: true, false]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SH dashboard
+\f[I]Not in fj.\f[R] Show what waits for you in all repositories:
+reviews, your pull requests, failing checks, issues.
+.PP
+\f[CR]fjerb dashboard [OPTIONS]\f[R]
+.TP
+\f[CR]\-o, \-\-owner <OWNER>\f[R]
+Only the repositories of this user or organisation
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH notifications

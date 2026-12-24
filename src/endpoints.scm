@@ -172,4 +172,5 @@
 (notify_read_repo_list "PUT" "/repos/{owner}/{repo}/notifications" json (205 ok) (404 not-found))
 (notify_read_thread "PATCH" "/notifications/threads/{id}" json (205 ok) (403 forbidden) (404 not-found))
 (issue_get_comment "GET" "/repos/{owner}/{repo}/issues/comments/{id}" json (200 ok) (403 forbidden) (404 not-found))
+(issue_search_issues "GET" "/repos/issues/search" json (200 ok) (400 api-error) (404 not-found) (422 invalid))
 )
