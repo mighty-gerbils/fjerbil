@@ -58,6 +58,6 @@ Bugs of `fj`'s to check for in ours, and to decide whether we keep them: `issue 
 
 ## Waiting for Gerbil
 
-Our pull requests there: #1664 (a helper defined twice), #1668 (`:std/git`), #1669 (chunked answers cut short), #1678 (headers sent twice). When they are merged and the image has them: take `fix_client` and the `small` workaround out of `tools/build.sh`, and drop `vendor/std`.
+Our pull requests there: #1664 (a helper defined twice), #1668 (`:std/git`), #1669 (chunked answers cut short), #1678 (headers sent twice), #1679 (credentials sent on to another host by a redirect). When they are merged and the image has them: take `fix_client` and the `small` workaround out of `tools/build.sh`, and drop `vendor/std`.
 
-Not reported there yet: the HTTP client sends `Authorization` on to another host when it's redirected, and doesn't follow a 308 (`fetch` in `src/api.ss` follows redirects itself); Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).
+Not reported there yet: the HTTP client doesn't follow a 308, and sends a POST again as a POST after a 302 (`fetch` in `src/api.ss` follows redirects itself, so it needs neither this nor #1679); Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).
