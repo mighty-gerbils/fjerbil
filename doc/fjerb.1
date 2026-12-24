@@ -161,6 +161,34 @@ the whole list.
 .PP
 The token goes only to the host it belongs to, also when the server
 refers to another one.
+.SH RUNS OF ACTIONS
+\f[I]Not in fj.\f[R] \f[CR]actions runs\f[R] shows what Forgejo Actions
+did, and \f[CR]actions artifacts\f[R] gets the files it made.
+After a push, inside the clone:
+.IP
+.EX
+fjerb actions runs view \-\-wait
+fjerb actions runs logs \-\-failed
+.EE
+.PP
+A run is named by the number that the web page shows.
+Without a number it\(aqs the newest one of the branch that is checked
+out or, with \f[CR]\-\-repo\f[R], of the repository.
+.PP
+With \f[CR]view \-\-wait\f[R] and \f[CR]logs \-\-follow\f[R] the exit
+status is 1 when the run didn\(aqt succeed, so a script can go on from
+there:
+.IP
+.EX
+fjerb actions runs view \-\-wait && fjerb pr merge
+.EE
+.PP
+Logs come without the time in front of each line; \f[CR]\-\-time\f[R]
+keeps it.
+Jobs that run at the same time are followed one after the other.
+.PP
+Forgejo 16 doesn\(aqt tell the steps of a job and can\(aqt run one
+again; that needs Forgejo 17.
 .SH COMMANDS
 What \f[CR][OPTIONS]\f[R] stands for is listed with each command,
 without those for all of them.
@@ -1634,6 +1662,197 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions runs
+\f[I]Not in fj.\f[R] What Actions did: look at runs, read their logs,
+run them again.
+.PP
+\f[CR]fjerb actions runs [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]view\f[R], \f[CR]logs\f[R],
+\f[CR]rerun\f[R], \f[CR]cancel\f[R], \f[CR]delete\f[R],
+\f[CR]browse\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runs list
+\f[I]Not in fj.\f[R] List the runs, the newest first.
+.PP
+\f[CR]fjerb actions runs list [OPTIONS]\f[R]
+.TP
+\f[CR]\-s, \-\-status <STATUS>\f[R]
+Only those that are like this [possible values: success, failure,
+cancelled, skipped, waiting, running, blocked]
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only those of this branch
+.TP
+\f[CR]\-w, \-\-workflow <WORKFLOW>\f[R]
+Only those of this workflow, named by its file, such as ci.yml
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+Only those that this event started, such as push or pull_request
+.TP
+\f[CR]\-c, \-\-commit <COMMIT>\f[R]
+Only those of this commit, given in full
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions runs view
+\f[I]Not in fj.\f[R] Show a run and its jobs, with the steps of those
+that failed.
+.PP
+\f[CR]fjerb actions runs view [OPTIONS] [RUN]\f[R]
+.TP
+\f[CR][RUN]\f[R]
+The number of the run.
+Left out: the newest of the branch that is checked out or, with
+\-\-repo, of the repository
+.TP
+\f[CR]\-s, \-\-steps\f[R]
+The steps of every job
+.TP
+\f[CR]\-w, \-\-wait\f[R]
+Wait until the run is finished.
+The exit status is 1 if it didn\(aqt succeed
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions runs logs
+\f[I]Not in fj.\f[R] Print the logs of a run\(aqs jobs.
+.PP
+\f[CR]fjerb actions runs logs [OPTIONS] [RUN]\f[R]
+.TP
+\f[CR][RUN]\f[R]
+The number of the run.
+Left out: the newest of the branch that is checked out or, with
+\-\-repo, of the repository
+.TP
+\f[CR]\-j, \-\-job <JOB>\f[R]
+Only this job, by its name or id
+.TP
+\f[CR]\-\-failed\f[R]
+Only the jobs that failed
+.TP
+\f[CR]\-f, \-\-follow\f[R]
+Go on until the jobs are finished.
+The exit status is 1 if they didn\(aqt succeed
+.TP
+\f[CR]\-t, \-\-time\f[R]
+Leave the time at the start of each line
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runs rerun
+\f[I]Not in fj.\f[R] Run it again.
+The Forgejo has to be version 17 or later.
+.PP
+\f[CR]fjerb actions runs rerun [OPTIONS] [RUN]\f[R]
+.TP
+\f[CR][RUN]\f[R]
+The number of the run.
+Left out: the newest of the branch that is checked out or, with
+\-\-repo, of the repository
+.TP
+\f[CR]\-j, \-\-job <JOB>\f[R]
+Only this job and those that need it, by its name or id
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runs cancel
+\f[I]Not in fj.\f[R] Stop a run that isn\(aqt finished.
+.PP
+\f[CR]fjerb actions runs cancel [OPTIONS] <RUN>\f[R]
+.TP
+\f[CR]<RUN>\f[R]
+The number of the run
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runs delete
+\f[I]Not in fj.\f[R] Delete a run that is finished, with its logs.
+.PP
+\f[CR]fjerb actions runs delete [OPTIONS] <RUN>\f[R]
+.TP
+\f[CR]<RUN>\f[R]
+The number of the run
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runs browse
+\f[I]Not in fj.\f[R] Open a run in your browser.
+.PP
+\f[CR]fjerb actions runs browse [OPTIONS] [RUN]\f[R]
+.TP
+\f[CR][RUN]\f[R]
+The number of the run.
+Left out: the newest of the branch that is checked out or, with
+\-\-repo, of the repository
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions artifacts
+\f[I]Not in fj.\f[R] Files that runs left behind.
+.PP
+\f[CR]fjerb actions artifacts [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]download\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions artifacts list
+\f[I]Not in fj.\f[R] List the artifacts.
+.PP
+\f[CR]fjerb actions artifacts list [OPTIONS] [RUN]\f[R]
+.TP
+\f[CR][RUN]\f[R]
+Only those of the run with this number
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions artifacts download
+\f[I]Not in fj.\f[R] Download an artifact, as a ZIP file.
+.PP
+\f[CR]fjerb actions artifacts download [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The artifact\(aqs name.
+If there are several, the newest one is meant
+.TP
+\f[CR]\-\-run <RUN>\f[R]
+The one of the run with this number
+.TP
+\f[CR]\-o, \-\-output <OUTPUT>\f[R]
+The file to write.
+By default the artifact\(aqs name, with .zip
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions artifacts delete
+\f[I]Not in fj.\f[R] Delete an artifact.
+.PP
+\f[CR]fjerb actions artifacts delete [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The artifact\(aqs name.
+If there are several, the newest one is meant
+.TP
+\f[CR]\-\-run <RUN>\f[R]
+The one of the run with this number
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
 .SS actions variables
 List and manage variables.
 .PP

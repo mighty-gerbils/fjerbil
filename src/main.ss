@@ -1,9 +1,9 @@
 ;;; main.ss: fj, in Gerbil.
-(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-api ./ui ./completion)
+(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-api ./cmd-runs ./ui ./completion)
 (export main)
 
 (def groups
-  [["repo" run-repo] ["issue" run-issue] ["pr" run-pr] ["milestone" run-milestone] ["wiki" run-wiki] ["actions" run-actions] ["whoami" run-whoami] ["auth" run-auth]
+  [["repo" run-repo] ["issue" run-issue] ["pr" run-pr] ["milestone" run-milestone] ["wiki" run-wiki] ["actions" run-all-actions] ["whoami" run-whoami] ["auth" run-auth]
    ["release" run-release] ["tag" run-tag] ["user" run-user] ["org" run-org] ["version" run-version] ["api" run-api] ["completion" run-completion]])
 (def (run path table)
   (set-options! table)

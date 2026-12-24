@@ -345,6 +345,44 @@
                 ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
          subs: (("tasks" json: #t about: "help-cmd-actions-tasks"
                  args: (("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-actions-tasks-page")))
+                ("runs" own: #t own-about: "own-help-cmd-runs"
+                 subs: (("list" json: #t own-about: "own-help-cmd-runs-list"
+                         args: (("status" long: "status" short: #\s type: (("success") ("failure") ("cancelled") ("skipped") ("waiting") ("running") ("blocked")) own-help: "own-help-runs-list-status")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-runs-list-branch")
+                                ("workflow" long: "workflow" short: #\w own-help: "own-help-runs-list-workflow")
+                                ("event" long: "event" short: #\e own-help: "own-help-runs-list-event")
+                                ("commit" long: "commit" short: #\c own-help: "own-help-runs-list-commit")
+                                ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                        ("view" json: #t own-about: "own-help-cmd-runs-view"
+                         args: (("run" type: usize own-help: "own-help-run")
+                                ("steps" long: "steps" short: #\s kind: flag own-help: "own-help-runs-view-steps")
+                                ("wait" long: "wait" short: #\w kind: flag own-help: "own-help-runs-view-wait")))
+                        ("logs" own-about: "own-help-cmd-runs-logs"
+                         args: (("run" type: usize own-help: "own-help-run")
+                                ("job" long: "job" short: #\j own-help: "own-help-runs-logs-job")
+                                ("failed" long: "failed" kind: flag conflicts: ("job" "follow") own-help: "own-help-runs-logs-failed")
+                                ("follow" long: "follow" short: #\f kind: flag own-help: "own-help-runs-logs-follow")
+                                ("time" long: "time" short: #\t kind: flag own-help: "own-help-runs-logs-time")))
+                        ("rerun" own-about: "own-help-cmd-runs-rerun"
+                         args: (("run" type: usize own-help: "own-help-run")
+                                ("job" long: "job" short: #\j own-help: "own-help-runs-rerun-job")))
+                        ("cancel" own-about: "own-help-cmd-runs-cancel"
+                         args: (("run" required: #t type: usize own-help: "own-help-run-number")))
+                        ("delete" own-about: "own-help-cmd-runs-delete"
+                         args: (("run" required: #t type: usize own-help: "own-help-run-number")))
+                        ("browse" own-about: "own-help-cmd-runs-browse"
+                         args: (("run" type: usize own-help: "own-help-run")))))
+                ("artifacts" own: #t own-about: "own-help-cmd-artifacts"
+                 subs: (("list" json: #t own-about: "own-help-cmd-artifacts-list"
+                         args: (("run" type: usize own-help: "own-help-artifacts-list-run")
+                                ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                        ("download" own-about: "own-help-cmd-artifacts-download"
+                         args: (("name" required: #t own-help: "own-help-artifact-name")
+                                ("run" long: "run" type: usize own-help: "own-help-artifact-run")
+                                ("output" long: "output" short: #\o type: path own-help: "own-help-artifacts-download-output")))
+                        ("delete" own-about: "own-help-cmd-artifacts-delete"
+                         args: (("name" required: #t own-help: "own-help-artifact-name")
+                                ("run" long: "run" type: usize own-help: "own-help-artifact-run")))))
                 ("variables" about: "help-cmd-actions-variables"
                  subs: (("list" json: #t about: "help-cmd-actions-variables-list"
                          args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-actions-variables-list-verbose")))

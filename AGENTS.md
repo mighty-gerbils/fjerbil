@@ -14,6 +14,7 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 - `src/cmd-*.ss`: the commands. Our version is `our-version` in `src/sys.ss`; the manual names it too. `src/main.ss`: which file has which group.
 - `vendor/std/`: `:std/git`, a copy of what is meant for Gerbil's own library (its page is `src/std/git.md` there). Change it in a Gerbil checkout, then `tools/vendor.sh CHECKOUT`. `tools/build.sh` builds it first, unless Gerbil has it already.
 - `src/cmd-api.ss`: `fjerb api`. `--json`: a command gets the option with `json: #t` in `cli-spec.scm`, and its code says `(give x)` as soon as it has the answer: with `--json` that prints x and ends the program, otherwise it gives x back. Whatever else is printed goes to standard error then. A command that isn't fj's has `own: #t`. New commands that show or make something get `--json` too, and a line in `test/json-output.py`, which fails when one is left out.
+- `src/cmd-runs.ss`: `actions runs` and `actions artifacts`.
 - `src/sys.ss`: C. Standard input is read here, never through Gambit's console port: on an empty, closed pipe that hangs.
 
 ## Working on it
@@ -32,14 +33,14 @@ The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host n
 
 - `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
 - `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step, ours without a `git` in its PATH; `-f` starts from new servers, `--pty` gives them a terminal. `--lang` needs `--pty`: without a terminal `fj` always speaks English. 20 seconds. What still differs is in the manual (Differences from fj), or is a random id, or the server being a moment late.
-- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/api.py OURS`: `fjerb api` with a made-up server. `test/json-output.py OURS`: `--json` of every command that has it, on the server at 3118. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
+- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/api.py OURS`: `fjerb api` with a made-up server. `test/json-output.py OURS`: `--json` of every command that has it, on the server at 3118. `test/runs.py OURS`: runs, logs and artifacts, with a real runner: `tools/runner.sh` starts one (container `fjerbil-runner`) for the server at 3118, again after each `tools/ref.sh`. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
 
 ## Plans: what `fj` lacks
 
 Drew picks what comes next; the numbers are the order they were listed in on 2026-12-23. Numbers with # are issues of forgejo-cli. Forgejo 17's API has 512 operations, `fj` uses 140 (a server gives the list at `/swagger.v1.json`). When something is done, move it out of here and into the manual.
 
 1. Done: `--json` (#213) and `fjerb api` (#748).
-2. CI runs: list, view, follow logs (#216, #669), rerun, cancel, delete, artifacts; the status of a commit (#792). `fj` has only tasks, variables, secrets and dispatch.
+2. CI runs: done, but for the status of a commit (#792), running only the failed jobs again, and `actions dispatch` that waits. Forgejo 16 (git.cons.io) has no steps and no rerun.
 3. PR reviews: approve, request changes, comment on lines, dismiss, take back a request (#146).
 4. Smoother PRs: `pr create` pushes the branch (#221) or updates the PR when there is one (#210), and asks for a title (#643); reopen (#687); update from base; cancel an auto-merge; `head_commit_id` for merge (#793); checkout keeps the branch's name (#707) and sets its upstream (#460); state and mergeability at a glance, for several PRs at once.
 5. Notifications: list, count, mark as read, per repository. `fj` has nothing.

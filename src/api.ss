@@ -54,9 +54,9 @@
     (put (str "--" mark "--\r\n")) (values (str "multipart/form-data; boundary=" mark) (get-output-u8vector o))))
 (def (write-u8vector v port) (write-subu8vector v 0 (u8vector-length v) port))
 
-(def (request api method url type body)   ; type: of the body, or #f
+(def (request api method url type body headers: (more []))   ; type: of the body, or #f
   (fetch url method: method body: body
-         headers: (append `(("User-Agent" . ,user-agent) ("Accept" . "*/*")) (if (Api-token api) (list (cons "Authorization" (str "token " (Api-token api)))) []) (if type (list (cons "Content-Type" type)) []))))
+         headers: (append `(("User-Agent" . ,user-agent) ("Accept" . "*/*")) (if (Api-token api) (list (cons "Authorization" (str "token " (Api-token api)))) []) (if type (list (cons "Content-Type" type)) []) more)))
 ;; args: the path's parts, then query: ((k . v) …) body: page: limit: form:
 (def (hit/total api name . args)   ; the answer and x-total-count
   (let* ((e (or (hash-get endpoints name) (error "no such endpoint" name))) (method (car e)) (path (cadr e)) (kind (caddr e)) (codes (cdddr e)))

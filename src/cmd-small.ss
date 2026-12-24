@@ -89,15 +89,17 @@
   (if (= s 0) "0ns"
       (let* ((a (abs s)) (parts (list (cons (quotient a 86400) "d") (cons (quotient (modulo a 86400) 3600) "h") (cons (quotient (modulo a 3600) 60) "m") (cons (modulo a 60) "s"))))
         (str (if (< s 0) "-" "") (apply str (map (lambda (p) (if (= 0 (car p)) "" (str (car p) (cdr p)))) parts))))))
+(def (status-mark s)   ; of a task, run, job or step
+  (def (mark colour c) (str (style colour) c (style 'reset)))
+  (cond ((not fancy?) (or s "?")) ((not s) "?")
+                          (else (case (string->symbol s) ((success) (mark 'bright-green "✓")) ((cancelled) (mark 'light-grey "!")) ((failure) (mark 'bright-red "×")) ((waiting) (mark 'light-grey "\xf017;")) ((running) (mark 'yellow "●")) ((skipped) (mark 'light-grey "\xf518;")) ((blocked) (mark 'bright-red "\xf518;")) (else s)))))
 (def (tasks r)
   (let* ((x (ask r 'list_action_tasks page: (opt "page") limit: 20)) (n (@n x 'total_count)))
     (give (@l x 'workflow_runs))
     (outln n (if (= n 1) " task" " tasks"))
     (for-each
       (lambda (t)
-        (let* ((s (@ t 'status)) (sha (@s t 'head_sha)) (mark (lambda (colour c) (str (style colour) c (style 'reset))))
-               (sym (cond ((not fancy?) (or s "?")) ((not s) "?")
-                          (else (case (string->symbol s) ((success) (mark 'bright-green "✓")) ((cancelled) (mark 'light-grey "!")) ((failure) (mark 'bright-red "×")) ((waiting) (mark 'light-grey "\xf017;")) ((running) (mark 'yellow "●")) ((skipped) (mark 'light-grey "\xf518;")) ((blocked) (mark 'bright-red "\xf518;")) (else s))))))
+        (let* ((s (@ t 'status)) (sha (@s t 'head_sha)) (sym (status-mark s)))
           (outln "#" (style 'bold) (@n t 'run_number) (style 'reset) " (" (style 'bright-blue) (if (> (string-length sha) 10) (upto sha 10) sha) (style 'reset) ") " sym " " (@s t 'name) " " (style 'bright-green)
                  (if (and (@ t 'updated_at) (@ t 'run_started_at)) (rust-duration (- (epoch (parse-date (@ t 'updated_at))) (epoch (parse-date (@ t 'run_started_at))))) "0ns")
                  (style 'reset) " (" (@s t 'event) "): " (style 'yellow) (@s t 'display_title) (style 'reset))))

@@ -104,6 +104,23 @@ The answer comes out to the byte as the server sent it; only on a terminal, and 
 
 The token goes only to the host it belongs to, also when the server refers to another one.
 
+## RUNS OF ACTIONS
+
+*Not in fj.* `actions runs` shows what Forgejo Actions did, and `actions artifacts` gets the files it made. After a push, inside the clone:
+
+    fjerb actions runs view --wait
+    fjerb actions runs logs --failed
+
+A run is named by the number that the web page shows. Without a number it's the newest one of the branch that is checked out or, with `--repo`, of the repository.
+
+With `view --wait` and `logs --follow` the exit status is 1 when the run didn't succeed, so a script can go on from there:
+
+    fjerb actions runs view --wait && fjerb pr merge
+
+Logs come without the time in front of each line; `--time` keeps it. Jobs that run at the same time are followed one after the other.
+
+Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs Forgejo 17.
+
 ## COMMANDS
 
 What `[OPTIONS]` stands for is listed with each command, without those for all of them.
@@ -1687,6 +1704,190 @@ List the tasks on a repo.
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions runs
+
+*Not in fj.* What Actions did: look at runs, read their logs, run them again.
+
+`fjerb actions runs [OPTIONS] <COMMAND>`
+
+Commands: `list`, `view`, `logs`, `rerun`, `cancel`, `delete`, `browse`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions runs list
+
+*Not in fj.* List the runs, the newest first.
+
+`fjerb actions runs list [OPTIONS]`
+
+`-s, --status <STATUS>`
+:   Only those that are like this [possible values: success, failure, cancelled, skipped, waiting, running, blocked]
+
+`-b, --branch <BRANCH>`
+:   Only those of this branch
+
+`-w, --workflow <WORKFLOW>`
+:   Only those of this workflow, named by its file, such as ci.yml
+
+`-e, --event <EVENT>`
+:   Only those that this event started, such as push or pull_request
+
+`-c, --commit <COMMIT>`
+:   Only those of this commit, given in full
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions runs view
+
+*Not in fj.* Show a run and its jobs, with the steps of those that failed.
+
+`fjerb actions runs view [OPTIONS] [RUN]`
+
+`[RUN]`
+:   The number of the run. Left out: the newest of the branch that is checked out or, with --repo, of the repository
+
+`-s, --steps`
+:   The steps of every job
+
+`-w, --wait`
+:   Wait until the run is finished. The exit status is 1 if it didn't succeed
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions runs logs
+
+*Not in fj.* Print the logs of a run's jobs.
+
+`fjerb actions runs logs [OPTIONS] [RUN]`
+
+`[RUN]`
+:   The number of the run. Left out: the newest of the branch that is checked out or, with --repo, of the repository
+
+`-j, --job <JOB>`
+:   Only this job, by its name or id
+
+`--failed`
+:   Only the jobs that failed
+
+`-f, --follow`
+:   Go on until the jobs are finished. The exit status is 1 if they didn't succeed
+
+`-t, --time`
+:   Leave the time at the start of each line
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions runs rerun
+
+*Not in fj.* Run it again. The Forgejo has to be version 17 or later.
+
+`fjerb actions runs rerun [OPTIONS] [RUN]`
+
+`[RUN]`
+:   The number of the run. Left out: the newest of the branch that is checked out or, with --repo, of the repository
+
+`-j, --job <JOB>`
+:   Only this job and those that need it, by its name or id
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions runs cancel
+
+*Not in fj.* Stop a run that isn't finished.
+
+`fjerb actions runs cancel [OPTIONS] <RUN>`
+
+`<RUN>`
+:   The number of the run
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions runs delete
+
+*Not in fj.* Delete a run that is finished, with its logs.
+
+`fjerb actions runs delete [OPTIONS] <RUN>`
+
+`<RUN>`
+:   The number of the run
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions runs browse
+
+*Not in fj.* Open a run in your browser.
+
+`fjerb actions runs browse [OPTIONS] [RUN]`
+
+`[RUN]`
+:   The number of the run. Left out: the newest of the branch that is checked out or, with --repo, of the repository
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions artifacts
+
+*Not in fj.* Files that runs left behind.
+
+`fjerb actions artifacts [OPTIONS] <COMMAND>`
+
+Commands: `list`, `download`, `delete`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions artifacts list
+
+*Not in fj.* List the artifacts.
+
+`fjerb actions artifacts list [OPTIONS] [RUN]`
+
+`[RUN]`
+:   Only those of the run with this number
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions artifacts download
+
+*Not in fj.* Download an artifact, as a ZIP file.
+
+`fjerb actions artifacts download [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The artifact's name. If there are several, the newest one is meant
+
+`--run <RUN>`
+:   The one of the run with this number
+
+`-o, --output <OUTPUT>`
+:   The file to write. By default the artifact's name, with .zip
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions artifacts delete
+
+*Not in fj.* Delete an artifact.
+
+`fjerb actions artifacts delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The artifact's name. If there are several, the newest one is meant
+
+`--run <RUN>`
+:   The one of the run with this number
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions variables
 

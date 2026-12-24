@@ -9,8 +9,8 @@
 ;; ---- --json: standard output is for the answer alone, and what is said to the user goes to standard error
 (def json-port #f)
 (def (json-only!) (set! json-port (current-output-port)) (current-output-port (current-error-port)))
-(def (give x)   ; what the command is about, as Forgejo said it: with --json that's all there is
-  (when json-port (force-output) (display (pretty x) json-port) (newline json-port) (force-output json-port) (exit 0))
+(def (give x (status 0))   ; what the command is about, as Forgejo said it: with --json that's all there is
+  (when json-port (force-output) (display (pretty x) json-port) (newline json-port) (force-output json-port) (exit status))
   x)
 
 ;; ---- the printer: wraps, puts ▌ before each line, and keeps the style over line ends
