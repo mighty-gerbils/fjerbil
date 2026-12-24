@@ -308,7 +308,29 @@
                                 ("all" long: "all" short: #\a kind: flag help: "help-arg-pr-review-list-all")))
                         ("request" about: "help-cmd-pr-review-request" group: any
                          args: (("reviewers" kind: many help: "help-arg-pr-review-request-reviewers")
-                                ("team_reviewers" long: "team" short: #\t kind: many help: "help-arg-pr-review-request-team")))))))
+                                ("team_reviewers" long: "team" short: #\t kind: many help: "help-arg-pr-review-request-team")))
+                        ("unrequest" own: #t own-about: "own-help-cmd-pr-review-unrequest" group: any
+                         args: (("reviewers" kind: many own-help: "own-help-pr-review-unrequest-reviewers")
+                                ("team_reviewers" long: "team" short: #\t kind: many own-help: "own-help-pr-review-unrequest-team")))
+                        ("approve" own: #t json: #t own-about: "own-help-cmd-pr-review-approve"
+                         args: (("body" long: "body" short: #\b kind: maybe own-help: "own-help-pr-review-body")
+                                ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-pr-review-body_file")
+                                ("line" long: "line" short: #\l kind: many own-help: "own-help-pr-review-line")))
+                        ("request-changes" own: #t json: #t own-about: "own-help-cmd-pr-review-request-changes"
+                         args: (("body" long: "body" short: #\b kind: maybe own-help: "own-help-pr-review-body-changes")
+                                ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-pr-review-body_file")
+                                ("line" long: "line" short: #\l kind: many own-help: "own-help-pr-review-line")))
+                        ("comment" own: #t json: #t own-about: "own-help-cmd-pr-review-comment"
+                         args: (("body" long: "body" short: #\b kind: maybe own-help: "own-help-pr-review-body-comment")
+                                ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-pr-review-body_file")
+                                ("line" long: "line" short: #\l kind: many own-help: "own-help-pr-review-line")))
+                        ("dismiss" own: #t json: #t own-about: "own-help-cmd-pr-review-dismiss"
+                         args: (("review" required: #t own-help: "own-help-pr-review-dismiss-review")
+                                ("message" long: "message" short: #\m own-help: "own-help-pr-review-dismiss-message")))
+                        ("undismiss" own: #t json: #t own-about: "own-help-cmd-pr-review-undismiss"
+                         args: (("review" required: #t own-help: "own-help-pr-review-undismiss-review")))
+                        ("delete" own: #t own-about: "own-help-cmd-pr-review-delete"
+                         args: (("review" required: #t own-help: "own-help-pr-review-delete-review")))))))
         ("milestone" own-about: "own-help-cmd-milestone"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t own-help: "help-arg-repo"))

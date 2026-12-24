@@ -1745,3 +1745,66 @@ msg-artifacts-is_expired = The artifact {$name} has expired: its file is gone
 msg-artifacts-name = The artifact's name can't be a file name: say where to write it, with --output
 msg-artifacts-downloaded = Downloaded {$name} into {$file}
 msg-artifacts-deleted = Artifact {$name} deleted
+
+own-help-cmd-pr-review-unrequest = Take back a request for a review
+own-help-pr-review-unrequest-reviewers = The usernames of the users not to ask any longer
+own-help-pr-review-unrequest-team = The names of the teams not to ask any longer
+own-help-cmd-pr-review-approve = Approve a pull request
+own-help-cmd-pr-review-request-changes = Say what has to change before a pull request can be merged
+own-help-cmd-pr-review-comment = Review a pull request without approving it or asking for changes
+own-help-pr-review-body = What to say about the whole of it
+
+    Using this flag without an argument will open your editor.
+own-help-pr-review-body-changes = What has to change
+
+    Leaving this out will open your editor, unless --body-file is specified.
+own-help-pr-review-body-comment = What to say about the whole of it
+
+    Leaving this out will open your editor, unless there is a --body-file or a --line.
+own-help-pr-review-body_file = Read that from a file, or from standard input with -
+own-help-pr-review-line = Comment on a line: PATH:LINE:TEXT. Can be given several times
+
+    LINE is a number, such as 12, or a range, such as 12-15. ^12 is line 12 as it was before the change, for lines that were removed. The diff has to show the line.
+own-help-cmd-pr-review-dismiss = Dismiss a review, so that it doesn't count any longer
+own-help-pr-review-dismiss-review = Whose review: the newest one of this user that counts, or the id of one
+own-help-pr-review-dismiss-message = Why
+own-help-cmd-pr-review-undismiss = Let a dismissed review count again
+own-help-pr-review-undismiss-review = Whose review: the newest dismissed one of this user, or the id of one
+own-help-cmd-pr-review-delete = Delete a review, with its comments
+own-help-pr-review-delete-review = Whose review: a user who has only one here, or the id of one
+msg-pr-review-unrequest-success = Took back the request for a review of #{$number}
+msg-pr-review-approve-success = Approved #{$number}{$comments ->
+        [0] {""}
+        [one] , with 1 comment on a line
+        *[other] , with {$comments} comments on lines
+    }
+msg-pr-review-request-changes-success = Requested changes on #{$number}{$comments ->
+        [0] {""}
+        [one] , with 1 comment on a line
+        *[other] , with {$comments} comments on lines
+    }
+msg-pr-review-comment-success = Reviewed #{$number}{$comments ->
+        [0] {""}
+        [one] , with 1 comment on a line
+        *[other] , with {$comments} comments on lines
+    }
+msg-pr-review-no_text = The review has no text, so nothing was sent
+msg-pr-review-bad_line = This isn't PATH:LINE:TEXT: {$line}
+msg-pr-review-no_file = This pull request doesn't change {$path}. It changes: {$files}
+msg-pr-review-no_such_line = {$side ->
+        [old] The diff doesn't show line {$line} of {$path} as it was before. It shows: {$lines}
+        *[new] The diff doesn't show line {$line} of {$path}. It shows: {$lines}
+    }
+msg-pr-review-none_of = {$who} has no review on #{$number}
+msg-pr-review-nothing_to_dismiss = {$who} has no review here that can be dismissed
+msg-pr-review-nothing_dismissed = {$who} has no dismissed review here
+msg-pr-review-several = {$who} has several reviews here. Give the id of one: {$reviews}
+msg-pr-review-state = {$state ->
+        [APPROVED] approved
+        [REQUEST_CHANGES] changes requested
+        [PENDING] not sent yet
+        *[other] comment
+    }
+msg-pr-review-dismissed = Dismissed the review of {$who} on #{$number}
+msg-pr-review-undismissed = The review of {$who} on #{$number} counts again
+msg-pr-review-deleted = Deleted the review of {$who} on #{$number}

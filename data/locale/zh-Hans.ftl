@@ -1489,3 +1489,63 @@ msg-artifacts-is_expired = 制品 {$name} 已过期：文件已不存在
 msg-artifacts-name = 制品的名称不能用作文件名：请用 --output 指定要写入的文件
 msg-artifacts-downloaded = 已将 {$name} 下载到 {$file}
 msg-artifacts-deleted = 已删除制品 {$name}
+
+own-help-cmd-pr-review-unrequest = 撤回审查请求
+own-help-pr-review-unrequest-reviewers = 不再请求其审查的用户名
+own-help-pr-review-unrequest-team = 不再请求其审查的团队名
+own-help-cmd-pr-review-approve = 批准拉取请求
+own-help-cmd-pr-review-request-changes = 说明合并前需要修改的内容
+own-help-cmd-pr-review-comment = 审查拉取请求，但不批准也不要求修改
+own-help-pr-review-body = 对整个拉取请求的评语
+
+    使用此选项但不带参数时会打开编辑器。
+own-help-pr-review-body-changes = 需要修改的内容
+
+    省略时会打开编辑器，除非指定了 --body-file。
+own-help-pr-review-body-comment = 对整个拉取请求的评语
+
+    省略时会打开编辑器，除非指定了 --body-file 或 --line。
+own-help-pr-review-body_file = 从文件读取评语，- 表示标准输入
+own-help-pr-review-line = 评论某一行：PATH:LINE:TEXT。可多次使用
+
+    LINE 是行号（如 12）或范围（如 12-15）。^12 表示修改前的第 12 行，用于被删除的行。该行必须出现在差异中。
+own-help-cmd-pr-review-dismiss = 驳回审查，使其不再有效
+own-help-pr-review-dismiss-review = 谁的审查：该用户最新的有效审查，或审查的 id
+own-help-pr-review-dismiss-message = 原因
+own-help-cmd-pr-review-undismiss = 使已驳回的审查重新有效
+own-help-pr-review-undismiss-review = 谁的审查：该用户最新的已驳回审查，或审查的 id
+own-help-cmd-pr-review-delete = 删除审查及其评论
+own-help-pr-review-delete-review = 谁的审查：在此仅有一条审查的用户，或审查的 id
+msg-pr-review-unrequest-success = 已撤回对 #{$number} 的审查请求
+msg-pr-review-approve-success = 已批准 #{$number}{$comments ->
+        [0] {""}
+        *[other] ，含 {$comments} 条行评论
+    }
+msg-pr-review-request-changes-success = 已对 #{$number} 要求修改{$comments ->
+        [0] {""}
+        *[other] ，含 {$comments} 条行评论
+    }
+msg-pr-review-comment-success = 已审查 #{$number}{$comments ->
+        [0] {""}
+        *[other] ，含 {$comments} 条行评论
+    }
+msg-pr-review-no_text = 审查没有内容，未发送
+msg-pr-review-bad_line = 格式不是 PATH:LINE:TEXT：{$line}
+msg-pr-review-no_file = 此拉取请求未修改 {$path}。修改的文件：{$files}
+msg-pr-review-no_such_line = {$side ->
+        [old] 差异中没有 {$path} 修改前的第 {$line} 行。包含的行：{$lines}
+        *[new] 差异中没有 {$path} 的第 {$line} 行。包含的行：{$lines}
+    }
+msg-pr-review-none_of = {$who} 在 #{$number} 上没有审查
+msg-pr-review-nothing_to_dismiss = {$who} 在此没有可驳回的审查
+msg-pr-review-nothing_dismissed = {$who} 在此没有已驳回的审查
+msg-pr-review-several = {$who} 在此有多条审查。请给出其中一条的 id：{$reviews}
+msg-pr-review-state = {$state ->
+        [APPROVED] 已批准
+        [REQUEST_CHANGES] 要求修改
+        [PENDING] 未发送
+        *[other] 评论
+    }
+msg-pr-review-dismissed = 已驳回 {$who} 对 #{$number} 的审查
+msg-pr-review-undismissed = {$who} 对 #{$number} 的审查重新有效
+msg-pr-review-deleted = 已删除 {$who} 对 #{$number} 的审查

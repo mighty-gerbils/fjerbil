@@ -17,6 +17,11 @@
       ((view-diff) (diff r n)) ((view-files) (files r n)) ((view-commits) (commits r n))
       ((review review-list) (reviews r n))
       ((review-request) (let-values (((x r n) (pull* r n))) (ask r 'repo_create_pull_review_requests n body: (obj 'reviewers (opt "reviewers") 'team_reviewers (opt "team_reviewers"))) (say "pr-review-request-success" 'number n)))
+      ((review-unrequest) (let-values (((x r n) (pull* r n))) (ask r 'repo_delete_pull_review_requests n body: (obj 'reviewers (opt "reviewers") 'team_reviewers (opt "team_reviewers"))) (say "pr-review-unrequest-success" 'number n)))
+      ((review-approve) (submit-review r n "APPROVED" #f "pr-review-approve-success"))
+      ((review-request-changes) (submit-review r n "REQUEST_CHANGES" #t "pr-review-request-changes-success"))
+      ((review-comment) (submit-review r n "COMMENT" (null? (opt-many "line")) "pr-review-comment-success"))
+      ((review-dismiss) (dismiss r n #t)) ((review-undismiss) (dismiss r n #f)) ((review-delete) (delete-review r n))
       ((browse) (let-values (((r n) (number r n))) (browse (norm (need (@ (ask r 'repo_get_pull_request n) 'html_url) "pr does not have html_url")))))
       ((edit-labels) (let-values (((x r n) (pull* r n))) (edit-labels r n)))
       ((edit-milestone) (let-values (((x r n) (pull* r n))) (give (ask r 'repo_edit_pull_request n body: (obj 'milestone (if (opt "unset") 0 (milestone-id r (opt "new_milestone"))))))))
@@ -141,6 +146,90 @@
             (say "pr-review-list-comment_header" 'commenter (or (@ c 'user 'login) "???") 'resolver (or (@ c 'resolver 'login) 'none))
             (outln (markdown (trim (@ c 'body)))) (loop (cdr l) #f)))))
     (list-sort before? (uniq (map key l)))))
+
+;; ---- a review of our own; fj has none of this
+(def (submit-review r n event text? done)   ; text?: it needs a text, so without one the editor opens
+  (let-values (((x r n) (pull* r n)))
+    (let* ((lines (map parse-line-comment (opt-many "line"))) (diff (and (pair? lines) (diff-lines (ask r 'repo_download_pull_diff_or_patch n "diff"))))
+           (comments (map-in-order (lambda (c) (check-line-comment diff c)) lines))   ; before the editor opens
+           (given (or (opt "body") (and (opt "body_file") (read-file-or-stdin (opt "body_file"))))) (body (cond ((eq? given 'empty) (editor "" "md")) (given given) (text? (editor "" "md")) (else ""))))
+      (when (and text? (blank? body)) (bail "pr-review-no_text"))
+      (give (ask r 'repo_create_pull_review n body: (obj 'event event 'body body 'comments comments)))
+      (say done 'number n 'comments (length lines)))))
+(def (map-in-order f l) (let loop ((l l) (acc [])) (if (null? l) (reverse acc) (loop (cdr l) (cons (f (car l)) acc)))))
+
+;; PATH:LINE:TEXT. LINE is 12 or 12-15, or ^12 for a line as it was before the change
+(defstruct LineComment (path old? first last text))
+(def (parse-line-comment s)
+  (let loop ((before (list (car (split s #\:)))) (rest (cdr (split s #\:))))
+    (if (or (null? rest) (null? (cdr rest))) (bail "pr-review-bad_line" 'line s)
+        (let (span (parse-span (car rest)))
+          (if (and span (not (blank? (join (cdr rest) ":")))) (make-LineComment (join (reverse before) ":") (car span) (cadr span) (caddr span) (join (cdr rest) ":"))
+              (loop (cons (car rest) before) (cdr rest)))))))
+(def (parse-span s)   ; (old? first last), or #f
+  (let* ((old (strip-prefix s "^")) (parts (split (or old s) #\-)) (numbers (map whole-number parts)))
+    (and (<= (length parts) 2) (andmap identity numbers) (let ((a (car numbers)) (b (car (reverse numbers)))) (and (> a 0) (>= b a) (list (and old #t) a b))))))
+(def (whole-number s) (and (not (blank? s)) (andmap char-numeric? (string->list s)) (string->number s)))
+;; Forgejo takes a comment on any line of any file, and shows it nowhere when the pull request hasn't got that line
+(def (check-line-comment diff c)
+  (let* ((path (LineComment-path c)) (old? (LineComment-old? c)) (a (LineComment-first c)) (b (LineComment-last c)) (file (or (assoc path diff) (bail "pr-review-no_file" 'path path 'files (join (map car diff) ", "))))
+         (hunks (map (if old? car cdr) (cdr file))))
+    (unless (ormap (lambda (h) (and (>= a (car h)) (<= b (cdr h)))) hunks)
+      (bail "pr-review-no_such_line" 'path path 'line (span-text a b) 'side (if old? "old" "new") 'lines (join (map (lambda (h) (span-text (car h) (cdr h))) (keep (lambda (h) (<= (car h) (cdr h))) hunks)) ", ")))
+    (obj 'path path 'body (LineComment-text c) (if old? 'old_position 'new_position) a 'extra_lines_count (- b a))))
+(def (span-text a b) (if (= a b) (number->string a) (str a "-" b)))
+;; which lines a diff shows: ((path ((first . last) of the old file . (first . last) of the new one) …) …)
+(def (diff-lines text)
+  (let loop ((l (split text #\newline)) (old #f) (files []))
+    (cond
+      ((null? l) (reverse (map (lambda (f) (cons (car f) (reverse (cdr f)))) files)))
+      ((strip-prefix (car l) "--- ") => (lambda (name) (loop (cdr l) (file-name name "a/") files)))
+      ((strip-prefix (car l) "+++ ") => (lambda (name) (loop (cdr l) #f (cons (list (or (file-name name "b/") old "")) files))))
+      ((and (pair? files) (hunk-spans (car l))) =>
+       (lambda (h)
+         (loop (after-hunk (cdr l) (span-length (car h)) (span-length (cdr h))) #f (cons (cons (caar files) (cons h (cdar files))) (cdr files)))))
+      (else (loop (cdr l) old files)))))
+(def (span-length s) (+ 1 (- (cdr s) (car s))))
+(def (hunk-spans line)   ; of "@@ -28,6 +27,7 @@ …", or #f
+  (def (span s sign) (let* ((s (strip-prefix s sign)) (n (and s (map whole-number (split s #\,))))) (and n (andmap identity n) (cons (car n) (+ (car n) -1 (if (pair? (cdr n)) (cadr n) 1))))))
+  (let (w (split line #\space))
+    (and (>= (length w) 4) (equal? (car w) "@@") (let ((a (span (cadr w) "-")) (b (span (caddr w) "+"))) (and a b (cons a b))))))
+(def (after-hunk l old new)   ; its lines may look like anything
+  (if (or (null? l) (and (<= old 0) (<= new 0))) l
+      (case (if (blank? (car l)) #\space (string-ref (car l) 0))
+        ((#\-) (after-hunk (cdr l) (- old 1) new)) ((#\+) (after-hunk (cdr l) old (- new 1))) ((#\\) (after-hunk (cdr l) old new))
+        (else (after-hunk (cdr l) (- old 1) (- new 1))))))
+(def (file-name s prefix)   ; as git writes it; #f for /dev/null
+  (let (s (strip-suffix s "\t"))
+    (cond ((equal? s "/dev/null") #f) ((starts? s "\"") (strip-prefix (unquote-name s) prefix)) (else (strip-prefix s prefix)))))
+(def (unquote-name s)   ; "a/\303\274.txt" in quotes: bytes, in octal
+  (let ((o (open-output-u8vector)) (end (- (string-length s) 1)))
+    (let loop ((i 1))
+      (when (< i end)
+        (let (c (string-ref s i))
+          (cond
+            ((not (char=? c #\\)) (write-bytes (string->utf8 (string c)) o) (loop (+ i 1)))
+            ((char-numeric? (string-ref s (+ i 1))) (write-u8 (string->number (substring s (+ i 1) (+ i 4)) 8) o) (loop (+ i 4)))
+            (else (write-u8 (char->integer (let (c (string-ref s (+ i 1))) (case c ((#\t) #\tab) ((#\n) #\newline) ((#\r) #\return) (else c)))) o) (loop (+ i 2)))))))
+    (utf8->string (get-output-u8vector o))))
+(def (write-bytes b o) (write-subu8vector b 0 (u8vector-length b) o))
+
+;; ---- somebody's review, by the name of the reviewer or its id
+(def (reviews-of r n who)   ; the oldest first
+  (let* ((l (keep (lambda (v) (not (equal? (@ v 'state) "REQUEST_REVIEW"))) (ask-all r 'repo_list_pull_reviews n))) (id (whole-number who))
+         (his (or (let (v (and id (pick (lambda (v) (equal? (@ v 'id) id)) l))) (and v (list v))) (keep (lambda (v) (equal? (string-downcase (@s (@ v 'user) 'login)) (string-downcase who))) l))))
+    (when (null? his) (bail "pr-review-none_of" 'who who 'number n)) his))
+(def (dismiss r n away?)
+  (let-values (((x r n) (pull* r n)))
+    (let* ((his (keep (lambda (v) (member (@ v 'state) '("APPROVED" "REQUEST_CHANGES"))) (reviews-of r n (opt "review")))) (v (pick (lambda (v) (eq? away? (not (@ v 'dismissed)))) (reverse his))))
+      (unless v (bail (if away? "pr-review-nothing_to_dismiss" "pr-review-nothing_dismissed") 'who (opt "review")))
+      (give (if away? (ask r 'repo_dismiss_pull_review n (@ v 'id) body: (obj 'message (or (opt "message") ""))) (ask r 'repo_undismiss_pull_review n (@ v 'id))))
+      (say (if away? "pr-review-dismissed" "pr-review-undismissed") 'who (@s (@ v 'user) 'login) 'number n))))
+(def (delete-review r n)
+  (let-values (((x r n) (pull* r n)))
+    (let (his (reviews-of r n (opt "review")))
+      (when (pair? (cdr his)) (bail "pr-review-several" 'who (opt "review") 'reviews (join (map (lambda (v) (str (@ v 'id) " (" (T "pr-review-state" 'state (@s v 'state)) ")")) his) ", ")))
+      (ask r 'repo_delete_pull_review n (@ (car his) 'id)) (say "pr-review-deleted" 'who (@s (@ (car his) 'user) 'login) 'number n))))
 
 ;; ---- merge, checkout
 (def (merge r n)

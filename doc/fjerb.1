@@ -189,6 +189,35 @@ Jobs that run at the same time are followed one after the other.
 .PP
 Forgejo 16 doesn\(aqt tell the steps of a job and can\(aqt run one
 again; that needs Forgejo 17.
+.SH REVIEWS
+\f[I]Not in fj\f[R], but for \f[CR]list\f[R] and \f[CR]request\f[R].
+\f[CR]pr review\f[R] with a verdict sends a review; inside the clone the
+pull request of the branch that is checked out needs no number:
+.IP
+.EX
+fjerb pr review 12 approve
+fjerb pr review 12 request\-changes \-\-body \(dqThe error is swallowed\(dq \(rs
+    \-\-line \(dqsrc/main.ss:40:This can fail\(dq \-\-line \(dqsrc/main.ss:52\-55:And so can these\(dq
+fjerb pr review 12 comment \-\-line \(dqsrc/main.ss:\(ha17:Why was this removed?\(dq
+.EE
+.PP
+A line is counted as in the new file, and with \f[CR]\(ha\f[R] as in the
+old one.
+It has to be a line that \f[CR]pr view diff\f[R] shows, because Forgejo
+accepts any other and then shows the comment nowhere.
+When something is wrong with a line, nothing is sent.
+.PP
+\f[CR]dismiss\f[R] takes away the weight of somebody\(aqs review and
+\f[CR]undismiss\f[R] gives it back: both take the name of the reviewer.
+\f[CR]unrequest\f[R] takes back a \f[CR]request\f[R].
+.IP
+.EX
+fjerb pr review 12 dismiss ann \-\-message \(dqFixed since\(dq
+fjerb pr review 12 unrequest bob
+.EE
+.PP
+When you began a review on the web page and didn\(aqt send it, the next
+one from here is added to it and sends both.
 .SH COMMANDS
 What \f[CR][OPTIONS]\f[R] stands for is listed with each command,
 without those for all of them.
@@ -1475,7 +1504,9 @@ Manage reviews on a pull request.
 .PP
 \f[CR]fjerb pr review [OPTIONS] [ID] [COMMAND]\f[R]
 .PP
-Commands: \f[CR]list\f[R], \f[CR]request\f[R].
+Commands: \f[CR]list\f[R], \f[CR]request\f[R], \f[CR]unrequest\f[R],
+\f[CR]approve\f[R], \f[CR]request\-changes\f[R], \f[CR]comment\f[R],
+\f[CR]dismiss\f[R], \f[CR]undismiss\f[R], \f[CR]delete\f[R].
 .TP
 \f[CR][ID]\f[R]
 The pull request to act on
@@ -1501,6 +1532,130 @@ The usernames of the users to request a review from
 .TP
 \f[CR]\-t, \-\-team <TEAM_REVIEWERS>\f[R]
 The team names to request a review from
+.SS pr review unrequest
+\f[I]Not in fj.\f[R] Take back a request for a review.
+.PP
+\f[CR]fjerb pr review unrequest [OPTIONS] <REVIEWERS|\-\-team <TEAM_REVIEWERS>>\f[R]
+.TP
+\f[CR][REVIEWERS]...\f[R]
+The usernames of the users not to ask any longer
+.TP
+\f[CR]\-t, \-\-team <TEAM_REVIEWERS>\f[R]
+The names of the teams not to ask any longer
+.SS pr review approve
+\f[I]Not in fj.\f[R] Approve a pull request.
+.PP
+\f[CR]fjerb pr review approve [OPTIONS]\f[R]
+.TP
+\f[CR]\-b, \-\-body [<BODY>]\f[R]
+What to say about the whole of it
+.RS
+.PP
+Using this flag without an argument will open your editor.
+.RE
+.TP
+\f[CR]\-\-body\-file <BODY_FILE>\f[R]
+Read that from a file, or from standard input with \-
+.TP
+\f[CR]\-l, \-\-line <LINE>\f[R]
+Comment on a line: PATH:LINE:TEXT.
+Can be given several times
+.RS
+.PP
+LINE is a number, such as 12, or a range, such as 12\-15.
+\(ha12 is line 12 as it was before the change, for lines that were
+removed.
+The diff has to show the line.
+.RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr review request\-changes
+\f[I]Not in fj.\f[R] Say what has to change before a pull request can be
+merged.
+.PP
+\f[CR]fjerb pr review request\-changes [OPTIONS]\f[R]
+.TP
+\f[CR]\-b, \-\-body [<BODY>]\f[R]
+What has to change
+.RS
+.PP
+Leaving this out will open your editor, unless \-\-body\-file is
+specified.
+.RE
+.TP
+\f[CR]\-\-body\-file <BODY_FILE>\f[R]
+Read that from a file, or from standard input with \-
+.TP
+\f[CR]\-l, \-\-line <LINE>\f[R]
+Comment on a line: PATH:LINE:TEXT.
+Can be given several times
+.RS
+.PP
+LINE is a number, such as 12, or a range, such as 12\-15.
+\(ha12 is line 12 as it was before the change, for lines that were
+removed.
+The diff has to show the line.
+.RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr review comment
+\f[I]Not in fj.\f[R] Review a pull request without approving it or
+asking for changes.
+.PP
+\f[CR]fjerb pr review comment [OPTIONS]\f[R]
+.TP
+\f[CR]\-b, \-\-body [<BODY>]\f[R]
+What to say about the whole of it
+.RS
+.PP
+Leaving this out will open your editor, unless there is a \-\-body\-file
+or a \-\-line.
+.RE
+.TP
+\f[CR]\-\-body\-file <BODY_FILE>\f[R]
+Read that from a file, or from standard input with \-
+.TP
+\f[CR]\-l, \-\-line <LINE>\f[R]
+Comment on a line: PATH:LINE:TEXT.
+Can be given several times
+.RS
+.PP
+LINE is a number, such as 12, or a range, such as 12\-15.
+\(ha12 is line 12 as it was before the change, for lines that were
+removed.
+The diff has to show the line.
+.RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr review dismiss
+\f[I]Not in fj.\f[R] Dismiss a review, so that it doesn\(aqt count any
+longer.
+.PP
+\f[CR]fjerb pr review dismiss [OPTIONS] <REVIEW>\f[R]
+.TP
+\f[CR]<REVIEW>\f[R]
+Whose review: the newest one of this user that counts, or the id of one
+.TP
+\f[CR]\-m, \-\-message <MESSAGE>\f[R]
+Why
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr review undismiss
+\f[I]Not in fj.\f[R] Let a dismissed review count again.
+.PP
+\f[CR]fjerb pr review undismiss [OPTIONS] <REVIEW>\f[R]
+.TP
+\f[CR]<REVIEW>\f[R]
+Whose review: the newest dismissed one of this user, or the id of one
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr review delete
+\f[I]Not in fj.\f[R] Delete a review, with its comments.
+.PP
+\f[CR]fjerb pr review delete [OPTIONS] <REVIEW>\f[R]
+.TP
+\f[CR]<REVIEW>\f[R]
+Whose review: a user who has only one here, or the id of one
 .SH milestone
 Milestones.
 .PP

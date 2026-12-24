@@ -121,6 +121,24 @@ Logs come without the time in front of each line; `--time` keeps it. Jobs that r
 
 Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs Forgejo 17.
 
+## REVIEWS
+
+*Not in fj*, but for `list` and `request`. `pr review` with a verdict sends a review; inside the clone the pull request of the branch that is checked out needs no number:
+
+    fjerb pr review 12 approve
+    fjerb pr review 12 request-changes --body "The error is swallowed" \
+        --line "src/main.ss:40:This can fail" --line "src/main.ss:52-55:And so can these"
+    fjerb pr review 12 comment --line "src/main.ss:^17:Why was this removed?"
+
+A line is counted as in the new file, and with `^` as in the old one. It has to be a line that `pr view diff` shows, because Forgejo accepts any other and then shows the comment nowhere. When something is wrong with a line, nothing is sent.
+
+`dismiss` takes away the weight of somebody's review and `undismiss` gives it back: both take the name of the reviewer. `unrequest` takes back a `request`.
+
+    fjerb pr review 12 dismiss ann --message "Fixed since"
+    fjerb pr review 12 unrequest bob
+
+When you began a review on the web page and didn't send it, the next one from here is added to it and sends both.
+
 ## COMMANDS
 
 What `[OPTIONS]` stands for is listed with each command, without those for all of them.
@@ -1505,7 +1523,7 @@ Manage reviews on a pull request.
 
 `fjerb pr review [OPTIONS] [ID] [COMMAND]`
 
-Commands: `list`, `request`.
+Commands: `list`, `request`, `unrequest`, `approve`, `request-changes`, `comment`, `dismiss`, `undismiss`, `delete`.
 
 `[ID]`
 :   The pull request to act on
@@ -1535,6 +1553,115 @@ Request reviewer on a pull request.
 
 `-t, --team <TEAM_REVIEWERS>`
 :   The team names to request a review from
+
+### pr review unrequest
+
+*Not in fj.* Take back a request for a review.
+
+`fjerb pr review unrequest [OPTIONS] <REVIEWERS|--team <TEAM_REVIEWERS>>`
+
+`[REVIEWERS]...`
+:   The usernames of the users not to ask any longer
+
+`-t, --team <TEAM_REVIEWERS>`
+:   The names of the teams not to ask any longer
+
+### pr review approve
+
+*Not in fj.* Approve a pull request.
+
+`fjerb pr review approve [OPTIONS]`
+
+`-b, --body [<BODY>]`
+:   What to say about the whole of it
+
+    Using this flag without an argument will open your editor.
+
+`--body-file <BODY_FILE>`
+:   Read that from a file, or from standard input with -
+
+`-l, --line <LINE>`
+:   Comment on a line: PATH:LINE:TEXT. Can be given several times
+
+    LINE is a number, such as 12, or a range, such as 12-15. ^12 is line 12 as it was before the change, for lines that were removed. The diff has to show the line.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr review request-changes
+
+*Not in fj.* Say what has to change before a pull request can be merged.
+
+`fjerb pr review request-changes [OPTIONS]`
+
+`-b, --body [<BODY>]`
+:   What has to change
+
+    Leaving this out will open your editor, unless --body-file is specified.
+
+`--body-file <BODY_FILE>`
+:   Read that from a file, or from standard input with -
+
+`-l, --line <LINE>`
+:   Comment on a line: PATH:LINE:TEXT. Can be given several times
+
+    LINE is a number, such as 12, or a range, such as 12-15. ^12 is line 12 as it was before the change, for lines that were removed. The diff has to show the line.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr review comment
+
+*Not in fj.* Review a pull request without approving it or asking for changes.
+
+`fjerb pr review comment [OPTIONS]`
+
+`-b, --body [<BODY>]`
+:   What to say about the whole of it
+
+    Leaving this out will open your editor, unless there is a --body-file or a --line.
+
+`--body-file <BODY_FILE>`
+:   Read that from a file, or from standard input with -
+
+`-l, --line <LINE>`
+:   Comment on a line: PATH:LINE:TEXT. Can be given several times
+
+    LINE is a number, such as 12, or a range, such as 12-15. ^12 is line 12 as it was before the change, for lines that were removed. The diff has to show the line.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr review dismiss
+
+*Not in fj.* Dismiss a review, so that it doesn't count any longer.
+
+`fjerb pr review dismiss [OPTIONS] <REVIEW>`
+
+`<REVIEW>`
+:   Whose review: the newest one of this user that counts, or the id of one
+
+`-m, --message <MESSAGE>`
+:   Why
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr review undismiss
+
+*Not in fj.* Let a dismissed review count again.
+
+`fjerb pr review undismiss [OPTIONS] <REVIEW>`
+
+`<REVIEW>`
+:   Whose review: the newest dismissed one of this user, or the id of one
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr review delete
+
+*Not in fj.* Delete a review, with its comments.
+
+`fjerb pr review delete [OPTIONS] <REVIEW>`
+
+`<REVIEW>`
+:   Whose review: a user who has only one here, or the id of one
 
 ## milestone
 

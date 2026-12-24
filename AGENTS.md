@@ -33,7 +33,7 @@ The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host n
 
 - `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
 - `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step, ours without a `git` in its PATH; `-f` starts from new servers, `--pty` gives them a terminal. `--lang` needs `--pty`: without a terminal `fj` always speaks English. 20 seconds. What still differs is in the manual (Differences from fj), or is a random id, or the server being a moment late.
-- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/api.py OURS`: `fjerb api` with a made-up server. `test/json-output.py OURS`: `--json` of every command that has it, on the server at 3118. `test/runs.py OURS`: runs, logs and artifacts, with a real runner: `tools/runner.sh` starts one (container `fjerbil-runner`) for the server at 3118, again after each `tools/ref.sh`. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
+- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/api.py OURS`: `fjerb api` with a made-up server. `test/json-output.py OURS`: `--json` of every command that has it, on the server at 3118. `test/runs.py OURS`: runs, logs and artifacts, with a real runner: `tools/runner.sh` starts one (container `fjerbil-runner`) for the server at 3118, again after each `tools/ref.sh`. `test/reviews.py OURS`: the reviews that fj can't send. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
 
 ## Plans: what `fj` lacks
 
@@ -41,7 +41,7 @@ Drew picks what comes next; the numbers are the order they were listed in on 202
 
 1. Done: `--json` (#213) and `fjerb api` (#748).
 2. CI runs: done, but for the status of a commit (#792), running only the failed jobs again, and `actions dispatch` that waits. Forgejo 16 (git.cons.io) has no steps and no rerun.
-3. PR reviews: approve, request changes, comment on lines, dismiss, take back a request (#146).
+3. PR reviews: done, but for answering a comment, resolving a conversation (neither is in the API) and working on a review that isn't sent yet (`event: PENDING`).
 4. Smoother PRs: `pr create` pushes the branch (#221) or updates the PR when there is one (#210), and asks for a title (#643); reopen (#687); update from base; cancel an auto-merge; `head_commit_id` for merge (#793); checkout keeps the branch's name (#707) and sets its upstream (#460); state and mergeability at a glance, for several PRs at once.
 5. Notifications: list, count, mark as read, per repository. `fj` has nothing.
 6. Dashboard: my PRs, reviews that wait for me, failing CI, over several repositories (#229).

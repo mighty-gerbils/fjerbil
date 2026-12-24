@@ -46,7 +46,10 @@ for line, want in [
     ('org create {O} -d About', named('name', O)), ('org edit {O} -d New', named('description', 'New')), ('org team create {O} team -r all', named('name', 'team')), ('org team edit {O} team -d New', named('description', 'New')),
     ('org label add {O} red ff0000', named('name', 'red')), ('org label edit {O} red --new-name blue', named('name', 'blue')), ('org repo create {O} one', named('name', 'one')), ('repo fork {O}/one --name {R}fork', named('fork', True)),
 ]: report(check(line, want))
-must(f'api /repos/drew/{R}/pulls/2/reviews -f body=Fine -f event=COMMENT'); must(f'issue depend add {I} {P}'); must('org team repo add {O} team one'); must('org team member add {O} team drew')
+report(check(f'pr review {P} comment --body Fine', named('state', 'COMMENT')))
+for x in ('approve', 'request-changes'): n += 1; r = run(f'pr review {P} {x} --body Text --json'); bad += bool(r.stdout or r.returncode != 1); seen.add(f'pr review {P} {x}')   # nobody may approve their own; test/reviews.py has the rest
+for x in ('dismiss', 'undismiss'): n += 1; r = run(f'pr review {P} {x} drew --json'); bad += bool(r.stdout or r.returncode != 1); seen.add(f'pr review {P} {x}')
+must(f'issue depend add {I} {P}'); must('org team repo add {O} team one'); must('org team member add {O} team drew')
 def key():
     f = f'{home}/k'; subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', f], check=True); q = urllib.request.Request(H + '/api/v1/user/keys', json.dumps({'title': R, 'key': open(f + '.pub').read()}).encode(), {'Content-Type': 'application/json', 'Authorization': 'Basic ' + base64.b64encode(b'drew:password1').decode()})   # Forgejo wants the password for this
     return json.load(urllib.request.urlopen(q))['id']
