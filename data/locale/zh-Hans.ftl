@@ -2145,3 +2145,57 @@ msg-admin-unadopted-delete-confirm = 永久删除服务器上 {$repo} 的文件�
         yes
         Y
         y
+
+## settings and accounts
+own-help-setup-add = 保留已登录的账户，作为另一个账户
+own-help-setup-no_browser = 输出地址供其他设备的浏览器打开，并询问其最终到达的地址
+own-help-setup-account = 仅登出多个账户中的这一个
+own-help-cmd-auth-accounts = 列出已登录的账户，* 表示正在使用的账户
+own-help-setup-switch_name = 账户名。不给出则为两个账户中的另一个
+own-help-cmd-auth-switch = 切换到某服务器的另一个账户
+own-help-setup-user = 您的用户名
+own-help-setup-scope = 权限，例如 read:repository 或 write:issue，可多次给出。不给出则为全部
+own-help-setup-token_name = 令牌名称
+own-help-setup-otp = 两步验证码，需要时会询问
+own-help-setup-password_stdin2 = 从标准输入读取密码
+own-help-setup-print = 输出令牌，而不用其登录
+own-help-cmd-auth-create-token = 使用密码登录：创建访问令牌，并仅保存该令牌
+own-help-setup-action = git 的请求
+own-help-cmd-auth-git-credential = 供 git 使用：提供已登录服务器的用户名和密码
+own-help-cmd-auth-setup-git = 让 git 对 https 地址使用您的登录信息。适用于所有服务器或 --host 指定的服务器
+own-help-setup-name = host、remote、account 或 token-command
+own-help-setup-global = 适用于所有仓库，而不仅是当前仓库
+own-help-cmd-config-list = 列出设置
+own-help-cmd-config-get = 输出某项设置
+own-help-setup-value = 值
+own-help-cmd-config-set = 更改设置。给出 --host 时仅适用于该服务器
+own-help-cmd-config-unset = 移除设置
+own-help-cmd-config = 设置，适用于您或某个仓库。保存在 git 设置的 fjerb 部分
+msg-account-unknown = 您未以 {$name} 的身份登录 {$host}。请参阅 `fj auth accounts` 和 `fj auth login --add`
+msg-account-in_use = {$host} 现在使用 {$name}
+msg-account-still = {$name} 保持登录。使用 `fj auth switch {$name}` 切换回去
+msg-account-signed_out = 已从 {$host} 登出 {$name}
+msg-account-nameless = （无法查询用户：令牌已失效或服务器无响应）
+msg-account-only_one = {$host} 上没有其他账户。使用 `fj auth login --add` 添加
+msg-account-which = 哪一个？{$names}
+msg-token-no_host = 已设置 FJERB_TOKEN，但未说明用于哪个服务器。请同时设置 FJERB_HOST，例如 git.example.com
+msg-token-command_failed = {$host} 的 token-command 未给出令牌。请参阅 `fj config list`
+msg-token-already = 您已登录 {$host}。使用 --add 添加另一个账户
+msg-token-made = 已创建访问令牌 {$name}
+msg-token-signed_in = 已登录 {$host}
+msg-login-elsewhere = 在任意浏览器中打开此地址并授权。最终页面将无法加载；请复制其地址，以 http://127.0.0.1:26218/ 开头
+msg-git-set_up = git 现在使用您在 {$host} 的登录信息
+msg-config-none = 没有任何设置
+msg-config-unknown = 没有设置 {$name}，仅有 {$names}
+msg-config-no_repo = 此处没有仓库。使用 --global 设置所有仓库
+msg-config-bad_host = {$value} 不是服务器名称，例如 git.example.com
+msg-config-empty = 值为空。要移除设置，请使用 `fj config unset`
+msg-config-host_for_host = 不能为某个服务器设置 host：请去掉 --host
+msg-config-only_here = {$name} 只能为单个仓库设置
+msg-config-only_global = {$name} 只能使用 --global 设置
+msg-config-needs_host = 请使用 --host 说明用于哪个服务器
+msg-config-not_set = 此处未设置 {$name}
+msg-token-password = {$user} 在 {$host} 的密码：{" "}
+msg-token-otp = 两步验证码：{" "}
+msg-login-came_back = 页面地址：{" "}
+msg-config-here = {" "}（当前仓库）

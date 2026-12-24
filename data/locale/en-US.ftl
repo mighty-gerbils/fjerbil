@@ -2429,3 +2429,57 @@ msg-admin-unadopted-delete-confirm = Delete the files of {$repo} on the server, 
         yes
         Y
         y
+
+## settings and accounts
+own-help-setup-add = Keep who is signed in there already, as another account
+own-help-setup-no_browser = Print the address for a browser elsewhere, and ask where it ended up
+own-help-setup-account = Only this account of several
+own-help-cmd-auth-accounts = List the accounts you are signed in with. * marks the one in use
+own-help-setup-switch_name = Its name. Without it, the other one of two
+own-help-cmd-auth-switch = Use another account of a server
+own-help-setup-user = Your name there
+own-help-setup-scope = What it may do, such as read:repository or write:issue. Can be given several times. Without it, everything
+own-help-setup-token_name = The name of the token
+own-help-setup-otp = The code of your second factor. It is asked for when needed
+own-help-setup-password_stdin2 = Read the password from standard input
+own-help-setup-print = Print the token instead of signing in with it
+own-help-cmd-auth-create-token = Sign in with your password: it makes an access token, and keeps only that
+own-help-setup-action = What git wants
+own-help-cmd-auth-git-credential = For git: says name and password for a server you are signed in to
+own-help-cmd-auth-setup-git = Let git use your sign-ins for https addresses. For all servers, or the one of --host
+own-help-setup-name = host, remote, account or token-command
+own-help-setup-global = For all repositories, not only this one
+own-help-cmd-config-list = List what is set
+own-help-cmd-config-get = Print a setting
+own-help-setup-value = Its value
+own-help-cmd-config-set = Change a setting. With --host, for that server only
+own-help-cmd-config-unset = Remove a setting
+own-help-cmd-config = Settings, for you or for one repository. They are in git's settings, under fjerb
+msg-account-unknown = You aren't signed in as {$name} at {$host}. See `fj auth accounts`, and `fj auth login --add`
+msg-account-in_use = {$name} is in use at {$host} now
+msg-account-still = {$name} stays signed in. `fj auth switch {$name}` goes back
+msg-account-signed_out = Signed {$name} out of {$host}
+msg-account-nameless = (can't ask who: the token isn't good any more, or the server doesn't answer)
+msg-account-only_one = There is no other account at {$host}. `fj auth login --add` adds one
+msg-account-which = Which one? {$names}
+msg-token-no_host = FJERB_TOKEN is set, but not for which server. Set FJERB_HOST too, such as git.example.com
+msg-token-command_failed = The token-command for {$host} gave no token. See `fj config list`
+msg-token-already = You are signed in at {$host} already. Use --add for another account
+msg-token-made = Made the access token {$name}
+msg-token-signed_in = Signed in at {$host}
+msg-login-elsewhere = Open this in any browser and allow it. The page it ends up on won't load; copy its address, which begins with http://127.0.0.1:26218/
+msg-git-set_up = git uses your sign-in at {$host} now
+msg-config-none = Nothing is set
+msg-config-unknown = There is no setting {$name}, only {$names}
+msg-config-no_repo = There is no repository here. Use --global to set it for all of them
+msg-config-bad_host = {$value} isn't the name of a server, such as git.example.com
+msg-config-empty = The value is empty. To remove a setting, use `fj config unset`
+msg-config-host_for_host = The host can't be set for a host: leave out --host
+msg-config-only_here = {$name} can only be set for one repository
+msg-config-only_global = {$name} can only be set with --global
+msg-config-needs_host = Say for which server, with --host
+msg-config-not_set = {$name} isn't set there
+msg-token-password = Password of {$user} at {$host}:{" "}
+msg-token-otp = Code of your second factor:{" "}
+msg-login-came_back = Its address:{" "}
+msg-config-here = {" "}(this repository)

@@ -1,9 +1,9 @@
 ;;; main.ss: fj, in Gerbil.
-(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-repo-more ./cmd-extras ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
+(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-setup ./cmd-repo-more ./cmd-extras ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
 (export main)
 
 (def groups
-  [["repo" run-repos] ["issue" run-issues] ["pr" run-pr] ["milestone" run-milestone] ["wiki" run-wikis] ["actions" run-actions-more] ["whoami" run-whoami] ["auth" run-auth]
+  [["repo" run-repos] ["issue" run-issues] ["pr" run-pr] ["milestone" run-milestone] ["wiki" run-wikis] ["actions" run-actions-more] ["whoami" run-whoami] ["auth" run-auths] ["config" run-config]
    ["release" run-release] ["tag" run-tags] ["branch" run-branch] ["user" run-users] ["package" run-package] ["admin" run-admin] ["org" run-orgs] ["version" run-version] ["notifications" run-notifications] ["dashboard" run-dashboard] ["api" run-api] ["completion" run-completion]])
 (def (run path table)
   (set-options! table)

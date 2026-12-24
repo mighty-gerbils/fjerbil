@@ -412,6 +412,80 @@ or organisations; \f[CR]\-\-purge\f[R] deletes those too.
 or your own.
 \f[CR]admin unadopted\f[R] has folders that lie among the repositories
 on the server without being one.
+.SH SETTINGS
+\f[I]Not in fj.\f[R] \f[CR]fjerb config\f[R] keeps settings where git
+has its own, in \f[CR]\(ti/.gitconfig\f[R] or in \f[CR].git/config\f[R]
+of one repository, under \f[CR]fjerb\f[R]:
+.IP
+.EX
+fjerb config set \-\-global host git.example.com
+fjerb config set remote upstream
+fjerb config set account bot
+fjerb config list
+.EE
+.IP \(bu 2
+\f[CR]host\f[R]: with \f[CR]\-\-global\f[R] the server when nothing else
+says which.
+In one repository it goes before the servers of its remotes, as
+\f[CR]\-H\f[R] does.
+.IP \(bu 2
+\f[CR]remote\f[R]: the remote that a repository\(aqs commands are about.
+.IP \(bu 2
+\f[CR]account\f[R]: which of several accounts, see below.
+With \f[CR]\-H\f[R] for one server; with \f[CR]\-\-global\f[R] it needs
+that.
+.IP \(bu 2
+\f[CR]token\-command\f[R]: a command whose first line is the token, such
+as one that asks a password manager.
+Only with \f[CR]\-\-global\f[R] and \f[CR]\-H\f[R]: it is never taken
+from a repository\(aqs own settings.
+.RS 2
+.IP
+.EX
+  fjerb config set \-g \-H git.example.com token\-command \(dqpass show forgejo\(dq
+.EE
+.RE
+.PP
+For scripts and CI there is the environment: \f[CR]FJERB_HOST\f[R] goes
+before the setting \f[CR]host\f[R], and before
+\f[CR]FJ_FALLBACK_HOST\f[R].
+\f[CR]FJERB_TOKEN\f[R] is the token for the server in
+\f[CR]FJERB_HOST\f[R], and is sent to no other.
+\f[CR]FJERB_ACCOUNT\f[R] chooses an account.
+.PP
+A server that wants a certificate from you gets the one of git\(aqs
+settings \f[CR]http.sslCert\f[R] and \f[CR]http.sslKey\f[R], and
+\f[CR]http.sslCAInfo\f[R] names authorities to trust.
+All three can be for one address, as in
+\f[CR]http.https://git.example.com.sslCert\f[R].
+This is for what fjerb asks the server itself, not yet for its own
+cloning, fetching and pushing over https.
+.SH SIGNING IN
+Besides \f[CR]auth login\f[R], which opens a browser, and
+\f[CR]auth add\-token\f[R], there are, \f[I]not in fj\f[R]:
+.IP \(bu 2
+\f[CR]fjerb auth login \-\-no\-browser\f[R] prints an address for a
+browser on any computer, and asks where that ended up.
+For signing in over SSH.
+.IP \(bu 2
+\f[CR]fjerb auth create\-token ann \-\-scope read:repository \-\-scope write:issue\f[R]
+asks for your password, which isn\(aqt kept, and makes an access token
+that may do only that.
+Without \f[CR]\-\-scope\f[R] it may do everything.
+.PP
+Several accounts on one server: \f[CR]\-\-add\f[R], with any of these,
+keeps who is signed in already.
+\f[CR]fjerb auth accounts\f[R] lists them,
+\f[CR]fjerb auth switch bob\f[R] changes who is in use, and
+\f[CR]fjerb auth logout git.example.com \-\-account bob\f[R] signs one
+out.
+The others are in \f[CR]accounts.json\f[R], beside fj\(aqs
+\f[CR]keys.json\f[R], which has the one in use: fj knows only that one.
+.PP
+\f[CR]fjerb auth setup\-git\f[R] lets git use the same sign\-ins for
+https addresses, so it doesn\(aqt ask for a password.
+It replaces git\(aqs other credential helpers for those servers, so that
+none of them writes the token down.
 .SH DASHBOARD
 \f[I]Not in fj.\f[R] What waits for you, in all repositories of a server
 at once:
@@ -3465,6 +3539,20 @@ Sign in and out.
 Log in to an instance Opens an auth page in your browser.
 .PP
 \f[CR]fjerb auth login [OPTIONS]\f[R]
+.TP
+\f[CR]\-\-add\f[R]
+Keep who is signed in there already, as another account
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-no\-browser\f[R]
+Print the address for a browser elsewhere, and ask where it ended up
+.RS
+.PP
+Not in fj.
+.RE
 .SS auth logout
 Deletes login info for an instance.
 .PP
@@ -3472,6 +3560,13 @@ Deletes login info for an instance.
 .TP
 \f[CR]<HOST>\f[R]
 The host to sign out from, as \f[CR]auth list\f[R] writes it
+.TP
+\f[CR]\-a, \-\-account <ACCOUNT>\f[R]
+Only this account of several
+.RS
+.PP
+Not in fj.
+.RE
 .SS auth add\-token
 Add an application token for an instance Use this if
 \f[CR]fjerb auth login\f[R] doesn\(aqt work.
@@ -3481,6 +3576,13 @@ Add an application token for an instance Use this if
 \f[CR][TOKEN]\f[R]
 The key to add.
 If not present, the key will be read in from stdin
+.TP
+\f[CR]\-\-add\f[R]
+Keep who is signed in there already, as another account
+.RS
+.PP
+Not in fj.
+.RE
 .SS auth use\-ssh
 Enable or disable using SSH by default for certain instances.
 .PP
@@ -3495,6 +3597,63 @@ List all instances you\(aqre currently logged into.
 \f[CR]fjerb auth list [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS auth accounts
+\f[I]Not in fj.\f[R] List the accounts you are signed in with.
+* marks the one in use.
+.PP
+\f[CR]fjerb auth accounts [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS auth switch
+\f[I]Not in fj.\f[R] Use another account of a server.
+.PP
+\f[CR]fjerb auth switch [OPTIONS] [NAME]\f[R]
+.TP
+\f[CR][NAME]\f[R]
+Its name.
+Without it, the other one of two
+.SS auth create\-token
+\f[I]Not in fj.\f[R] Sign in with your password: it makes an access
+token, and keeps only that.
+.PP
+\f[CR]fjerb auth create\-token [OPTIONS] <USER>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+Your name there
+.TP
+\f[CR]\-s, \-\-scope <SCOPE>\f[R]
+What it may do, such as read:repository or write:issue.
+Can be given several times.
+Without it, everything
+.TP
+\f[CR]\-n, \-\-name <NAME>\f[R]
+The name of the token
+.TP
+\f[CR]\-\-otp <OTP>\f[R]
+The code of your second factor.
+It is asked for when needed
+.TP
+\f[CR]\-\-password\-stdin\f[R]
+Read the password from standard input
+.TP
+\f[CR]\-\-add\f[R]
+Keep who is signed in there already, as another account
+.TP
+\f[CR]\-\-print\f[R]
+Print the token instead of signing in with it
+.SS auth git\-credential
+\f[I]Not in fj.\f[R] For git: says name and password for a server you
+are signed in to.
+.PP
+\f[CR]fjerb auth git\-credential [OPTIONS] <ACTION>\f[R]
+.TP
+\f[CR]<ACTION>\f[R]
+What git wants [possible values: get, store, erase]
+.SS auth setup\-git
+\f[I]Not in fj.\f[R] Let git use your sign\-ins for https addresses.
+For all servers, or the one of \-\-host.
+.PP
+\f[CR]fjerb auth setup\-git [OPTIONS]\f[R]
 .SH release
 Releases and their attached files.
 .PP
@@ -5434,6 +5593,48 @@ Owner and name, such as drew/old
 Don\(aqt ask first
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SH config
+\f[I]Not in fj.\f[R] Settings, for you or for one repository.
+They are in git\(aqs settings, under fjerb.
+.PP
+\f[CR]fjerb config [OPTIONS] <COMMAND>\f[R]
+.SS config list
+\f[I]Not in fj.\f[R] List what is set.
+.PP
+\f[CR]fjerb config list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS config get
+\f[I]Not in fj.\f[R] Print a setting.
+.PP
+\f[CR]fjerb config get [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+host, remote, account or token\-command
+.SS config set
+\f[I]Not in fj.\f[R] Change a setting.
+With \-\-host, for that server only.
+.PP
+\f[CR]fjerb config set [OPTIONS] <NAME> <VALUE>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+host, remote, account or token\-command
+.TP
+\f[CR]<VALUE>\f[R]
+Its value
+.TP
+\f[CR]\-g, \-\-global\f[R]
+For all repositories, not only this one
+.SS config unset
+\f[I]Not in fj.\f[R] Remove a setting.
+.PP
+\f[CR]fjerb config unset [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+host, remote, account or token\-command
+.TP
+\f[CR]\-g, \-\-global\f[R]
+For all repositories, not only this one
 .SH dashboard
 \f[I]Not in fj.\f[R] Show what waits for you in all repositories:
 reviews, your pull requests, failing checks, issues.
@@ -5685,6 +5886,12 @@ fj hides it, whatever you ask for, and says that it\(aqs public.
 .IP \(bu 2
 \f[CR]issue create \-\-milestone\f[R] works without a template, too.
 fj drops the milestone and says nothing.
+.IP \(bu 2
+In a new repository without commits, commands about its remote work.
+fj stops because the branch isn\(aqt there yet.
+.IP \(bu 2
+A forge can be below a path, as in \f[CR]https://example.com/forge\f[R].
+fj drops the path.
 .IP \(bu 2
 \f[CR]user orgs\f[R] says that you\(aqre in no organisation.
 fj prints the name of the message.

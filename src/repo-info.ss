@@ -1,5 +1,5 @@
 ;;; repo-info.ss: which instance and which repository a command is about: from its arguments, --host, or the remotes of the repository here.
-(import ./text ./ftl ./types ./fail ./url ./git ./json ./api ./keys)
+(import ./text ./ftl ./types ./fail ./url ./git ./json ./api ./settings ./keys)
 (export #t)
 
 ;; what the command line gave: set once by main
@@ -46,23 +46,21 @@
   (def names (remotes g))
   (or given
       (and (= (length names) 1) (car names))
-      (let (r (upstream-remote config (head g)))
+      (let (r (rescue (lambda (e) #f) (lambda () (upstream-remote config (head g)))))   ; no commit yet: nothing is known of the branch
         (and r (or (not host) (equal? (host-name (instance-of (find-remote! config r))) (host-name host))) r))
       (and host (pick (lambda (n) (let (u (instance-of (find-remote! config n))) (and (equal? (host-name u) (host-name host)) (equal? (Url-path u) (Url-path host))))) names))))
 
 (def (get-current repo (remote #f))   ; repo: a RepoArg or #f
-  (let* ((repo-url (and repo (RepoArg-host repo) (host->url (RepoArg-host repo)))) (h (opt "host")) (host (and h (host->url h))) (g (discover)) (config (and g (read-config g))) (used (and g (choose-remote g config remote host))) (found (and used (find-remote config used))))
+  (let* ((repo-url (and repo (RepoArg-host repo) (host->url (RepoArg-host repo)))) (g (discover)) (own (if g (own-settings g) [])) (h (or (opt "host") (and (not remote) (not repo-url) (said own "fjerb.host")))) (host (and h (host->url h))) (config (and g (read-config g))) (used (and g (choose-remote g config (or remote (and (not host) (said own "fjerb.remote"))) host))) (found (and used (find-remote config used))))
     (when (and remote (not g)) (fail! "remote specified but no git repo found"))
     (let*-values (((rurl rowner rname) (if found (strip-repo-name (parse-remote-url found)) (values #f #f #f))) ((rurl) (and rurl (deref-alias keys rurl)))
                   ((url owner name) (cond (repo (values (or repo-url host rurl) (RepoArg-owner repo) (RepoArg-name repo)))
                                           ((or remote (not host) (and rurl (equal? (host-name rurl) (host-name host)))) (values rurl rowner rname))
                                           (else (values host #f #f))))
-                  ((url) (or url (fallback-host))))
+                  ((url) (or url (default-host))))
       (cond (url (make-Info (as-https url) owner name (and found used)))
             (name (bail "repo-no_host_given"))
             (else (bail "repo-no_info_given"))))))
-(def (fallback-host)
-  (let (v (getenv "FJ_FALLBACK_HOST" #f)) (and v (or (parse-url v) (begin (say-err "repo-fallback_host-invalid_url") #f)))))
 (def (as-https u)
   (let (u (if (member (Url-scheme u) '("http" "https")) u (need (parse-url (str "https" (from (url->string u) (string-length (Url-scheme u))))) "bad address")))
     (make-Url (Url-scheme u) "" (Url-password u) (Url-host u) (Url-port u) (Url-path u) (Url-rest u))))

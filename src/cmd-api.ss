@@ -26,15 +26,15 @@
 (def (address path)
   (let (u (and (or (starts? path "http://") (starts? path "https://")) (or (parse-url path) (fail! (str "bad address: " path)))))
     (if u
-      (let ((host (opt "host")) (at (with-path u "/")))
+      (let ((host (opt "host")) (at (with-path u (let (i (index-of (Url-path u) (str +base+ "/"))) (if (and i (> i 0)) (upto (Url-path u) i) "/")))))
         (when (and host (not (equal? (host-name (host->url host)) (host-name at)))) (fail! (str path " is not on " host)))
-        (unless (starts? (Url-path u) (str +base+ "/")) (fail! (str "not an address of the API: " path)))
+        (unless (index-of (Url-path u) (str +base+ "/")) (fail! (str "not an address of the API: " path)))
         (values (api-for keys at) (str (origin u) (Url-path u) (clean (Url-rest u)))))
       (let* ((i (get-current (opt "repo") (opt "remote"))) (part (lambda (v) (url-encode (or v (name-needed)))))
              (put (lambda (path mark v) (if (index-of path mark) (replace-all path mark (part v)) path)))
              (path (put (put path "{owner}" (Info-owner i)) "{repo}" (Info-name i)))
              (path (if (starts? path "/") path (str "/" path))) (path (if (starts? path (str +base+ "/")) (from path (string-length +base+)) path)) (j (first-of path '(#\? #\#))))
-        (values (api-for keys (Info-url i)) (str (origin (Info-url i)) +base+ (path-encode (upto path j)) (clean (from path j))))))))
+        (values (api-for keys (Info-url i)) (str (base-of (Info-url i)) +base+ (path-encode (upto path j)) (clean (from path j))))))))
 (def (clean rest)   ; ?query, without #fragment
   (percent (upto rest (first-of rest '(#\#))) (lambda (c) (and (char<? #\space c #\delete) (not (memv c '(#\" #\< #\>)))))))
 (def (add-query url pairs) (str url (if (index-of url "?") "&" "?") (query-string pairs)))

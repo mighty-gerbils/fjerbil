@@ -650,14 +650,32 @@
         ("whoami" json: #t own-about: "own-help-cmd-whoami"
          args: (("remote" long: "remote" short: #\r own-help: "help-arg-remote")))
         ("auth" own-about: "own-help-cmd-auth"
-         subs: (("login" about: "help-cmd-auth-login" long-about: "help-cmd-auth-login-long")
+         subs: (("login" about: "help-cmd-auth-login" long-about: "help-cmd-auth-login-long"
+                 args: (("add" own: #t long: "add" kind: flag own-help: "own-help-setup-add")
+                        ("no_browser" own: #t long: "no-browser" kind: flag own-help: "own-help-setup-no_browser")))
                 ("logout" about: "help-cmd-auth-logout"
-                 args: (("host" required: #t own-help: "own-help-auth-logout-host")))
+                 args: (("host" required: #t own-help: "own-help-auth-logout-host")
+                        ("account" own: #t long: "account" short: #\a own-help: "own-help-setup-account")))
                 ("add-token" about: "help-cmd-auth-add_token" long-about: "help-cmd-auth-add_token-long" alias: "add-key"
-                 args: (("token" help: "help-arg-auth-add_token-token")))
+                 args: (("token" help: "help-arg-auth-add_token-token")
+                        ("add" own: #t long: "add" kind: flag own-help: "own-help-setup-add")))
                 ("use-ssh" about: "help-cmd-auth-use_ssh"
                  args: (("use_ssh" type: bool own-help: "own-help-auth-use_ssh")))
-                ("list" json: #t about: "help-cmd-auth-list")))
+                ("list" json: #t about: "help-cmd-auth-list")
+                ("accounts" own: #t json: #t own-about: "own-help-cmd-auth-accounts")
+                ("switch" own: #t own-about: "own-help-cmd-auth-switch"
+                 args: (("name" own-help: "own-help-setup-switch_name")))
+                ("create-token" own: #t own-about: "own-help-cmd-auth-create-token"
+                 args: (("user" required: #t own-help: "own-help-setup-user")
+                        ("scope" long: "scope" short: #\s kind: many own-help: "own-help-setup-scope")
+                        ("name" long: "name" short: #\n own-help: "own-help-setup-token_name")
+                        ("otp" long: "otp" own-help: "own-help-setup-otp")
+                        ("password_stdin" long: "password-stdin" kind: flag own-help: "own-help-setup-password_stdin2")
+                        ("add" long: "add" kind: flag own-help: "own-help-setup-add")
+                        ("print" long: "print" kind: flag conflicts: ("add") own-help: "own-help-setup-print")))
+                ("git-credential" own: #t own-about: "own-help-cmd-auth-git-credential"
+                 args: (("action" required: #t type: (("get") ("store") ("erase")) own-help: "own-help-setup-action")))
+                ("setup-git" own: #t own-about: "own-help-cmd-auth-setup-git")))
         ("release" own-about: "own-help-cmd-release"
          args: (("remote" long: "remote" short: #\R global: #t own-help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t own-help: "help-arg-repo"))
@@ -1067,6 +1085,17 @@
                         ("delete" own: #t own-about: "own-help-cmd-admin-unadopted-delete"
                          args: (("name" required: #t own-help: "own-help-admin-name")
                                 ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))))))
+        ("config" own: #t own-about: "own-help-cmd-config"
+         subs: (("list" own: #t json: #t own-about: "own-help-cmd-config-list")
+                ("get" own: #t own-about: "own-help-cmd-config-get"
+                 args: (("name" required: #t own-help: "own-help-setup-name")))
+                ("set" own: #t own-about: "own-help-cmd-config-set"
+                 args: (("name" required: #t own-help: "own-help-setup-name")
+                        ("value" required: #t own-help: "own-help-setup-value")
+                        ("global" long: "global" short: #\g kind: flag own-help: "own-help-setup-global")))
+                ("unset" own: #t own-about: "own-help-cmd-config-unset"
+                 args: (("name" required: #t own-help: "own-help-setup-name")
+                        ("global" long: "global" short: #\g kind: flag own-help: "own-help-setup-global")))))
         ("dashboard" own: #t json: #t own-about: "own-help-cmd-dashboard"
          args: (("owner" long: "owner" short: #\o own-help: "own-help-dashboard-owner")))
         ("notifications" own: #t own-about: "own-help-cmd-notifications"

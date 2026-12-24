@@ -254,6 +254,37 @@ A new account gets a random password, which is printed, and has to be changed at
 
 `admin users delete` refuses while the account has repositories or organisations; `--purge` deletes those too. `admin runners` has the runners that work for every repository, `actions runners` those of one repository, of an organisation or your own. `admin unadopted` has folders that lie among the repositories on the server without being one.
 
+## SETTINGS
+
+*Not in fj.* `fjerb config` keeps settings where git has its own, in `~/.gitconfig` or in `.git/config` of one repository, under `fjerb`:
+
+    fjerb config set --global host git.example.com
+    fjerb config set remote upstream
+    fjerb config set account bot
+    fjerb config list
+
+- `host`: with `--global` the server when nothing else says which. In one repository it goes before the servers of its remotes, as `-H` does.
+- `remote`: the remote that a repository's commands are about.
+- `account`: which of several accounts, see below. With `-H` for one server; with `--global` it needs that.
+- `token-command`: a command whose first line is the token, such as one that asks a password manager. Only with `--global` and `-H`: it is never taken from a repository's own settings.
+
+        fjerb config set -g -H git.example.com token-command "pass show forgejo"
+
+For scripts and CI there is the environment: `FJERB_HOST` goes before the setting `host`, and before `FJ_FALLBACK_HOST`. `FJERB_TOKEN` is the token for the server in `FJERB_HOST`, and is sent to no other. `FJERB_ACCOUNT` chooses an account.
+
+A server that wants a certificate from you gets the one of git's settings `http.sslCert` and `http.sslKey`, and `http.sslCAInfo` names authorities to trust. All three can be for one address, as in `http.https://git.example.com.sslCert`. This is for what fjerb asks the server itself, not yet for its own cloning, fetching and pushing over https.
+
+## SIGNING IN
+
+Besides `auth login`, which opens a browser, and `auth add-token`, there are, *not in fj*:
+
+- `fjerb auth login --no-browser` prints an address for a browser on any computer, and asks where that ended up. For signing in over SSH.
+- `fjerb auth create-token ann --scope read:repository --scope write:issue` asks for your password, which isn't kept, and makes an access token that may do only that. Without `--scope` it may do everything.
+
+Several accounts on one server: `--add`, with any of these, keeps who is signed in already. `fjerb auth accounts` lists them, `fjerb auth switch bob` changes who is in use, and `fjerb auth logout git.example.com --account bob` signs one out. The others are in `accounts.json`, beside fj's `keys.json`, which has the one in use: fj knows only that one.
+
+`fjerb auth setup-git` lets git use the same sign-ins for https addresses, so it doesn't ask for a password. It replaces git's other credential helpers for those servers, so that none of them writes the token down.
+
 ## DASHBOARD
 
 *Not in fj.* What waits for you, in all repositories of a server at once:
@@ -3392,6 +3423,16 @@ Log in to an instance Opens an auth page in your browser.
 
 `fjerb auth login [OPTIONS]`
 
+`--add`
+:   Keep who is signed in there already, as another account
+
+    Not in fj.
+
+`--no-browser`
+:   Print the address for a browser elsewhere, and ask where it ended up
+
+    Not in fj.
+
 ### auth logout
 
 Deletes login info for an instance.
@@ -3401,6 +3442,11 @@ Deletes login info for an instance.
 `<HOST>`
 :   The host to sign out from, as `auth list` writes it
 
+`-a, --account <ACCOUNT>`
+:   Only this account of several
+
+    Not in fj.
+
 ### auth add-token
 
 Add an application token for an instance Use this if `fjerb auth login` doesn't work.
@@ -3409,6 +3455,11 @@ Add an application token for an instance Use this if `fjerb auth login` doesn't 
 
 `[TOKEN]`
 :   The key to add. If not present, the key will be read in from stdin
+
+`--add`
+:   Keep who is signed in there already, as another account
+
+    Not in fj.
 
 ### auth use-ssh
 
@@ -3426,6 +3477,65 @@ List all instances you're currently logged into.
 `fjerb auth list [OPTIONS]`
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### auth accounts
+
+*Not in fj.* List the accounts you are signed in with. \* marks the one in use.
+
+`fjerb auth accounts [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### auth switch
+
+*Not in fj.* Use another account of a server.
+
+`fjerb auth switch [OPTIONS] [NAME]`
+
+`[NAME]`
+:   Its name. Without it, the other one of two
+
+### auth create-token
+
+*Not in fj.* Sign in with your password: it makes an access token, and keeps only that.
+
+`fjerb auth create-token [OPTIONS] <USER>`
+
+`<USER>`
+:   Your name there
+
+`-s, --scope <SCOPE>`
+:   What it may do, such as read:repository or write:issue. Can be given several times. Without it, everything
+
+`-n, --name <NAME>`
+:   The name of the token
+
+`--otp <OTP>`
+:   The code of your second factor. It is asked for when needed
+
+`--password-stdin`
+:   Read the password from standard input
+
+`--add`
+:   Keep who is signed in there already, as another account
+
+`--print`
+:   Print the token instead of signing in with it
+
+### auth git-credential
+
+*Not in fj.* For git: says name and password for a server you are signed in to.
+
+`fjerb auth git-credential [OPTIONS] <ACTION>`
+
+`<ACTION>`
+:   What git wants [possible values: get, store, erase]
+
+### auth setup-git
+
+*Not in fj.* Let git use your sign-ins for https addresses. For all servers, or the one of --host.
+
+`fjerb auth setup-git [OPTIONS]`
 
 ## release
 
@@ -5424,6 +5534,56 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+## config
+
+*Not in fj.* Settings, for you or for one repository. They are in git's settings, under fjerb.
+
+`fjerb config [OPTIONS] <COMMAND>`
+
+### config list
+
+*Not in fj.* List what is set.
+
+`fjerb config list [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### config get
+
+*Not in fj.* Print a setting.
+
+`fjerb config get [OPTIONS] <NAME>`
+
+`<NAME>`
+:   host, remote, account or token-command
+
+### config set
+
+*Not in fj.* Change a setting. With --host, for that server only.
+
+`fjerb config set [OPTIONS] <NAME> <VALUE>`
+
+`<NAME>`
+:   host, remote, account or token-command
+
+`<VALUE>`
+:   Its value
+
+`-g, --global`
+:   For all repositories, not only this one
+
+### config unset
+
+*Not in fj.* Remove a setting.
+
+`fjerb config unset [OPTIONS] <NAME>`
+
+`<NAME>`
+:   host, remote, account or token-command
+
+`-g, --global`
+:   For all repositories, not only this one
+
 ## dashboard
 
 *Not in fj.* Show what waits for you in all repositories: reviews, your pull requests, failing checks, issues.
@@ -5650,6 +5810,8 @@ Better, on purpose:
 - When SSH of a forge is on another port, as in `ssh://git@example.com:2222/drew/one.git`, it still finds the web address by itself. fj takes the port for the web's, and needs `-H` or an alias.
 - `org visibility --set public` shows your membership. fj hides it, whatever you ask for, and says that it's public.
 - `issue create --milestone` works without a template, too. fj drops the milestone and says nothing.
+- In a new repository without commits, commands about its remote work. fj stops because the branch isn't there yet.
+- A forge can be below a path, as in `https://example.com/forge`. fj drops the path.
 - `user orgs` says that you're in no organisation. fj prints the name of the message.
 - When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.

@@ -1,21 +1,25 @@
 ;;; keys.ss: who is signed in where: forgejo-cli/keys.json, the same file as fj's.
-(import ./sys ./text ./ftl ./fail ./url ./json ./api ./date ./git ./client-ids)
+(import ./sys ./text ./ftl ./fail ./url ./json ./api ./date ./git ./settings ./client-ids)
 (export #t)
 
-(defstruct Keys (hosts aliases default-ssh))   ; tables by host; default-ssh: a list
+(defstruct Keys (hosts aliases default-ssh others names))   ; tables by host; default-ssh: a list; others, names: of several accounts, see below
 (def (data-dir name var fallback) (let (x (getenv var #f)) (in (if (and x (starts? x "/")) x (in (need (getenv "HOME" #f) (T "project-dir-not-found")) fallback)) name)))
 (def (keys-file) (in (data-dir "forgejo-cli" "XDG_DATA_HOME" ".local/share") "keys.json"))
 (def (load-keys)
   (let* ((t (read-text (keys-file))) (j (if t (with-catch (lambda (e) (fail! (str "cannot read " (keys-file) ": not the JSON expected"))) (lambda () (parse-json t))) (make-hash-table))))
     (when (and t (not (hash-table? (@ j 'hosts)))) (fail! (str "missing field `hosts` in " (keys-file))))
-    (make-Keys (or (@ j 'hosts) (make-hash-table)) (or (@ j 'aliases) (make-hash-table)) (@l j 'default_ssh))))
+    (let (k (make-Keys (or (@ j 'hosts) (make-hash-table)) (or (@ j 'aliases) (make-hash-table)) (@l j 'default_ssh) #f #f)) (load-accounts! k) k)))
 (def (make-dirs! d) (unless (or (blank? d) (file-exists? d)) (make-dirs! (or (parent d) "")) (create-directory d)))
 (def (save-keys! k)
-  (let* ((f (keys-file)) (_ (make-dirs! (parent f))) (new (str f ".new")))
+  (write-private! (keys-file) (vector (cons 'hosts (Keys-hosts-for-file k)) (cons 'aliases (Keys-aliases k)) (cons 'default_ssh (list-sort string<? (Keys-default-ssh k)))))
+  (when (or (file-exists? (accounts-file)) (pair? (hash-keys (Keys-others k))) (pair? (hash-keys (Keys-names k))))
+    (write-private! (accounts-file) (vector (cons 'others (Keys-others k)) (cons 'names (Keys-names k))))))
+(def (write-private! f x)
+  (let* ((_ (make-dirs! (parent f))) (new (str f ".new")))
     (when (file-exists? new) (delete-file new))
     (make-private-file! new)   ; never half a file, never one others can read
     (call-with-output-file (list path: new char-encoding: 'UTF-8 create: #f truncate: #t)
-      (lambda (p) (display (pretty (vector (cons 'hosts (Keys-hosts-for-file k)) (cons 'aliases (Keys-aliases k)) (cons 'default_ssh (list-sort string<? (Keys-default-ssh k))))) p)))
+      (lambda (p) (display (pretty x) p)))
     (rename-file new f)))
 (def (Keys-hosts-for-file k)
   (list->vector (map (lambda (p) (let (l (cdr p)) (cons (car p) (list->vector (map (lambda (n) (cons n (@ l n))) (keep (lambda (n) (@ l n)) '(type token refresh_token expires_at)))))))
@@ -37,7 +41,7 @@
 (def (list->stamp l) (+ (* 86400 (+ (days (car l) 1 1) (- (cadr l) 1))) (* 3600 (- (list-ref l 2) (list-ref l 6))) (* 60 (- (list-ref l 3) (list-ref l 7))) (- (list-ref l 4) (list-ref l 8))))
 
 (def (oauth-token url fields)   ; asks for a token
-  (let-values (((status headers body) (fetch (str (origin url) "/login/oauth/access_token") method: "POST" headers: `(("User-Agent" . ,user-agent) ("Content-Type" . "application/json")) body: (string->utf8 (to-json fields)))))
+  (let-values (((status headers body) (fetch (str (base-of url) "/login/oauth/access_token") method: "POST" headers: `(("User-Agent" . ,user-agent) ("Content-Type" . "application/json")) body: (string->utf8 (to-json fields)))))
     (let (j (with-catch (lambda (e) #f) (lambda () (parse-json (utf8->string body)))))
       (cond ((= status 200) j) ((<= 400 status 499) (fail! (str "api error: " (@s j 'error_description)))) (else (fail! (str "unexpected status code " status)))))))
 (def (refresh! k url l)
@@ -48,5 +52,54 @@
 (def (set-oauth! l r)
   (hash-put! l 'type "OAuth") (hash-put! l 'token (@ r 'access_token)) (hash-put! l 'refresh_token (@ r 'refresh_token))
   (hash-put! l 'expires_at (stamp->list (+ (now) (max 0 (- (@n r 'expires_in) 60))))))   ; a minute early
-(def (api-for k url)
-  (let (l (login k url)) (when l (refresh! k url l)) (make-Api url (and l (@ l 'token)))))
+
+;; ---- several accounts on one server. keys.json is fj's and has one for each: the one in use. The others are in accounts.json, beside it,
+;; with the name of the one in use, and the end of its token: when that's another one, fj has signed in as somebody else since
+(def (accounts-file) (in (parent (keys-file)) "accounts.json"))
+(def (load-accounts!  k)
+  (let* ((t (read-text (accounts-file))) (j (if t (with-catch (lambda (e) (fail! (str "cannot read " (accounts-file) ": not the JSON expected"))) (lambda () (parse-json t))) (make-hash-table))))
+    (set! (Keys-others k) (or (@ j 'others) (make-hash-table))) (set! (Keys-names k) (or (@ j 'names) (make-hash-table)))))
+(def (host-key url) (string->symbol (host-name url)))
+(def (others-at k url) (or (hash-get (Keys-others k) (host-key url)) (make-hash-table)))
+(def (tail token) (from token (max 0 (- (string-length token) 8))))
+(def (name-of-token url token) (need (@ (hit (make-Api url token) 'user_get_current) 'login) "user does not have login"))
+(def (name-in-use k url)   ; who keys.json is signed in as there; asked for once
+  (let ((l (hash-get (Keys-hosts k) (host-key url))) (r (hash-get (Keys-names k) (host-key url))))
+    (and l (if (and r (equal? (@ r 'token) (tail (@ l 'token)))) (@s r 'name)
+               (begin (refresh! k url l) (let (n (name-of-token url (@ l 'token))) (name-it! k url n l) (save-keys! k) n))))))
+(def (name-it! k url name l) (hash-put! (Keys-names k) (host-key url) (obj 'name name 'token (tail (@ l 'token)))))
+(def (put-other! k url name l) (let (t (others-at k url)) (hash-put! t (string->symbol name) l) (hash-put! (Keys-others k) (host-key url) t)))
+(def (drop-other! k url name) (let (t (others-at k url)) (hash-remove! t (string->symbol name)) (when (null? (hash-keys t)) (hash-remove! (Keys-others k) (host-key url)))))
+(def (same-name? a b) (string-ci=? a b))
+(def (other-named k url name) (let (p (pick (lambda (p) (same-name? (str (car p)) name)) (hash->list (others-at k url)))) (and p (cons (str (car p)) (cdr p)))))
+(def (login-of-account k url name)
+  (cond ((other-named k url name) => cdr)
+        ((and (hash-get (Keys-hosts k) (host-key url)) (same-name? (name-in-use k url) name)) (hash-get (Keys-hosts k) (host-key url)))
+        (else (bail "account-unknown" 'name name 'host (host-name url)))))
+(def (use-account! k url name)   ; the other one takes the place of the one in use
+  (let ((p (other-named k url name)) (now (hash-get (Keys-hosts k) (host-key url))))
+    (unless p (bail "account-unknown" 'name name 'host (host-name url)))
+    (when now (put-other! k url (name-in-use k url) now))
+    (drop-other! k url (car p)) (hash-put! (Keys-hosts k) (host-key url) (cdr p)) (name-it! k url (car p) (cdr p)) (save-keys! k) (car p)))
+
+;; ---- who asks: FJERB_TOKEN, for the server that is named beside it and no other; a program that says the token; an account that is chosen; the one in use
+(def (env name) (let (v (getenv name #f)) (and v (not (blank? (trim v))) (trim v))))
+(def (token-from-environment url)
+  (let (t (env "FJERB_TOKEN"))
+    (and t (let (h (or (default-host) (bail "token-no_host"))) (and (equal? (host-name h) (host-name url)) t)))))
+(def (token-from-command url)   ; only from the user's own settings: a repository can't make us run something
+  (let (c (said (user-settings) (key-of "token-command" (host-name url))))
+    (and c
+         (let* ((p (open-process (list path: "/bin/sh" arguments: (list "-c" c) stdin-redirection: #f stderr-redirection: #f))) (out (read-line p)) (rest (let loop () (unless (eof-object? (read-line p)) (loop)))) (s (process-status p)))
+           (close-port p)
+           (if (and (= s 0) (string? out) (not (blank? (trim out)))) (trim out) (bail "token-command_failed" 'host (host-name url)))))))
+(def chosen (make-hash-table))   ; a program is run once, and a setting looked up once
+(def (stored-login k url)
+  (let (name (or (env "FJERB_ACCOUNT") (setting (discover) "account" (host-name url))))
+    (if name (login-of-account k url name) (login k url))))
+(def (token-for k url)
+  (let (p (hash-get chosen (host-name url)))
+    (if p (car p)
+        (let (t (or (token-from-environment url) (token-from-command url) (let (l (stored-login k url)) (and l (begin (refresh! k url l) (@ l 'token))))))
+          (hash-put! chosen (host-name url) (list t)) t))))
+(def (api-for k url) (make-Api url (token-for k url)))

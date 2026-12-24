@@ -1,5 +1,5 @@
 ;;; api.ss: asks Forgejo. (hit api 'issue_get_issue owner name 3) gives the answer, or fails with what fj would say.
-(import ./sys :std/net/http/client :std/net/ssl (only-in :std/net/url as-url) ./text ./fail ./url ./json)
+(import ./sys :std/net/http/client (only-in :std/net/url as-url) ./text ./fail ./url ./json ./tls)
 (export make-Api Api-url Api-token request reason hit hit/total hit-all fetch header user-agent query-string write-u8vector)
 
 (defsyntax (include-datum stx)
@@ -35,8 +35,8 @@
     (if (and u (member (Url-scheme u) '("http" "https"))) (url->string u) (raise (make-Fail (str "error following redirect for url (" base ")") (list (str "bad address: " to)) 'network)))))
 (def (fetch-once url method: (method "GET") headers: (headers []) body: (body '#u8()))
   (find-certificates!)
-  (let (r (with-catch (lambda (e) (raise (make-Fail (str "error sending request for url (" url (if (index-of url "?") "" "?") ")") (list "client error (Connect)" (short-error e)) 'network)))
-            (lambda () (http-request (as-url url) method: method headers: (append headers (if (and (= 0 (u8vector-length body)) (member method '("POST" "PUT" "PATCH"))) '(("Content-Length" . "0")) [])) body: body follow-redirects: #f redirect-history: [] max-redirects: 10 ssl-context: (default-client-ssl-context)))))
+  (let* ((context (tls-context url)) (r (with-catch (lambda (e) (raise (make-Fail (str "error sending request for url (" url (if (index-of url "?") "" "?") ")") (list "client error (Connect)" (short-error e)) 'network)))
+            (lambda () (http-request (as-url url) method: method headers: (append headers (if (and (= 0 (u8vector-length body)) (member method '("POST" "PUT" "PATCH"))) '(("Content-Length" . "0")) [])) body: body follow-redirects: #f redirect-history: [] max-redirects: 10 ssl-context: context)))))
     (let ((status (Request-status r)) (h (Request-headers r)) (body (with-catch (lambda (e) '#u8()) (lambda () (Request-content r)))))
       (Request-close r) (values status h body))))
 (def (short-error e) (let (t (with-catch (lambda (_) "?") (lambda () (call-with-output-string (lambda (p) (display-exception e p)))))) (let (l (keep (lambda (x) (not (blank? (trim x)))) (split t #\newline))) (if (null? l) "?" (let* ((s (trim (car l))) (i (index-of s "]: "))) (if i (from s (+ i 3)) s))))))
@@ -64,7 +64,7 @@
       (if (and (pair? l) (not (keyword? (car l)))) (split-args (cdr l) (cons (car l) parts))
           (let* ((opt (lambda (k) (let (m (memq k l)) (and m (cadr m)))))
                  (q (query-string (append (or (opt query:) []) (if (opt page:) (list (cons "page" (opt page:))) []) (if (opt limit:) (list (cons "limit" (opt limit:))) []))))
-                 (url (str (origin (Api-url api)) "/api/v1" (fill path (reverse parts)) (if (blank? q) "" (str "?" q)))))
+                 (url (str (base-of (Api-url api)) "/api/v1" (fill path (reverse parts)) (if (blank? q) "" (str "?" q)))))
             (let*-values (((type body) (cond ((opt form:) => multipart) ((opt body:) => (lambda (b) (values "application/json" (string->utf8 (to-json b))))) (else (values #f '#u8()))))
                           ((status headers body) (request api method url type body)))
               (answer kind (assv status codes) status headers body)))))))

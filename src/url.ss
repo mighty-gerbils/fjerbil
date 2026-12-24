@@ -46,6 +46,7 @@
 (def (host-port u) (str (or (Url-host u) "") (if (Url-port u) (str ":" (Url-port u)) "")))
 (def (url->string u) (str (Url-scheme u) ":" (if (based? u) "//" "") (authority u) (Url-path u) (Url-rest u)))
 (def (origin u) (str (Url-scheme u) "://" (host-port u)))
+(def (base-of u) (str (origin u) (strip-suffix (Url-path u) "/")))   ; of a server, which can be below a path
 (def (with-path u path (rest "")) (make-Url (Url-scheme u) (Url-user u) (Url-password u) (Url-host u) (Url-port u) path rest))
 (def (add-path u . segments)   ; a last empty part is filled first
   (let (p (Url-path u)) (with-path u (apply str (strip-suffix p "/") (map (lambda (s) (str "/" (segment-encode s))) segments)) (Url-rest u))))

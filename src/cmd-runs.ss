@@ -94,7 +94,7 @@
 (def (last-line-end b) (let loop ((i (u8vector-length b))) (cond ((= i 0) 0) ((= 10 (u8vector-ref b (- i 1))) i) (else (loop (- i 1))))))
 ;; two values: is there a log, and its bytes from start on. Just after a job's start Forgejo fails with a 500: patient? makes that 'failed and no bytes
 (def (log-from r j start (patient? #f))
-  (let*-values (((api) (Repo-api r)) ((url) (str (origin (Api-url api)) "/api/v1/repos/" (url-encode (Repo-owner r)) "/" (url-encode (Repo-name r)) "/actions/jobs/" (id-of j) "/logs"))
+  (let*-values (((api) (Repo-api r)) ((url) (str (base-of (Api-url api)) "/api/v1/repos/" (url-encode (Repo-owner r)) "/" (url-encode (Repo-name r)) "/actions/jobs/" (id-of j) "/logs"))
                 ((status headers body) (request api "GET" url #f '#u8() headers: (if (> start 0) `(("Range" . ,(str "bytes=" start "-"))) []))))
     (case status
       ((206) (values #t body)) ((416) (values #t '#u8())) ((404) (values #f '#u8()))
