@@ -24,7 +24,7 @@ def api(m, p, b=None, u='drew'):
 keys = lambda h: json.load(open(f'{h}/.local/share/forgejo-cli/keys.json'))['hosts']
 who = lambda name: f'currently signed into {name}@{L}\n'
 # a made-up server that says what it was asked; below /forge it's the test server
-asked = []
+asked = []; valid = set()
 class Made(http.server.BaseHTTPRequestHandler):
     def do(self):
         body = self.rfile.read(int(self.headers.get('Content-Length') or 0)); asked.append((self.command, self.path, self.headers.get('Authorization'), self.headers.get('X-Forgejo-OTP'), body)); extra = {}
@@ -32,6 +32,9 @@ class Made(http.server.BaseHTTPRequestHandler):
             q = urllib.request.Request(H + self.path[6:], body or None, {k: v for k, v in self.headers.items() if k.lower() in ('authorization', 'content-type')}, method=self.command)
             try: r = urllib.request.urlopen(q); s, b = r.status, r.read(); extra = {'X-Total-Count': r.headers['X-Total-Count']} if r.headers['X-Total-Count'] else {}
             except urllib.error.HTTPError as e: s, b = e.code, e.read()
+        elif self.path.endswith('/access_token'):
+            time.sleep(0.3); old = json.loads(body)['refresh_token']; good = old in valid; valid.discard(old); k = f'r{len(asked)}-{time.time_ns()}'; valid.add(k)
+            s, b = (200, json.dumps({'access_token': 'a' + k, 'refresh_token': k, 'expires_in': 3600}).encode()) if good else (400, b'{"error_description": "token was already used"}')
         elif self.path.endswith('/tokens') and self.headers.get('X-Forgejo-OTP') != '123456': s, b, extra = 401, b'{"message": "second factor"}', {'X-Forgejo-OTP': 'required; app'}
         elif self.path.endswith('/tokens'): s, b = 201, b'{"sha1": "made", "name": "x"}'
         else: s, b = 200, b'{"login": "somebody", "id": 1}'
@@ -45,6 +48,12 @@ def serve(context=None):
     if context: s.socket = context.wrap_socket(s.socket, server_side=True)
     threading.Thread(target=s.serve_forever, daemon=True).start(); return f'127.0.0.1:{s.server_port}'
 M = serve(); J = 'http://' + M
+
+# ---- a sign-in that ran out is renewed once, however many of us need it, and no other server's is lost
+M2 = serve(); old = [2020, 1, 0, 0, 0, 0, 0, 0, 0]; valid |= {'one', 'two'}; h = home(); os.makedirs(f'{h}/.config/forgejo-cli'); open(f'{h}/.config/forgejo-cli/client_ids', 'w').write(f'{M} x\n{M2} y\n')
+json.dump({'hosts': {m: {'type': 'OAuth', 'token': 'a' + r, 'refresh_token': r, 'expires_at': old} for m, r in ((M, 'one'), (M2, 'two'))}}, open(f'{h}/.local/share/forgejo-cli/keys.json', 'w'))
+ps = [subprocess.Popen([OURS, 'whoami', '-H', f'http://{m}'], cwd=h, env={'HOME': h, 'PATH': '/nothing'}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for m in (M, M2) * 4]; rs = [(p.communicate(timeout=40), p.returncode) for p in ps]
+true('all signed in', all(c == 0 and 'somebody' in o for (o, _), c in rs), rs); true('renewed once each', sum(q[1].endswith('/access_token') for q in asked) == 2, asked); x = keys(h); true('both are kept', {x[M]['refresh_token'], x[M2]['refresh_token']} == valid, (x, valid)); asked.clear()
 
 # ---- config
 h = home({L: tokens['drew']}); ok('none', run(h, 'config', 'list'), err='Nothing is set'); ok('no repository', run(h, 'config', 'set', 'remote', 'x'), 1, err='no repository here'); ok('unknown', run(h, 'config', 'set', 'colour', 'x', '-g'), 1, err='no setting colour'); ok('bad host', run(h, 'config', 'set', 'host', 'a b', '-g'), 1, err="isn't the name of a server")

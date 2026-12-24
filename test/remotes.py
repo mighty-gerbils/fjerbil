@@ -20,6 +20,12 @@ W, S, O = f'127.0.0.1:{web}', f'127.0.0.1:{ssh}', f'127.0.0.1:{other}'
 check('as signed in', f'ssh://git@{S}/drew/one.git', [W], 'web'); check('an alias wins', f'ssh://git@{S}/drew/one.git', [W], 'other', {S: O}); check('--host wins', f'ssh://git@{S}/drew/one.git', [W], 'other', args=('drew/one', '--host', O))
 check('not signed in: no port', f'ssh://git@{S}/drew/one.git', [], None); check('several: no port', f'ssh://git@{S}/drew/one.git', [W, O], None); check('without a port', f'ssh://git@{S}/drew/one.git', ['127.0.0.1', W], None); check('another host', f'ssh://git@{S}/drew/one.git', ['127.0.0.2:1'], None)
 check('https keeps its port', f'https://{W}/drew/one.git', [O], 'web')
+# not on a branch, as with jj, and several remotes
+h = tempfile.mkdtemp(); E = {'PATH': '/bin:/usr/bin', 'HOME': h}; g = lambda *a: subprocess.run(['git', '-C', h, *a], check=True, capture_output=True, env=E); g('init', '-q', '-b', 'main'); g('remote', 'add', 'origin', f'http://{W}/me/one.git'); g('remote', 'add', 'upstream', f'http://{O}/drew/one.git'); g('-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-q', '--allow-empty', '-m', 'x')
+for what, before, args, want in (('on a branch: say which', None, (), None), ('detached: origin', ('checkout', '-q', '--detach'), (), 'web'), ('detached, -R', None, ('-R', 'upstream'), 'other'), ('detached, a setting', ('config', 'fjerb.remote', 'upstream'), (), 'other'), ('no origin', ('remote', 'remove', 'origin'), (), 'other')):
+    if before: g(*before)
+    asked.clear(); r = subprocess.run([OURS, 'repo', 'view', *args], cwd=h, capture_output=True, text=True, timeout=30, env={'HOME': h, 'PATH': '/nothing'}); n += 1
+    if set(asked) != ({want} if want else set()) or r.returncode != 1: bad += 1; print('WRONG', what, asked, r)
 # whoever reads our output may leave: no complaint
 r = subprocess.run(['sh', '-c', '"$0" --help | head -c 1; "$0" completion bash | head -c 1', OURS], capture_output=True, text=True); n += 1
 if r.stderr or len(r.stdout) != 2: bad += 1; print('WRONG a reader that leaves', r)

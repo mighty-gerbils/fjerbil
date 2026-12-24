@@ -43,6 +43,7 @@
   (settle url (if (eq? cmd 'login) (new-login url) (obj 'type "Application" 'token (or (opt "token") (ask-line "auth-add_token-prompt"))))))
 (def (settle url l)
   (when l
+    (reload! keys)
     (let* ((now (signed-in url)) (old (and now (name-in-use keys url))) (name (name-of-token url (@ l 'token))))
       (when (and old (not (same-name? old name))) (put-other! keys url old now))
       (let (p (other-named keys url name)) (when p (drop-other! keys url (car p))))
@@ -65,7 +66,7 @@
       (unless (and (= status 201) x) (fail! (str "status code " status " " (reason status)) (let (m (and x (@ x 'message))) (if (string? m) (if (blank? password) m (replace-all m password "***")) "?"))))
       (cond ((opt "print") (outln (@s x 'sha1)))
             (else (let (l (obj 'type "Application" 'token (@ x 'sha1))) (say "token-made" 'name name)
-                    (if (opt "add") (settle url l) (begin (add-login! url l) (save-keys! keys) (say "token-signed_in" 'host (host-name url))))))))))
+                    (if (opt "add") (settle url l) (begin (reload! keys) (add-login! url l) (save-keys! keys) (say "token-signed_in" 'host (host-name url))))))))))
 (def (ask-secret id . args)
   (let (p (current-error-port)) (force-output) (display (ftl* (str "msg-" id) args) p) (force-output p) (let (s (secret-line)) (when in-tty? (newline p)) s)))
 

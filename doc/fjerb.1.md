@@ -69,7 +69,10 @@ Without a name, it's the repository of the git remote that belongs to the clone 
 1. the one given with `--remote`;
 2. the only one, if there is one;
 3. the one that the checked-out branch follows;
-4. the first one on the host given with `--host`.
+4. the first one on the host given with `--host`;
+5. `origin`, when no branch is checked out, as always in a clone that `jj` works with. (`fj` stops there.)
+
+To use another one always, in this clone: `fjerb config set remote upstream`.
 
 The host is, in turn: the one in the repository's name, `--host`, that of the remote, and `FJ_FALLBACK_HOST`.
 

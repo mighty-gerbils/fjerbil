@@ -48,7 +48,9 @@
       (and (= (length names) 1) (car names))
       (let (r (rescue (lambda (e) #f) (lambda () (upstream-remote config (head g)))))   ; no commit yet: nothing is known of the branch
         (and r (or (not host) (equal? (host-name (instance-of (find-remote! config r))) (host-name host))) r))
-      (and host (pick (lambda (n) (let (u (instance-of (find-remote! config n))) (and (equal? (host-name u) (host-name host)) (equal? (Url-path u) (Url-path host))))) names))))
+      (and host (pick (lambda (n) (let (u (instance-of (find-remote! config n))) (and (equal? (host-name u) (host-name host)) (equal? (Url-path u) (Url-path host))))) names))
+      ;; not on a branch, as always with jj: origin, as git does
+      (and (not host) (member "origin" names) (equal? (rescue (lambda (e) #f) (lambda () (head g))) "HEAD") "origin")))
 
 (def (get-current repo (remote #f))   ; repo: a RepoArg or #f
   (let* ((repo-url (and repo (RepoArg-host repo) (host->url (RepoArg-host repo)))) (g (discover)) (own (if g (own-settings g) [])) (h (or (opt "host") (and (not remote) (not repo-url) (said own "fjerb.host")))) (host (and h (host->url h))) (config (and g (read-config g))) (used (and g (choose-remote g config (or remote (and (not host) (said own "fjerb.remote"))) host))) (found (and used (find-remote config used))))

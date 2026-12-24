@@ -100,7 +100,14 @@ the only one, if there is one;
 .IP "3." 3
 the one that the checked\-out branch follows;
 .IP "4." 3
-the first one on the host given with \f[CR]\-\-host\f[R].
+the first one on the host given with \f[CR]\-\-host\f[R];
+.IP "5." 3
+\f[CR]origin\f[R], when no branch is checked out, as always in a clone
+that \f[CR]jj\f[R] works with.
+(\f[CR]fj\f[R] stops there.)
+.PP
+To use another one always, in this clone:
+\f[CR]fjerb config set remote upstream\f[R].
 .PP
 The host is, in turn: the one in the repository\(aqs name,
 \f[CR]\-\-host\f[R], that of the remote, and
