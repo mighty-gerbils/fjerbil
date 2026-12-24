@@ -28,6 +28,10 @@
     (and i (> i 0) (char-alphabetic? (string-ref s 0))
          (andmap (lambda (c) (or (char<=? #\a (char-downcase c) #\z) (char<=? #\0 c #\9) (memv c '(#\+ #\- #\.)))) (string->list (upto s i))) (string-downcase (upto s i)))))
 
+(def (day? s)   ; YYYY-MM-DD
+  (let (l (split s #\-))
+    (and (equal? (map string-length l) '(4 2 2)) (andmap digits? l)
+         (let ((m (string->number (cadr l))) (d (string->number (caddr l)))) (and (<= 1 m 12) (<= 1 d (vector-ref #(31 29 31 30 31 30 31 31 30 31 30 31) (- m 1))))))))
 (def (parse-value type s)
   (case type
     ((string) s)
@@ -35,6 +39,7 @@
     ((repo) (parse-repo-arg s))
     ((issue) (parse-issue-id s))
     ((pr-number) (let* ((p (strip-prefix s "^")) (n (parse-integer (or p s) 0 +u64+))) (if (Bad? n) n (cons (if p 'parent 'this) (as-signed n)))))
+    ((date) (if (day? s) s (make-Bad (T "bad_date"))))
     ((page) (let (n (parse-integer s 0 4294967295)) (if (or (Bad? n) (= n 0)) (make-Bad (T "pr-search-page-argument-error")) n)))
     ((u32) (let (n (parse-integer s (- (expt 2 63)) +i64+)) (if (and (number? n) (not (<= 0 n 4294967295))) (make-Bad (str n " is not in 0..=4294967295")) n)))
     ((i64) (parse-integer s (- (expt 2 63)) +i64+))

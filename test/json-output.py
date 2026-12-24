@@ -73,6 +73,7 @@ for line, want in [(f'pr unassign -p {P} drew', dict), (f'pr close {P}', named('
 git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_output=True, env={'HOME': home, 'PATH': os.environ['PATH']})
 git('clone', '-q', H.replace('//', f'//drew:{token}@') + f'/drew/{R}', 'w'); git('-C', 'w', 'checkout', '-qb', 'agit'); open(f'{home}/w/c.txt', 'w').write('c'); git('-C', 'w', 'add', '.'); git('-C', 'w', '-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-qm', 'three')
 report(check('-C w pr create Agit --agit --body Text', named('title', 'Agit')))
+for line, want in [(f'issue attach {I} file.txt', lambda x: x[0]['name'] == 'file.txt'), (f'issue react {I} heart', lambda x: x[0]['content'] == 'heart'), (f'issue due {I} 2030-01-02', lambda x: x['due_date'].startswith('2030-01-0')), (f'issue timeline {I}', list), (f'issue time add {I} 1h', named('time', 3600)), (f'issue time list {I}', some('time', 3600)), ('issue time running', list), ('issue search --everywhere', list)]: report(check(line, want))
 # notifications: pr depend made none for drew, so ann makes one
 ann = dict(l.split() for l in open('.out/tokens'))['ann']; urllib.request.urlopen(urllib.request.Request(f'{H}/api/v1/repos/drew/{R}/issues/1/comments', b'{"body": "Hello, @drew"}', {'Content-Type': 'application/json', 'Authorization': 'token ' + ann}))
 for _ in range(40):

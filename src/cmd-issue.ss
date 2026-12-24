@@ -77,7 +77,7 @@
 (def (search r type id count-name _)
   (let* ((q `(("q" . ,(opt "query")) ("labels" . ,(or (opt "labels") "")) ("created_by" . ,(opt "creator")) ("assigned_by" . ,(opt "assignee")) ("state" . ,(opt "state")) ("type" . ,(string-downcase type)) ("milestones" . ,(opt "milestones"))))
          (total (lambda (page pages l) (give l) (say (str id "-page-total") 'page page 'total_pages pages count-name (length l)))) (what (if (equal? type "Pulls") "pr" "issue"))
-         (l (if (opt "all") (let (l (ask-all r 'issue_list_issues query: q)) (total 1 1 l) l)
+         (l (if (or (opt "all") (opt "unassigned")) (let* ((l (ask-all r 'issue_list_issues query: q)) (l (if (opt "unassigned") (keep (lambda (x) (null? (@l x 'assignees))) l) l))) (total 1 1 l) l)
                 (let-values (((l n) (ask/total r 'issue_list_issues query: q page: (opt "page") limit: page-size))) (total (opt "page") (quotient (+ (need n "expected header to return a number") page-size -1) page-size) l) l))))
     (for-each (lambda (x) (say (str id "-entry") 'number (need (@ x 'number) (str what " does not have number")) 'title (title-of x what) 'author (login-of x what))) l)))
 

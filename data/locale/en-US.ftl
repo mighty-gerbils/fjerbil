@@ -1916,3 +1916,123 @@ msg-notifications-read_all = {$count ->
     [one] Marked 1 notification as read
    *[other] Marked {$count} notifications as read
 }
+
+## what fj issue lacks
+own-help-issue-any = The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+own-help-issue-comment-idx = A comment instead: its place in `issue view ISSUE comments`, from 0
+own-help-yes = Don't ask first
+own-help-cmd-issue-delete = Delete an issue, a pull request or a comment, for good
+own-help-cmd-issue-pin = Pin an issue to the top of the repository's list
+own-help-cmd-issue-unpin = Take a pinned issue down
+own-help-cmd-issue-lock = Let only those who may write to the repository comment (Forgejo 17 or later)
+own-help-issue-lock-reason = Why, for everybody to read: Spam, Off-topic, Too heated, Resolved, or your own words
+own-help-cmd-issue-unlock = Let everybody comment again (Forgejo 17 or later)
+own-help-cmd-issue-attach = Attach files to an issue or comment
+own-help-issue-attach-files = The files
+own-help-cmd-issue-react = Add a reaction, and show who reacted how
+own-help-issue-react-reaction = +1, -1, laugh, hooray, confused, heart, rocket or eyes, or the emoji itself. Without it, only show them. Put `--` before -1
+own-help-issue-react-rm = Take yours back
+own-help-cmd-issue-due = Show or set the day when it should be done
+own-help-issue-due-date = The day, as YYYY-MM-DD. Without it, show the one that is set
+own-help-cmd-issue-label = Change the labels of several issues at once
+own-help-issue-label-issues = The issues and pull requests, each as [[HOST/]OWNER/NAME]#NUMBER
+own-help-cmd-issue-subscribe = Get notifications about an issue
+own-help-cmd-issue-unsubscribe = Get no more notifications about an issue
+own-help-cmd-issue-timeline = Show everything that happened to an issue
+own-help-cmd-issue-time = Keep track of the time that issues take
+own-help-cmd-issue-time-list = Show the time spent on an issue
+own-help-cmd-issue-time-add = Add time spent on an issue
+own-help-issue-time-duration = How long, for example 1h30m, 45m or 2d
+own-help-cmd-issue-time-delete = Delete an entry
+own-help-issue-time-id = The number before the entry in `issue time list`
+own-help-cmd-issue-time-start = Start the stopwatch
+own-help-cmd-issue-time-stop = Stop the stopwatch, and add the time to the issue
+own-help-cmd-issue-time-cancel = Stop the stopwatch, and forget the time
+own-help-cmd-issue-time-running = Show the stopwatches that are running
+own-help-issue-search-everywhere = In all repositories that you can see
+own-help-issue-search-unassigned = Only those that nobody is assigned to
+msg-bad_date = this isn't a day, as in 2027-01-31
+msg-issue-labelled = Changed the labels of {$issue}
+msg-issue-delete-confirm = Delete {$issue}, "{$title}", with all of its comments? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-issue-delete-confirm_comment = Delete comment {$comment} of {$issue}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-issue-delete-cancelled = Not deleted. With --yes it isn't asked for
+msg-issue-delete-success = Deleted {$issue}
+msg-issue-delete-comment_success = Deleted comment {$comment} of {$issue}
+msg-issue-pinned = Pinned {$issue}
+msg-issue-unpinned = {$issue} isn't pinned any more
+msg-issue-locked = Locked {$issue}
+msg-issue-unlocked = Unlocked {$issue}
+msg-issue-lock-already = {$issue} was locked already
+msg-issue-lock-not = {$issue} wasn't locked
+msg-issue-lock-unknown = This Forgejo can't lock issues through its API: that needs version 17 or later
+msg-issue-attached = Attached {$name}: {$url}
+msg-issue-reactions-none = No reactions to {$issue}
+msg-issue-due = {$issue} is due {DATETIME($at, dateStyle: "medium")}
+msg-issue-due-none = {$issue} has no due date
+msg-issue-due-set = {$issue} is due {DATETIME($at, dateStyle: "medium")} now
+msg-issue-due-unset = {$issue} has no due date any more
+msg-issue-subscribed = You get notifications about {$issue} now
+msg-issue-unsubscribed = You get no more notifications about {$issue}
+msg-issue-search-none = No issues
+msg-issue-time-none = No time spent on {$issue} yet
+msg-issue-time-none_running = No stopwatch is running
+msg-issue-time-total = {$time} in all
+msg-issue-time-added = Added {$time} to {$issue}
+msg-issue-time-deleted = Deleted entry {$id} of {$issue}
+msg-issue-time-started = The stopwatch of {$issue} is running
+msg-issue-time-stopped = Stopped the stopwatch and added the time to {$issue}
+msg-issue-time-cancelled = Stopped the stopwatch of {$issue} without adding the time
+msg-issue-time-bad_duration = {$text} isn't a length of time. Write it like 1h30m, 45m or 2d
+msg-issue-timeline-none = Nothing happened yet
+msg-issue-timeline-title = changed the title from "{$old}" to "{$new}"
+msg-issue-timeline-label = added the label {$label}
+msg-issue-timeline-unlabel = removed the label {$label}
+msg-issue-timeline-milestone = put it into the milestone {$milestone}
+msg-issue-timeline-no_milestone = took it out of the milestone {$milestone}
+msg-issue-timeline-assign = assigned {$user}
+msg-issue-timeline-unassign = unassigned {$user}
+msg-issue-timeline-did = {$type ->
+    [comment] commented
+    [close] closed it
+    [reopen] opened it again
+    [issue_ref] mentioned it in
+    [pull_ref] mentioned it in
+    [comment_ref] mentioned it in a comment on
+    [commit_ref] mentioned it in the commit
+    [start_tracking] started the stopwatch
+    [stop_tracking] worked on it
+    [cancel_tracking] cancelled the stopwatch
+    [add_time_manual] added time
+    [delete_time_manual] deleted time
+    [added_deadline] set the due date
+    [modified_deadline] changed the due date
+    [removed_deadline] removed the due date
+    [add_dependency] made it depend on
+    [remove_dependency] made it no longer depend on
+    [review] reviewed it
+    [code] commented on the code
+    [review_request] asked for a review
+    [dismiss_review] dismissed a review
+    [lock] locked it
+    [unlock] unlocked it
+    [pin] pinned it
+    [unpin] unpinned it
+    [change_target_branch] changed the base branch
+    [delete_branch] deleted the branch
+    [change_issue_ref] changed the branch it belongs to
+    [merge_pull] merged it
+    [pull_push] pushed commits
+    [pull_scheduled_merge] scheduled the merge
+    [pull_cancel_scheduled_merge] cancelled the scheduled merge
+   *[other] {$type}
+}

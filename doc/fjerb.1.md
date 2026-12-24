@@ -156,6 +156,26 @@ A line is counted as in the new file, and with `^` as in the old one. It has to 
 
 When you began a review on the web page and didn't send it, the next one from here is added to it and sends both.
 
+## ISSUES
+
+*Not in fj.* To Forgejo a pull request is an issue too, so all of these work with a pull request's number as well:
+
+    fjerb issue search --everywhere --unassigned crash
+    fjerb issue label 12 13 14 --add bug --rm new
+    fjerb issue attach 12 screenshot.png
+    fjerb issue react 12 heart
+    fjerb issue due 12 2027-01-31
+    fjerb issue time add 12 1h30m
+    fjerb issue timeline 12
+
+`delete` deletes for good, so it asks first, unless you give `--yes`. `delete`, `attach` and `react` can also mean a comment: `--comment 0` is the first one.
+
+`time start` and `time stop` work like a stopwatch and add the time in between. `time running` shows the ones that are running, in any repository.
+
+`lock` and `unlock` need Forgejo 17 or later.
+
+`search --unassigned` in one repository goes through all of its pages. With `--everywhere` it looks only at the page that it shows, unless you add `--all`.
+
 ## DASHBOARD
 
 *Not in fj.* What waits for you, in all repositories of a server at once:
@@ -887,6 +907,281 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
+### issue delete
+
+*Not in fj.* Delete an issue, a pull request or a comment, for good.
+
+`fjerb issue delete [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`-c, --comment <COMMENT>`
+:   A comment instead: its place in `issue view ISSUE comments`, from 0
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue pin
+
+*Not in fj.* Pin an issue to the top of the repository's list.
+
+`fjerb issue pin [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue unpin
+
+*Not in fj.* Take a pinned issue down.
+
+`fjerb issue unpin [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue lock
+
+*Not in fj.* Let only those who may write to the repository comment (Forgejo 17 or later).
+
+`fjerb issue lock [OPTIONS] <ISSUE> <REASON>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`<REASON>`
+:   Why, for everybody to read: Spam, Off-topic, Too heated, Resolved, or your own words
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue unlock
+
+*Not in fj.* Let everybody comment again (Forgejo 17 or later).
+
+`fjerb issue unlock [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue attach
+
+*Not in fj.* Attach files to an issue or comment.
+
+`fjerb issue attach [OPTIONS] <ISSUE> <FILES>...`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`<FILES>...`
+:   The files
+
+`-c, --comment <COMMENT>`
+:   A comment instead: its place in `issue view ISSUE comments`, from 0
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue react
+
+*Not in fj.* Add a reaction, and show who reacted how.
+
+`fjerb issue react [OPTIONS] <ISSUE> [REACTION]`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`[REACTION]`
+:   +1, -1, laugh, hooray, confused, heart, rocket or eyes, or the emoji itself. Without it, only show them. Put `--` before -1
+
+`-c, --comment <COMMENT>`
+:   A comment instead: its place in `issue view ISSUE comments`, from 0
+
+`--rm`
+:   Take yours back
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue due
+
+*Not in fj.* Show or set the day when it should be done.
+
+`fjerb issue due [OPTIONS] <ISSUE> [DATE]`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`[DATE]`
+:   The day, as YYYY-MM-DD. Without it, show the one that is set
+
+`-u, --unset`
+:   Take it out of its milestone
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue label
+
+*Not in fj.* Change the labels of several issues at once.
+
+`fjerb issue label [OPTIONS] <ISSUES>...`
+
+`<ISSUES>...`
+:   The issues and pull requests, each as [[HOST/]OWNER/NAME]#NUMBER
+
+`-a, --add <ADD>`
+:   The labels to add
+
+`-r, --rm <RM>`
+:   The labels to remove
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue subscribe
+
+*Not in fj.* Get notifications about an issue.
+
+`fjerb issue subscribe [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue unsubscribe
+
+*Not in fj.* Get no more notifications about an issue.
+
+`fjerb issue unsubscribe [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue timeline
+
+*Not in fj.* Show everything that happened to an issue.
+
+`fjerb issue timeline [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue time
+
+*Not in fj.* Keep track of the time that issues take.
+
+`fjerb issue time [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `delete`, `start`, `stop`, `cancel`, `running`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue time list
+
+*Not in fj.* Show the time spent on an issue.
+
+`fjerb issue time list [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue time add
+
+*Not in fj.* Add time spent on an issue.
+
+`fjerb issue time add [OPTIONS] <ISSUE> <DURATION>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`<DURATION>`
+:   How long, for example 1h30m, 45m or 2d
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue time delete
+
+*Not in fj.* Delete an entry.
+
+`fjerb issue time delete [OPTIONS] <ISSUE> <ID>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`<ID>`
+:   The number before the entry in `issue time list`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue time start
+
+*Not in fj.* Start the stopwatch.
+
+`fjerb issue time start [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue time stop
+
+*Not in fj.* Stop the stopwatch, and add the time to the issue.
+
+`fjerb issue time stop [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue time cancel
+
+*Not in fj.* Stop the stopwatch, and forget the time.
+
+`fjerb issue time cancel [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue time running
+
+*Not in fj.* Show the stopwatches that are running.
+
+`fjerb issue time running [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue search
 
 Search for an issue in a repo.
@@ -919,6 +1214,16 @@ Search for an issue in a repo.
 
 `-m, --milestones <MILESTONES>`
 :   Comma-separated list of milestones to filter by
+
+`-e, --everywhere`
+:   In all repositories that you can see
+
+    Not in fj.
+
+`-u, --unassigned`
+:   Only those that nobody is assigned to
+
+    Not in fj.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 

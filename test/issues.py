@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""issues.py OURS: what `fjerb issue` has and fj hasn't, on the test server at localhost:3118."""
+import sys, os, json, subprocess, tempfile, time, urllib.request
+OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); D = f'drew/is{K}'; n = bad = 0
+tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli')
+json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+def run(*a, say=''): return subprocess.run([OURS, 'issue', *a], cwd=home, input=say, capture_output=True, text=True, timeout=40, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H})
+def ok(what, r, status=0, out='', err=''):   # out: all of it, err: a part; None: whatever
+    global n, bad
+    n += 1
+    if r.returncode != status or (out is not None and r.stdout != out) or err not in r.stderr: bad += 1; print('WRONG', what, r.returncode, repr(r.stdout[-700:]), r.stderr[-700:])
+def true(what, x, more=''):
+    global n, bad
+    n += 1
+    if not x: bad += 1; print('WRONG', what, more)
+def api(m, p, b=None, u='drew'):
+    q = urllib.request.Request(H + '/api/v1' + p, json.dumps(b).encode() if b is not None else None, {'Content-Type': 'application/json', 'Authorization': 'token ' + tokens[u]}, method=m); t = urllib.request.urlopen(q).read()
+    return json.loads(t) if t else None
+def issue(i=1): return api('GET', f'/repos/{D}/issues/{i}')
+api('POST', '/user/repos', {'name': D[5:], 'auto_init': True, 'default_branch': 'main'})
+for t in ('One', 'Two', 'Three'): api('POST', f'/repos/{D}/issues', {'title': f'{t} {K}'})
+for l in ('bug', 'new'): api('POST', f'/repos/{D}/labels', {'name': l, 'color': '#ff0000'})
+for c in ('first', 'second'): api('POST', f'/repos/{D}/issues/1/comments', {'body': c})
+I = D + '#1'; comments = lambda: [c['body'] for c in api('GET', f'/repos/{D}/issues/1/comments')]
+
+ok('pin', run('pin', I), out=f'Pinned {I}\n'); true('is pinned', issue()['pin_order'] == 1); ok('unpin', run('unpin', I), out=f"{I} isn't pinned any more\n"); true('is not pinned', issue()['pin_order'] == 0)
+ok('lock', run('lock', I, 'Too heated'), out=f'Locked {I}\n'); true('is locked', issue()['is_locked']); ok('lock again', run('lock', I, 'x'), out=f'{I} was locked already\n'); ok('unlock', run('unlock', I), out=f'Unlocked {I}\n'); ok('unlock again', run('unlock', I), out=f"{I} wasn't locked\n"); ok('lock without a reason', run('lock', I), 2, err='<REASON>')
+
+open(f'{home}/a.txt', 'w').write('hello'); open(f'{home}/b.txt', 'w').write('there')
+r = run('attach', I, 'a.txt', f'{home}/b.txt'); true('attach', r.returncode == 0 and r.stdout.startswith('Attached a.txt: http') and [a['name'] for a in issue()['assets']] == ['a.txt', 'b.txt'], r)
+true('what was sent', urllib.request.urlopen(urllib.request.Request(issue()['assets'][0]['browser_download_url'], headers={'Authorization': 'token ' + tokens['drew']})).read() == b'hello')
+r = run('attach', I, 'a.txt', '--comment', '1'); true('to a comment', r.returncode == 0 and api('GET', f'/repos/{D}/issues/1/comments')[1]['assets'][0]['name'] == 'a.txt', r)
+r = run('attach', I, 'a.txt', 'none.txt'); true('one is missing', r.returncode == 1 and r.stdout == '' and len(issue()['assets']) == 2, r); ok('no such comment', run('attach', I, 'a.txt', '-c', '9'), 1, err="comment 9 doesn't exist")
+
+ok('no reactions', run('react', I), out=f'No reactions to {I}\n'); ok('react', run('react', I, 'heart'), out='heart drew\n'); ok('twice', run('react', I, 'heart'), out='heart drew\n'); ok('an emoji', run('react', I, '👍'), out='heart drew\n+1 drew\n'); ok('unreact', run('react', I, 'heart', '--rm'), out='+1 drew\n')
+ok('minus one', run('react', I, '--comment', '0', '--', '-1'), out='-1 drew\n'); ok('not allowed', run('react', I, 'zz'), 1, err='not an allowed reaction')
+
+ok('no due date', run('due', I), out=f'{I} has no due date\n'); ok('due', run('due', I, '2030-05-06'), out=f'{I} is due May 6, 2030 now\n'); true('is due', issue()['due_date'].startswith('2030-05-06')); ok('show due', run('due', I), out=f'{I} is due May 6, 2030\n'); ok('unset due', run('due', I, '--unset'), out=f'{I} has no due date any more\n'); true('no due', issue()['due_date'] is None)
+for x in ('tomorrow', '2030-13-01', '2030-5-6'): ok(x, run('due', I, x), 2, err="this isn't a day")
+
+ok('labels', run('label', I, D + '#2', '--add', 'bug', '--add', 'new'), out=f'Changed the labels of {I}\nChanged the labels of {D}#2\n'); true('have them', all({l['name'] for l in issue(i)['labels']} == {'bug', 'new'} for i in (1, 2)))
+ok('labels off', run('label', I, D + '#2', '--rm', 'new'), out=None); true('one is left', all([l['name'] for l in issue(i)['labels']] == ['bug'] for i in (1, 2)))
+
+sub = lambda: api('GET', f'/repos/{D}/issues/1/subscriptions/check')['subscribed']
+ok('unsubscribe', run('unsubscribe', I), out=f'You get no more notifications about {I}\n'); true('not subscribed', not sub()); ok('subscribe', run('subscribe', I), out=f'You get notifications about {I} now\n'); true('subscribed', sub())
+
+ok('no time', run('time', 'list', I), out=f'No time spent on {I} yet\n'); ok('add time', run('time', 'add', I, '1h30m'), out=f'Added 1h30m to {I}\n'); run('time', 'add', I, '45s'); r = run('time', 'list', I); l = r.stdout.split('\n'); true('times', len(l) == 4 and ' drew 1h30m, ' in l[0] and l[2] == '1h30m45s in all', r)
+ok('delete time', run('time', 'delete', I, l[0].split(' ')[0]), out=None); true('one left', '45s in all' in run('time', 'list', I).stdout and '1h30m' not in run('time', 'list', I).stdout)
+for x in ('90', 'h', '1x', '', '0h'): ok(f'bad time {x}', run('time', 'add', I, x), 1, err="isn't a length of time")
+ok('start', run('time', 'start', I), out=f'The stopwatch of {I} is running\n'); ok('start again', run('time', 'start', I), 1, err='already exists'); r = run('time', 'running'); true('running', f'{I} One {K}' in r.stdout, r); ok('cancel', run('time', 'cancel', I), out=None); ok('none to stop', run('time', 'stop', I), 1, err='non existent')
+run('time', 'start', I); time.sleep(1.2); ok('stop', run('time', 'stop', I), out=f'Stopped the stopwatch and added the time to {I}\n')
+
+api('PATCH', f'/repos/{D}/issues/1', {'title': f'New {K}'}); api('PATCH', f'/repos/{D}/issues/1', {'assignees': ['ann']}); api('PATCH', f'/repos/{D}/issues/1', {'state': 'closed'}); api('PATCH', f'/repos/{D}/issues/1', {'state': 'open'}); api('POST', f'/repos/{D}/issues', {'title': f'Four {K}', 'body': 'see #1'}); time.sleep(0.5)
+r = run('timeline', I); o = r.stdout
+for x in ('drew commented: first', 'drew pinned it', 'drew locked it', 'drew set the due date', 'drew removed the due date', 'drew added the label bug', 'drew removed the label new', 'drew added time: 1 hour 30 minutes', f'changed the title from "One {K}" to "New {K}"', 'drew assigned ann', 'drew closed it', 'drew opened it again', f'drew mentioned it in {D}#4 Four {K}'): true(f'timeline: {x}', x in o, o)
+
+for _ in range(40):
+    if len(api('GET', f'/repos/issues/search?q={K}&type=issues')) == 4: break
+    time.sleep(0.25)
+r = run('search', '--everywhere', str(K)); true('everywhere', r.returncode == 0 and r.stdout.count(D + '#') == 4 and f'{D}#2 Two {K} (drew)' in r.stdout, r); r = run('search', '-e', '-u', str(K)); true('nobody assigned', r.stdout.count(D + '#') == 3 and D + '#1 ' not in r.stdout, r)
+r = run('search', '-r', D, '--unassigned', '--json'); true('unassigned in one', sorted(x['number'] for x in json.loads(r.stdout)) == [2, 3, 4], r); ok('everywhere and one', run('search', '-e', '-r', D), 2, err='cannot be used with'); ok('nothing found', run('search', '-e', 'nosuchthing' + str(K)), err='No issues')
+
+ok('not deleted', run('delete', D + '#3', say='n\n'), 1, out=None, err='Not deleted'); ok('nobody to ask', run('delete', D + '#3'), 1, out=None, err='Not deleted'); true('still there', issue(3)['number'] == 3)
+ok('delete a comment', run('delete', I, '--comment', '0', '--yes'), out=f'Deleted comment 0 of {I}\n'); true('the other is left', comments() == ['second']); r = run('delete', D + '#3', say='y\n'); true('delete', r.returncode == 0 and r.stdout.endswith(f'Deleted {D}#3\n'), r)
+r = run('timeline', D + '#3'); true('is gone', r.returncode == 1 and 'not found' in r.stderr, r)
+print(f'issues: {n - bad} of {n} right'); sys.exit(bool(bad))

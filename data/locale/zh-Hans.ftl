@@ -1638,3 +1638,123 @@ msg-notifications-read_all = {$count ->
     [0] 没有新通知
    *[other] 已将 {$count} 条通知标记为已读
 }
+
+## what fj issue lacks
+own-help-issue-any = 工单或拉取请求，格式为 [[HOST/]OWNER/NAME]#NUMBER
+own-help-issue-comment-idx = 改为针对评论：其在 `issue view ISSUE comments` 中的位置，从 0 开始
+own-help-yes = 不先询问
+own-help-cmd-issue-delete = 永久删除工单、拉取请求或评论
+own-help-cmd-issue-pin = 将工单置顶
+own-help-cmd-issue-unpin = 取消置顶
+own-help-cmd-issue-lock = 只允许有写权限的人评论（需要 Forgejo 17 或更高版本）
+own-help-issue-lock-reason = 所有人可见的原因：Spam、Off-topic、Too heated、Resolved，或自行填写
+own-help-cmd-issue-unlock = 重新允许所有人评论（需要 Forgejo 17 或更高版本）
+own-help-cmd-issue-attach = 为工单或评论添加附件
+own-help-issue-attach-files = 文件
+own-help-cmd-issue-react = 添加表情回应，并显示所有回应
+own-help-issue-react-reaction = +1、-1、laugh、hooray、confused、heart、rocket 或 eyes，或直接使用表情符号。不给出则仅显示。-1 之前请加 `--`
+own-help-issue-react-rm = 撤回您的回应
+own-help-cmd-issue-due = 显示或设置截止日期
+own-help-issue-due-date = 日期，格式为 YYYY-MM-DD。不给出则显示当前设置
+own-help-cmd-issue-label = 一次更改多个工单的标签
+own-help-issue-label-issues = 工单和拉取请求，格式均为 [[HOST/]OWNER/NAME]#NUMBER
+own-help-cmd-issue-subscribe = 接收工单的通知
+own-help-cmd-issue-unsubscribe = 不再接收工单的通知
+own-help-cmd-issue-timeline = 显示工单发生的所有事
+own-help-cmd-issue-time = 记录工单花费的时间
+own-help-cmd-issue-time-list = 显示工单花费的时间
+own-help-cmd-issue-time-add = 为工单添加花费的时间
+own-help-issue-time-duration = 时长，例如 1h30m、45m 或 2d
+own-help-cmd-issue-time-delete = 删除一条记录
+own-help-issue-time-id = `issue time list` 中记录前的编号
+own-help-cmd-issue-time-start = 启动计时器
+own-help-cmd-issue-time-stop = 停止计时器并将时间计入工单
+own-help-cmd-issue-time-cancel = 停止计时器并舍弃时间
+own-help-cmd-issue-time-running = 显示正在运行的计时器
+own-help-issue-search-everywhere = 在您可见的所有仓库中搜索
+own-help-issue-search-unassigned = 仅未指派的工单
+msg-bad_date = 不是有效日期，例如 2027-01-31
+msg-issue-labelled = 已更改 {$issue} 的标签
+msg-issue-delete-confirm = 删除 {$issue}“{$title}”及其所有评论？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-issue-delete-confirm_comment = 删除 {$issue} 的评论 {$comment}？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-issue-delete-cancelled = 未删除。使用 --yes 可跳过询问
+msg-issue-delete-success = 已删除 {$issue}
+msg-issue-delete-comment_success = 已删除 {$issue} 的评论 {$comment}
+msg-issue-pinned = 已置顶 {$issue}
+msg-issue-unpinned = 已取消置顶 {$issue}
+msg-issue-locked = 已锁定 {$issue}
+msg-issue-unlocked = 已解锁 {$issue}
+msg-issue-lock-already = {$issue} 已经被锁定
+msg-issue-lock-not = {$issue} 没有被锁定
+msg-issue-lock-unknown = 此 Forgejo 无法通过 API 锁定工单：需要 17 或更高版本
+msg-issue-attached = 已添加附件 {$name}：{$url}
+msg-issue-reactions-none = {$issue} 没有表情回应
+msg-issue-due = {$issue} 的截止日期是 {DATETIME($at, dateStyle: "medium")}
+msg-issue-due-none = {$issue} 没有截止日期
+msg-issue-due-set = {$issue} 的截止日期已设为 {DATETIME($at, dateStyle: "medium")}
+msg-issue-due-unset = 已移除 {$issue} 的截止日期
+msg-issue-subscribed = 您将收到 {$issue} 的通知
+msg-issue-unsubscribed = 您将不再收到 {$issue} 的通知
+msg-issue-search-none = 没有工单
+msg-issue-time-none = {$issue} 还没有花费时间
+msg-issue-time-none_running = 没有正在运行的计时器
+msg-issue-time-total = 总计 {$time}
+msg-issue-time-added = 已为 {$issue} 添加 {$time}
+msg-issue-time-deleted = 已删除 {$issue} 的记录 {$id}
+msg-issue-time-started = {$issue} 的计时器正在运行
+msg-issue-time-stopped = 已停止计时器并将时间计入 {$issue}
+msg-issue-time-cancelled = 已停止 {$issue} 的计时器，未计入时间
+msg-issue-time-bad_duration = {$text} 不是有效时长。请写成 1h30m、45m 或 2d
+msg-issue-timeline-none = 还没有发生任何事
+msg-issue-timeline-title = 将标题从“{$old}”改为“{$new}”
+msg-issue-timeline-label = 添加了标签 {$label}
+msg-issue-timeline-unlabel = 移除了标签 {$label}
+msg-issue-timeline-milestone = 加入了里程碑 {$milestone}
+msg-issue-timeline-no_milestone = 移出了里程碑 {$milestone}
+msg-issue-timeline-assign = 指派了 {$user}
+msg-issue-timeline-unassign = 取消指派了 {$user}
+msg-issue-timeline-did = {$type ->
+    [comment] 发表了评论
+    [close] 关闭了它
+    [reopen] 重新打开了它
+    [issue_ref] 提及了它，见
+    [pull_ref] 提及了它，见
+    [comment_ref] 在评论中提及了它，见
+    [commit_ref] 在提交中提及了它
+    [start_tracking] 启动了计时器
+    [stop_tracking] 处理了它
+    [cancel_tracking] 取消了计时器
+    [add_time_manual] 添加了时间
+    [delete_time_manual] 删除了时间
+    [added_deadline] 设置了截止日期
+    [modified_deadline] 更改了截止日期
+    [removed_deadline] 移除了截止日期
+    [add_dependency] 使其依赖于
+    [remove_dependency] 使其不再依赖于
+    [review] 进行了审查
+    [code] 评论了代码
+    [review_request] 请求了审查
+    [dismiss_review] 驳回了审查
+    [lock] 锁定了它
+    [unlock] 解锁了它
+    [pin] 置顶了它
+    [unpin] 取消了置顶
+    [change_target_branch] 更改了目标分支
+    [delete_branch] 删除了分支
+    [change_issue_ref] 更改了所属分支
+    [merge_pull] 合并了它
+    [pull_push] 推送了提交
+    [pull_scheduled_merge] 安排了合并
+    [pull_cancel_scheduled_merge] 取消了安排的合并
+   *[other] {$type}
+}

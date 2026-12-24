@@ -166,6 +166,59 @@
                 ("close" json: #t about: "help-cmd-issue-close"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-close-issue")
                         ("with_msg" long: "with-msg" short: #\w kind: maybe help: "help-arg-issue-close-with_msg")))
+                ("delete" own: #t own-about: "own-help-cmd-issue-delete"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")
+                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
+                ("pin" own: #t own-about: "own-help-cmd-issue-pin"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                ("unpin" own: #t own-about: "own-help-cmd-issue-unpin"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                ("lock" own: #t own-about: "own-help-cmd-issue-lock"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("reason" required: #t own-help: "own-help-issue-lock-reason")))
+                ("unlock" own: #t own-about: "own-help-cmd-issue-unlock"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                ("attach" own: #t json: #t own-about: "own-help-cmd-issue-attach"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("files" required: #t kind: many type: path own-help: "own-help-issue-attach-files")
+                        ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")))
+                ("react" own: #t json: #t own-about: "own-help-cmd-issue-react"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("reaction" own-help: "own-help-issue-react-reaction")
+                        ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")
+                        ("rm" long: "rm" kind: flag own-help: "own-help-issue-react-rm")))
+                ("due" own: #t json: #t own-about: "own-help-cmd-issue-due"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("date" type: date own-help: "own-help-issue-due-date")
+                        ("unset" long: "unset" short: #\u kind: flag conflicts: ("date") own-help: "own-help-unset")))
+                ("label" own: #t own-about: "own-help-cmd-issue-label"
+                 args: (("issues" required: #t kind: many type: issue own-help: "own-help-issue-label-issues")
+                        ("add" long: "add" short: #\a kind: many help: "help-arg-issue-edit-labels-add")
+                        ("rm" long: "rm" short: #\r kind: many help: "help-arg-issue-edit-labels-rm")))
+                ("subscribe" own: #t own-about: "own-help-cmd-issue-subscribe"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                ("unsubscribe" own: #t own-about: "own-help-cmd-issue-unsubscribe"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                ("timeline" own: #t json: #t own-about: "own-help-cmd-issue-timeline"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                ("time" own: #t own-about: "own-help-cmd-issue-time"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-issue-time-list"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                        ("add" own: #t json: #t own-about: "own-help-cmd-issue-time-add"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                                ("duration" required: #t own-help: "own-help-issue-time-duration")))
+                        ("delete" own: #t own-about: "own-help-cmd-issue-time-delete"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                                ("id" required: #t type: usize own-help: "own-help-issue-time-id")))
+                        ("start" own: #t own-about: "own-help-cmd-issue-time-start"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                        ("stop" own: #t own-about: "own-help-cmd-issue-time-stop"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                        ("cancel" own: #t own-about: "own-help-cmd-issue-time-cancel"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                        ("running" own: #t json: #t own-about: "own-help-cmd-issue-time-running")))
                 ("search" json: #t about: "help-cmd-issue-search"
                  args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-issue-search-repo")
                         ("query" own-help: "own-help-query")
@@ -175,7 +228,9 @@
                         ("state" long: "state" short: #\s type: (("open") ("closed") ("all")) help: "help-arg-issue-search-state")
                         ("page" long: "page" short: #\p default: "1" type: page conflicts: ("all") own-help: "own-help-page_number")
                         ("all" long: "all" kind: flag conflicts: ("page") help: "help-arg-issue-search-all")
-                        ("milestones" long: "milestones" short: #\m help: "help-arg-issue-search-milestones")))
+                        ("milestones" long: "milestones" short: #\m help: "help-arg-issue-search-milestones")
+                        ("everywhere" own: #t long: "everywhere" short: #\e kind: flag conflicts: ("repo" "creator" "assignee" "milestones") own-help: "own-help-issue-search-everywhere")
+                        ("unassigned" own: #t long: "unassigned" short: #\u kind: flag conflicts: ("assignee" "page") own-help: "own-help-issue-search-unassigned")))
                 ("view" json: #t about: "help-cmd-issue-view" sub-optional: #t
                  args: (("id" required: #t type: issue help: "help-arg-issue-view-issue"))
                  subs: (("body" json: #t about: "help-cmd-issue-view-body")

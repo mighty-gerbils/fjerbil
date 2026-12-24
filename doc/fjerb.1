@@ -255,6 +255,36 @@ fjerb pr review 12 unrequest bob
 .PP
 When you began a review on the web page and didn\(aqt send it, the next
 one from here is added to it and sends both.
+.SH ISSUES
+\f[I]Not in fj.\f[R] To Forgejo a pull request is an issue too, so all
+of these work with a pull request\(aqs number as well:
+.IP
+.EX
+fjerb issue search \-\-everywhere \-\-unassigned crash
+fjerb issue label 12 13 14 \-\-add bug \-\-rm new
+fjerb issue attach 12 screenshot.png
+fjerb issue react 12 heart
+fjerb issue due 12 2027\-01\-31
+fjerb issue time add 12 1h30m
+fjerb issue timeline 12
+.EE
+.PP
+\f[CR]delete\f[R] deletes for good, so it asks first, unless you give
+\f[CR]\-\-yes\f[R].
+\f[CR]delete\f[R], \f[CR]attach\f[R] and \f[CR]react\f[R] can also mean
+a comment: \f[CR]\-\-comment 0\f[R] is the first one.
+.PP
+\f[CR]time start\f[R] and \f[CR]time stop\f[R] work like a stopwatch and
+add the time in between.
+\f[CR]time running\f[R] shows the ones that are running, in any
+repository.
+.PP
+\f[CR]lock\f[R] and \f[CR]unlock\f[R] need Forgejo 17 or later.
+.PP
+\f[CR]search \-\-unassigned\f[R] in one repository goes through all of
+its pages.
+With \f[CR]\-\-everywhere\f[R] it looks only at the page that it shows,
+unless you add \f[CR]\-\-all\f[R].
 .SH DASHBOARD
 \f[I]Not in fj.\f[R] What waits for you, in all repositories of a server
 at once:
@@ -976,6 +1006,254 @@ A comment to leave on the issue before closing it
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue delete
+\f[I]Not in fj.\f[R] Delete an issue, a pull request or a comment, for
+good.
+.PP
+\f[CR]fjerb issue delete [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-c, \-\-comment <COMMENT>\f[R]
+A comment instead: its place in \f[CR]issue view ISSUE comments\f[R],
+from 0
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue pin
+\f[I]Not in fj.\f[R] Pin an issue to the top of the repository\(aqs
+list.
+.PP
+\f[CR]fjerb issue pin [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue unpin
+\f[I]Not in fj.\f[R] Take a pinned issue down.
+.PP
+\f[CR]fjerb issue unpin [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue lock
+\f[I]Not in fj.\f[R] Let only those who may write to the repository
+comment (Forgejo 17 or later).
+.PP
+\f[CR]fjerb issue lock [OPTIONS] <ISSUE> <REASON>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]<REASON>\f[R]
+Why, for everybody to read: Spam, Off\-topic, Too heated, Resolved, or
+your own words
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue unlock
+\f[I]Not in fj.\f[R] Let everybody comment again (Forgejo 17 or later).
+.PP
+\f[CR]fjerb issue unlock [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue attach
+\f[I]Not in fj.\f[R] Attach files to an issue or comment.
+.PP
+\f[CR]fjerb issue attach [OPTIONS] <ISSUE> <FILES>...\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]<FILES>...\f[R]
+The files
+.TP
+\f[CR]\-c, \-\-comment <COMMENT>\f[R]
+A comment instead: its place in \f[CR]issue view ISSUE comments\f[R],
+from 0
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue react
+\f[I]Not in fj.\f[R] Add a reaction, and show who reacted how.
+.PP
+\f[CR]fjerb issue react [OPTIONS] <ISSUE> [REACTION]\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR][REACTION]\f[R]
++1, \-1, laugh, hooray, confused, heart, rocket or eyes, or the emoji
+itself.
+Without it, only show them.
+Put \f[CR]\-\-\f[R] before \-1
+.TP
+\f[CR]\-c, \-\-comment <COMMENT>\f[R]
+A comment instead: its place in \f[CR]issue view ISSUE comments\f[R],
+from 0
+.TP
+\f[CR]\-\-rm\f[R]
+Take yours back
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue due
+\f[I]Not in fj.\f[R] Show or set the day when it should be done.
+.PP
+\f[CR]fjerb issue due [OPTIONS] <ISSUE> [DATE]\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR][DATE]\f[R]
+The day, as YYYY\-MM\-DD.
+Without it, show the one that is set
+.TP
+\f[CR]\-u, \-\-unset\f[R]
+Take it out of its milestone
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue label
+\f[I]Not in fj.\f[R] Change the labels of several issues at once.
+.PP
+\f[CR]fjerb issue label [OPTIONS] <ISSUES>...\f[R]
+.TP
+\f[CR]<ISSUES>...\f[R]
+The issues and pull requests, each as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-a, \-\-add <ADD>\f[R]
+The labels to add
+.TP
+\f[CR]\-r, \-\-rm <RM>\f[R]
+The labels to remove
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue subscribe
+\f[I]Not in fj.\f[R] Get notifications about an issue.
+.PP
+\f[CR]fjerb issue subscribe [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue unsubscribe
+\f[I]Not in fj.\f[R] Get no more notifications about an issue.
+.PP
+\f[CR]fjerb issue unsubscribe [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue timeline
+\f[I]Not in fj.\f[R] Show everything that happened to an issue.
+.PP
+\f[CR]fjerb issue timeline [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue time
+\f[I]Not in fj.\f[R] Keep track of the time that issues take.
+.PP
+\f[CR]fjerb issue time [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R],
+\f[CR]start\f[R], \f[CR]stop\f[R], \f[CR]cancel\f[R],
+\f[CR]running\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue time list
+\f[I]Not in fj.\f[R] Show the time spent on an issue.
+.PP
+\f[CR]fjerb issue time list [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue time add
+\f[I]Not in fj.\f[R] Add time spent on an issue.
+.PP
+\f[CR]fjerb issue time add [OPTIONS] <ISSUE> <DURATION>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]<DURATION>\f[R]
+How long, for example 1h30m, 45m or 2d
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue time delete
+\f[I]Not in fj.\f[R] Delete an entry.
+.PP
+\f[CR]fjerb issue time delete [OPTIONS] <ISSUE> <ID>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]<ID>\f[R]
+The number before the entry in \f[CR]issue time list\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue time start
+\f[I]Not in fj.\f[R] Start the stopwatch.
+.PP
+\f[CR]fjerb issue time start [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue time stop
+\f[I]Not in fj.\f[R] Stop the stopwatch, and add the time to the issue.
+.PP
+\f[CR]fjerb issue time stop [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue time cancel
+\f[I]Not in fj.\f[R] Stop the stopwatch, and forget the time.
+.PP
+\f[CR]fjerb issue time cancel [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue time running
+\f[I]Not in fj.\f[R] Show the stopwatches that are running.
+.PP
+\f[CR]fjerb issue time running [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue search
 Search for an issue in a repo.
 .PP
@@ -1008,6 +1286,20 @@ Display all issues
 .TP
 \f[CR]\-m, \-\-milestones <MILESTONES>\f[R]
 Comma\-separated list of milestones to filter by
+.TP
+\f[CR]\-e, \-\-everywhere\f[R]
+In all repositories that you can see
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-u, \-\-unassigned\f[R]
+Only those that nobody is assigned to
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .PP
