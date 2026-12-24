@@ -189,6 +189,38 @@ Jobs that run at the same time are followed one after the other.
 .PP
 Forgejo 16 doesn\(aqt tell the steps of a job and can\(aqt run one
 again; that needs Forgejo 17.
+.PP
+Runners, variables and secrets belong to a repository, or with
+\f[CR]\-\-org\f[R] to an organisation, or with \f[CR]\-\-mine\f[R] to
+you and all of your repositories:
+.IP
+.EX
+fjerb actions runners add builder \-\-org mighty\-gerbils
+fjerb actions variables list \-\-mine
+fjerb actions secrets create TOKEN abc \-\-org mighty\-gerbils
+.EE
+.PP
+\f[CR]runners add\f[R] prints a uuid and a token, which go into the
+runner\(aqs configuration.
+.PP
+A check of your own, from a script or another CI, goes to a commit with
+\f[CR]repo set\-check main lint success\f[R], and \f[CR]repo checks\f[R]
+shows all that a commit has.
+.SH RELEASES
+\f[I]Not in fj.\f[R] Files of a release, several at once:
+.IP
+.EX
+fjerb release download \-\-pattern \(aq*.tar.gz\(aq \-\-dir downloads
+fjerb release download v1.0
+fjerb release replace v1.0 program SHA256SUMS
+.EE
+.PP
+\f[CR]release download\f[R] takes the latest release if you don\(aqt
+name one, and all of its files if you give no pattern.
+It writes nothing when one of the files is there already, unless you
+give \f[CR]\-\-force\f[R].
+\f[CR]release replace\f[R] uploads the new file before it deletes the
+old one.
 .SH PULL REQUESTS
 \f[I]Not in fj.\f[R] From commits to a merged pull request, on a branch
 of your own:
@@ -1216,6 +1248,43 @@ Only those who are given access can see it
 .TP
 \f[CR]\-d, \-\-description <DESCRIPTION>\f[R]
 What the repository is about, in a line
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo checks
+\f[I]Not in fj.\f[R] Show the checks of a commit.
+.PP
+\f[CR]fjerb repo checks [OPTIONS] [REF]\f[R]
+.TP
+\f[CR][REF]\f[R]
+The branch, tag or commit.
+Without it, the main branch
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo set\-check
+\f[I]Not in fj.\f[R] Report a check of your own for a commit.
+.PP
+\f[CR]fjerb repo set\-check [OPTIONS] <REF> <CONTEXT> <STATE>\f[R]
+.TP
+\f[CR]<REF>\f[R]
+The branch, tag or commit
+.TP
+\f[CR]<CONTEXT>\f[R]
+The name of the check
+.TP
+\f[CR]<STATE>\f[R]
+How it went [possible values: pending, success, warning, failure, error]
+.TP
+\f[CR]\-d, \-\-description <DESCRIPTION>\f[R]
+A few words about it
+.TP
+\f[CR]\-u, \-\-url <URL>\f[R]
+Where to read more
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo commits
@@ -2906,6 +2975,76 @@ Left out: the newest of the branch that is checked out or, with
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runners
+\f[I]Not in fj.\f[R] Runners: the programs that do the jobs of Actions.
+.PP
+\f[CR]fjerb actions runners [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R].
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS actions runners list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb actions runners list [OPTIONS]\f[R]
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions runners add
+\f[I]Not in fj.\f[R] Make a new one, and print what it needs to sign in.
+.PP
+\f[CR]fjerb actions runners add [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+Its name
+.TP
+\f[CR]\-d, \-\-description <DESCRIPTION>\f[R]
+What it is for
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.TP
+\f[CR]\-\-ephemeral\f[R]
+It does one job only, and is gone then
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions runners delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb actions runners delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before its name in the list
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
 .SS actions artifacts
 \f[I]Not in fj.\f[R] Files that runs left behind.
 .PP
@@ -2968,6 +3107,20 @@ List and manage variables.
 \f[CR]fjerb actions variables [OPTIONS] <COMMAND>\f[R]
 .PP
 Commands: \f[CR]list\f[R], \f[CR]create\f[R], \f[CR]delete\f[R].
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -2976,8 +3129,22 @@ List variables.
 .PP
 \f[CR]fjerb actions variables list [OPTIONS]\f[R]
 .TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
 \f[CR]\-v, \-\-verbose\f[R]
 Also print owner_id and repo_id
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -2997,6 +3164,20 @@ Omit to invoke editor
 .TP
 \f[CR]\-f, \-\-force\f[R]
 Override existing variables
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3007,6 +3188,20 @@ Delete a variable.
 .TP
 \f[CR]<NAME>\f[R]
 The variable to delete
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3016,6 +3211,20 @@ List and manage secrets.
 \f[CR]fjerb actions secrets [OPTIONS] <COMMAND>\f[R]
 .PP
 Commands: \f[CR]list\f[R], \f[CR]create\f[R], \f[CR]delete\f[R].
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3023,6 +3232,20 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 List secrets.
 .PP
 \f[CR]fjerb actions secrets list [OPTIONS]\f[R]
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3038,6 +3261,20 @@ The name of the new secret
 .TP
 \f[CR]<DATA>\f[R]
 The data to save into the secret
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3048,6 +3285,20 @@ Delete an actions secret.
 .TP
 \f[CR]<NAME>\f[R]
 The secret to delete
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3265,12 +3516,61 @@ Without it, the page with all of them opens
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS release latest
+\f[I]Not in fj.\f[R] Show the latest release that is neither a draft nor
+a prerelease.
+.PP
+\f[CR]fjerb release latest [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS release download
+\f[I]Not in fj.\f[R] Download the attached files of a release, all or
+some.
+.PP
+\f[CR]fjerb release download [OPTIONS] [NAME]\f[R]
+.TP
+\f[CR][NAME]\f[R]
+The name of the release.
+Without it, the latest
+.TP
+\f[CR]\-p, \-\-pattern <PATTERN>\f[R]
+Only files whose names fit, with * and ?, such as *.tar.gz.
+Can be given several times
+.TP
+\f[CR]\-d, \-\-dir <DIR>\f[R]
+The folder to put them in
+.TP
+\f[CR]\-f, \-\-force\f[R]
+Replace files that are there already
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS release replace
+\f[I]Not in fj.\f[R] Attach files to a release, in place of those with
+the same names.
+.PP
+\f[CR]fjerb release replace [OPTIONS] <NAME> <FILES>...\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the release
+.TP
+\f[CR]<FILES>...\f[R]
+The files
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release asset
 Commands on a release\(aqs attached files.
 .PP
 \f[CR]fjerb release asset [OPTIONS] <COMMAND>\f[R]
 .PP
-Commands: \f[CR]create\f[R], \f[CR]delete\f[R], \f[CR]download\f[R].
+Commands: \f[CR]create\f[R], \f[CR]delete\f[R], \f[CR]rename\f[R],
+\f[CR]download\f[R].
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -3305,6 +3605,24 @@ The name of the attached file
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS release asset rename
+\f[I]Not in fj.\f[R] Give an attached file another name.
+.PP
+\f[CR]fjerb release asset rename [OPTIONS] <RELEASE> <ASSET> <NEW_NAME>\f[R]
+.TP
+\f[CR]<RELEASE>\f[R]
+The name of the release
+.TP
+\f[CR]<ASSET>\f[R]
+The name of the attached file
+.TP
+\f[CR]<NEW_NAME>\f[R]
+Its new name
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release asset download
 Download an attached file.
 .PP

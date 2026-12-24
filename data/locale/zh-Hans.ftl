@@ -1932,3 +1932,50 @@ msg-transfer-confirm = 将 {$repo} 转让给 {$owner}？(y/N)
         y
 msg-branch-rule-approvals = 需要 {$count} 个批准
 msg-sync-done = 已将 {$count} 个提交同步到 {$branch}
+
+## runners, checks, and what fj release lacks
+own-help-actions-scope-org = 改为此组织的
+own-help-actions-scope-mine = 改为您自己的，适用于您的所有仓库
+own-help-cmd-actions-runners-list = 列出运行器
+own-help-actions-runners-name = 名称
+own-help-actions-runners-description = 用途
+own-help-actions-runners-ephemeral = 仅执行一个作业，之后移除
+own-help-cmd-actions-runners-add = 新建运行器，并输出其登录所需信息
+own-help-actions-runners-id = 列表中名称前的编号
+own-help-cmd-actions-runners-delete = 删除运行器
+own-help-cmd-actions-runners = 运行器：执行 Actions 作业的程序
+own-help-release-more-release = 发行版名称。不给出则为最新版
+own-help-cmd-release-latest = 显示最新的正式发行版
+own-help-release-more-pattern = 仅名称匹配的文件，可用 * 和 ?，例如 *.tar.gz，可多次给出
+own-help-release-more-dir = 存放的文件夹
+own-help-release-more-force = 覆盖已有文件
+own-help-cmd-release-download = 下载发行版的全部或部分附件
+own-help-release-more-replace_name = 发行版名称
+own-help-release-more-files = 文件
+own-help-cmd-release-replace = 为发行版添加附件，替换同名文件
+own-help-release-more-new_name = 新名称
+own-help-cmd-release-asset-rename = 重命名附件
+own-help-repo-checks-ref = 分支、标签或提交。不给出则为默认分支
+own-help-cmd-repo-checks = 显示提交的检查
+own-help-repo-checks-set_ref = 分支、标签或提交
+own-help-repo-checks-context = 检查名称
+own-help-repo-checks-state = 结果
+own-help-repo-checks-description = 简短说明
+own-help-repo-checks-url = 详情地址
+own-help-cmd-repo-set-check = 为提交报告您自己的检查
+msg-runners-none = 没有运行器
+msg-runners-added = 已新建运行器 {$name}。请将以下内容写入其配置；令牌不会再次显示：
+msg-runners-deleted = 已删除运行器 {$id}
+msg-release-download-none = 此发行版没有匹配的文件
+msg-release-download-exists = {$file} 已存在。使用 --force 覆盖
+msg-release-replaced = 已替换 {$name}
+msg-release-attached = 已添加附件 {$name}
+msg-release-renamed = 已将 {$old} 重命名为 {$name}
+msg-checks-none = 没有检查
+msg-checks-set = 已为 {$commit} 报告 {$context}
+msg-runners-state = {$state ->
+    [offline] 离线
+    [idle] 空闲
+    [active] 工作中
+   *[other] {$state}
+}

@@ -2216,3 +2216,50 @@ msg-sync-done = {$count ->
     [one] Brought 1 commit into {$branch}
    *[other] Brought {$count} commits into {$branch}
 }
+
+## runners, checks, and what fj release lacks
+own-help-actions-scope-org = Those of this organisation instead
+own-help-actions-scope-mine = Your own, for all of your repositories
+own-help-cmd-actions-runners-list = List them
+own-help-actions-runners-name = Its name
+own-help-actions-runners-description = What it is for
+own-help-actions-runners-ephemeral = It does one job only, and is gone then
+own-help-cmd-actions-runners-add = Make a new one, and print what it needs to sign in
+own-help-actions-runners-id = The number before its name in the list
+own-help-cmd-actions-runners-delete = Delete one
+own-help-cmd-actions-runners = Runners: the programs that do the jobs of Actions
+own-help-release-more-release = The name of the release. Without it, the latest
+own-help-cmd-release-latest = Show the latest release that is neither a draft nor a prerelease
+own-help-release-more-pattern = Only files whose names fit, with * and ?, such as *.tar.gz. Can be given several times
+own-help-release-more-dir = The folder to put them in
+own-help-release-more-force = Replace files that are there already
+own-help-cmd-release-download = Download the attached files of a release, all or some
+own-help-release-more-replace_name = The name of the release
+own-help-release-more-files = The files
+own-help-cmd-release-replace = Attach files to a release, in place of those with the same names
+own-help-release-more-new_name = Its new name
+own-help-cmd-release-asset-rename = Give an attached file another name
+own-help-repo-checks-ref = The branch, tag or commit. Without it, the main branch
+own-help-cmd-repo-checks = Show the checks of a commit
+own-help-repo-checks-set_ref = The branch, tag or commit
+own-help-repo-checks-context = The name of the check
+own-help-repo-checks-state = How it went
+own-help-repo-checks-description = A few words about it
+own-help-repo-checks-url = Where to read more
+own-help-cmd-repo-set-check = Report a check of your own for a commit
+msg-runners-none = No runners
+msg-runners-added = Made the runner {$name}. Put these into its configuration; the token isn't shown again:
+msg-runners-deleted = Deleted runner {$id}
+msg-release-download-none = This release has no files like that
+msg-release-download-exists = {$file} is there already. Use --force to replace it
+msg-release-replaced = Replaced {$name}
+msg-release-attached = Attached {$name}
+msg-release-renamed = Renamed {$old} to {$name}
+msg-checks-none = No checks
+msg-checks-set = Reported {$context} for {$commit}
+msg-runners-state = {$state ->
+    [offline] offline
+    [idle] idle
+    [active] at work
+   *[other] {$state}
+}

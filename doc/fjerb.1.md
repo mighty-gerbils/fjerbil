@@ -121,6 +121,26 @@ Logs come without the time in front of each line; `--time` keeps it. Jobs that r
 
 Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs Forgejo 17.
 
+Runners, variables and secrets belong to a repository, or with `--org` to an organisation, or with `--mine` to you and all of your repositories:
+
+    fjerb actions runners add builder --org mighty-gerbils
+    fjerb actions variables list --mine
+    fjerb actions secrets create TOKEN abc --org mighty-gerbils
+
+`runners add` prints a uuid and a token, which go into the runner's configuration.
+
+A check of your own, from a script or another CI, goes to a commit with `repo set-check main lint success`, and `repo checks` shows all that a commit has.
+
+## RELEASES
+
+*Not in fj.* Files of a release, several at once:
+
+    fjerb release download --pattern '*.tar.gz' --dir downloads
+    fjerb release download v1.0
+    fjerb release replace v1.0 program SHA256SUMS
+
+`release download` takes the latest release if you don't name one, and all of its files if you give no pattern. It writes nothing when one of the files is there already, unless you give `--force`. `release replace` uploads the new file before it deletes the old one.
+
 ## PULL REQUESTS
 
 *Not in fj.* From commits to a merged pull request, on a branch of your own:
@@ -1107,6 +1127,44 @@ Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#wh
 
 `-d, --description <DESCRIPTION>`
 :   What the repository is about, in a line
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo checks
+
+*Not in fj.* Show the checks of a commit.
+
+`fjerb repo checks [OPTIONS] [REF]`
+
+`[REF]`
+:   The branch, tag or commit. Without it, the main branch
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo set-check
+
+*Not in fj.* Report a check of your own for a commit.
+
+`fjerb repo set-check [OPTIONS] <REF> <CONTEXT> <STATE>`
+
+`<REF>`
+:   The branch, tag or commit
+
+`<CONTEXT>`
+:   The name of the check
+
+`<STATE>`
+:   How it went [possible values: pending, success, warning, failure, error]
+
+`-d, --description <DESCRIPTION>`
+:   A few words about it
+
+`-u, --url <URL>`
+:   Where to read more
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
@@ -2877,6 +2935,80 @@ Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#wh
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+### actions runners
+
+*Not in fj.* Runners: the programs that do the jobs of Actions.
+
+`fjerb actions runners [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `delete`.
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+`--mine`
+:   Your own, for all of your repositories
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions runners list
+
+*Not in fj.* List them.
+
+`fjerb actions runners list [OPTIONS]`
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+`--mine`
+:   Your own, for all of your repositories
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions runners add
+
+*Not in fj.* Make a new one, and print what it needs to sign in.
+
+`fjerb actions runners add [OPTIONS] <NAME>`
+
+`<NAME>`
+:   Its name
+
+`-d, --description <DESCRIPTION>`
+:   What it is for
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+`--ephemeral`
+:   It does one job only, and is gone then
+
+`--mine`
+:   Your own, for all of your repositories
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions runners delete
+
+*Not in fj.* Delete one.
+
+`fjerb actions runners delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before its name in the list
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+`--mine`
+:   Your own, for all of your repositories
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
 ### actions artifacts
 
 *Not in fj.* Files that runs left behind.
@@ -2942,6 +3074,16 @@ List and manage variables.
 
 Commands: `list`, `create`, `delete`.
 
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions variables list
@@ -2950,8 +3092,18 @@ List variables.
 
 `fjerb actions variables list [OPTIONS]`
 
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
 `-v, --verbose`
 :   Also print owner_id and repo_id
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
@@ -2972,6 +3124,16 @@ Create a new variable.
 `-f, --force`
 :   Override existing variables
 
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions variables delete
@@ -2983,6 +3145,16 @@ Delete a variable.
 `<NAME>`
 :   The variable to delete
 
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions secrets
@@ -2993,6 +3165,16 @@ List and manage secrets.
 
 Commands: `list`, `create`, `delete`.
 
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions secrets list
@@ -3000,6 +3182,16 @@ Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#wh
 List secrets.
 
 `fjerb actions secrets list [OPTIONS]`
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
@@ -3017,6 +3209,16 @@ Create a new actions secret.
 `<DATA>`
 :   The data to save into the secret
 
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions secrets delete
@@ -3027,6 +3229,16 @@ Delete an actions secret.
 
 `<NAME>`
 :   The secret to delete
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+    Not in fj.
+
+`--mine`
+:   Your own, for all of your repositories
+
+    Not in fj.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
@@ -3245,13 +3457,59 @@ Open a release in your browser.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+### release latest
+
+*Not in fj.* Show the latest release that is neither a draft nor a prerelease.
+
+`fjerb release latest [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### release download
+
+*Not in fj.* Download the attached files of a release, all or some.
+
+`fjerb release download [OPTIONS] [NAME]`
+
+`[NAME]`
+:   The name of the release. Without it, the latest
+
+`-p, --pattern <PATTERN>`
+:   Only files whose names fit, with \* and ?, such as \*.tar.gz. Can be given several times
+
+`-d, --dir <DIR>`
+:   The folder to put them in
+
+`-f, --force`
+:   Replace files that are there already
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release replace
+
+*Not in fj.* Attach files to a release, in place of those with the same names.
+
+`fjerb release replace [OPTIONS] <NAME> <FILES>...`
+
+`<NAME>`
+:   The name of the release
+
+`<FILES>...`
+:   The files
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### release asset
 
 Commands on a release's attached files.
 
 `fjerb release asset [OPTIONS] <COMMAND>`
 
-Commands: `create`, `delete`, `download`.
+Commands: `create`, `delete`, `rename`, `download`.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
@@ -3287,6 +3545,25 @@ Remove an attachment from a release.
 :   The name of the attached file
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release asset rename
+
+*Not in fj.* Give an attached file another name.
+
+`fjerb release asset rename [OPTIONS] <RELEASE> <ASSET> <NEW_NAME>`
+
+`<RELEASE>`
+:   The name of the release
+
+`<ASSET>`
+:   The name of the attached file
+
+`<NEW_NAME>`
+:   Its new name
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### release asset download
 

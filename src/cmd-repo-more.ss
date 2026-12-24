@@ -1,6 +1,6 @@
 ;;; cmd-repo-more.ss: what fj lacks for repositories: fjerb branch …, tag protect …, and repo collaborators, teams, keys, hooks, topics,
 ;;; mirrors, sync, transfer, generate, commits, files, stargazers and forks.
-(import ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui (only-in ./cmd-small run-tag) (only-in ./cmd-repo run-repo))
+(import ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui (only-in ./cmd-small run-tag status-mark) (only-in ./cmd-repo run-repo))
 (export run-branch run-tags run-repos)
 
 (def (here) (open-repo (opt "repo") (opt "remote") (lambda () (fail! "couldn't get repo name, try specifying with --repo"))))
@@ -104,6 +104,13 @@
      (let*-values (((r) (open-repo (opt "template"))) ((to) (opt "new")) ((owner name) (cut-last to #\/)) ((owner name) (if name (values owner name) (values (@s (hit (Repo-api r) 'user_get_current) 'login) owner)))
                    ((x) (give (ask r 'generate_repo body: (obj 'owner owner 'name name 'private (bool (opt "private")) 'description (opt "description") 'git_content #t 'labels #t 'topics #t)))))
        (say "generate-done" 'repo (@s x 'full_name) 'url (norm-url x))))
+    ((checks)
+     (let* ((r (here)) (ref (or (opt "ref") (@s (ask r 'repo_get) 'default_branch))) (x (give (ask r 'repo_get_combined_status_by_ref ref))))
+       (if (null? (@l x 'statuses)) (say-err "checks-none")
+           (for-each (lambda (s) (outln (status-mark (@s s 'status)) " " (bold (@s s 'context)) (if (blank? (@s s 'description)) "" (str ": " (@s s 'description))) (if (blank? (@s s 'target_url)) "" (str " " (@s s 'target_url))))) (@l x 'statuses)))))
+    ((set-check)
+     (let* ((r (here)) (l (ask r 'repo_get_all_commits limit: 1 query: `(("sha" . ,(opt "ref")) ("stat" . "false") ("verification" . "false") ("files" . "false")))) (sha (@s (car l) 'sha)))
+       (give (ask r 'repo_create_status sha body: (obj 'context (opt "context") 'state (opt "state") 'description (opt "description") 'target_url (opt "url")))) (say "checks-set" 'context (opt "context") 'commit (short sha))))
     ((commits)
      (let-values (((l total) (ask/total (here) 'repo_get_all_commits page: (opt "page") limit: 20 query: `(("sha" . ,(opt "branch")) ("path" . ,(opt "path")) ("stat" . "false") ("verification" . "false") ("files" . "false")))))
        (show-list l "commits-none" (lambda (c) (outln (style 'bright-blue) (short (@s c 'sha)) (style 'reset) " " (first-line (@s c 'commit 'message)) " (" (or (@ c 'author 'login) (@s c 'commit 'author 'name)) ", " (when-of (@ c 'commit 'author) 'date) ")")))

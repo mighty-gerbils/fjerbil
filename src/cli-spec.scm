@@ -211,6 +211,18 @@
                         ("new" required: #t own-help: "own-help-repo-new")
                         ("private" long: "private" short: #\P kind: flag own-help: "own-help-private")
                         ("description" long: "description" short: #\d own-help: "own-help-description")))
+                ("checks" own: #t json: #t own-about: "own-help-cmd-repo-checks"
+                 args: (("ref" own-help: "own-help-repo-checks-ref")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("set-check" own: #t json: #t own-about: "own-help-cmd-repo-set-check"
+                 args: (("ref" required: #t own-help: "own-help-repo-checks-set_ref")
+                        ("context" required: #t own-help: "own-help-repo-checks-context")
+                        ("state" required: #t type: (("pending") ("success") ("warning") ("failure") ("error")) own-help: "own-help-repo-checks-state")
+                        ("description" long: "description" short: #\d own-help: "own-help-repo-checks-description")
+                        ("url" long: "url" short: #\u own-help: "own-help-repo-checks-url")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
                 ("commits" own: #t json: #t own-about: "own-help-cmd-repo-commits"
                  args: (("branch" long: "branch" short: #\b own-help: "own-help-repo-commits_from")
                         ("path" long: "path" own-help: "own-help-repo-commits_path")
@@ -573,6 +585,16 @@
                          args: (("run" required: #t type: usize own-help: "own-help-run-number")))
                         ("browse" own-about: "own-help-cmd-runs-browse"
                          args: (("run" type: usize own-help: "own-help-run")))))
+                ("runners" own: #t own-about: "own-help-cmd-actions-runners"
+                 args: (("org" long: "org" short: #\o global: #t own-help: "own-help-actions-scope-org")
+                        ("mine" long: "mine" kind: flag conflicts: ("org") global: #t own-help: "own-help-actions-scope-mine"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-actions-runners-list")
+                        ("add" own: #t json: #t own-about: "own-help-cmd-actions-runners-add"
+                         args: (("name" required: #t own-help: "own-help-actions-runners-name")
+                                ("description" long: "description" short: #\d own-help: "own-help-actions-runners-description")
+                                ("ephemeral" long: "ephemeral" kind: flag own-help: "own-help-actions-runners-ephemeral")))
+                        ("delete" own: #t own-about: "own-help-cmd-actions-runners-delete"
+                         args: (("id" required: #t type: usize own-help: "own-help-actions-runners-id")))))
                 ("artifacts" own: #t own-about: "own-help-cmd-artifacts"
                  subs: (("list" json: #t own-about: "own-help-cmd-artifacts-list"
                          args: (("run" type: usize own-help: "own-help-artifacts-list-run")
@@ -585,6 +607,8 @@
                          args: (("name" required: #t own-help: "own-help-artifact-name")
                                 ("run" long: "run" type: usize own-help: "own-help-artifact-run")))))
                 ("variables" about: "help-cmd-actions-variables"
+                 args: (("org" own: #t long: "org" short: #\o global: #t own-help: "own-help-actions-scope-org")
+                        ("mine" own: #t long: "mine" kind: flag conflicts: ("org") global: #t own-help: "own-help-actions-scope-mine"))
                  subs: (("list" json: #t about: "help-cmd-actions-variables-list"
                          args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-actions-variables-list-verbose")))
                         ("create" about: "help-cmd-actions-variables-create"
@@ -594,6 +618,8 @@
                         ("delete" about: "help-cmd-actions-variables-delete"
                          args: (("name" required: #t help: "help-arg-actions-variables-delete-name")))))
                 ("secrets" about: "help-cmd-actions-secrets"
+                 args: (("org" own: #t long: "org" short: #\o global: #t own-help: "own-help-actions-scope-org")
+                        ("mine" own: #t long: "mine" kind: flag conflicts: ("org") global: #t own-help: "own-help-actions-scope-mine"))
                  subs: (("list" json: #t about: "help-cmd-actions-secrets-list")
                         ("create" about: "help-cmd-actions-secrets-create"
                          args: (("name" required: #t help: "help-arg-actions-secrets-create-name")
@@ -645,6 +671,15 @@
                         ("by_tag" long: "by-tag" short: #\t kind: flag own-help: "own-help-release-view-by_tag")))
                 ("browse" about: "help-cmd-release-browse"
                  args: (("name" own-help: "own-help-release-browse-name")))
+                ("latest" own: #t json: #t own-about: "own-help-cmd-release-latest")
+                ("download" own: #t own-about: "own-help-cmd-release-download"
+                 args: (("name" own-help: "own-help-release-more-release")
+                        ("pattern" long: "pattern" short: #\p kind: many own-help: "own-help-release-more-pattern")
+                        ("dir" long: "dir" short: #\d type: path own-help: "own-help-release-more-dir")
+                        ("force" long: "force" short: #\f kind: flag own-help: "own-help-release-more-force")))
+                ("replace" own: #t json: #t own-about: "own-help-cmd-release-replace"
+                 args: (("name" required: #t own-help: "own-help-release-more-replace_name")
+                        ("files" required: #t kind: many type: path own-help: "own-help-release-more-files")))
                 ("asset" about: "help-cmd-release-asset"
                  subs: (("create" json: #t about: "help-cmd-release-asset-create"
                          args: (("release" required: #t own-help: "own-help-release-asset-release")
@@ -653,6 +688,10 @@
                         ("delete" about: "help-cmd-release-asset-delete"
                          args: (("release" required: #t own-help: "own-help-release-asset-release")
                                 ("asset" required: #t own-help: "own-help-release-asset-asset")))
+                        ("rename" own: #t json: #t own-about: "own-help-cmd-release-asset-rename"
+                         args: (("release" required: #t own-help: "own-help-release-asset-release")
+                                ("asset" required: #t own-help: "own-help-release-asset-asset")
+                                ("new_name" required: #t own-help: "own-help-release-more-new_name")))
                         ("download" about: "help-cmd-release-asset-download"
                          args: (("release" required: #t own-help: "own-help-release-asset-release")
                                 ("asset" required: #t own-help: "own-help-release-asset-asset")
