@@ -4,9 +4,11 @@
 
 (def (run-whoami _)
   (let* ((i (rescue (lambda (e) (wrap "could not find host, try specifying with --host" e)) (lambda () (get-current #f (opt "remote"))))) (me (hit (api-for keys (Info-url i)) 'user_get_current)))
+    (give me)
     (say "whoami" 'name (need (@ me 'login) "user does not have login name") 'host (host-name (Info-url i)))))
 ;; Under the name fj it says what fj does: scripts may read it.
 (def (run-version _)
+  (give (obj 'version our-version 'fj "0.7.0" 'user_agent user-agent))
   (if (equal? program "fj") (outln "fj v0.7.0") (outln "fjerb " our-version " (fj 0.7.0)"))
   (when (opt "verbose") (outln "user agent: " user-agent) (outln "build type: from source") (outln "    target: x86_64-unknown-linux-musl")))
 
@@ -15,8 +17,8 @@
 (def (run-wiki cmd)
   (let (r (common (lambda () (fail! "couldn't guess repo"))))
     (case cmd
-      ((contents) (for-each (lambda (p) (outln (bullet) " " (need (@ p 'title) "page does not have title"))) (ask-all r 'repo_get_wiki_pages)))
-      ((view) (let (p (ask r 'repo_get_wiki_page (opt "page")))
+      ((contents) (for-each (lambda (p) (outln (bullet) " " (need (@ p 'title) "page does not have title"))) (give (ask-all r 'repo_get_wiki_pages))))
+      ((view) (let (p (give (ask r 'repo_get_wiki_page (opt "page"))))
                 (outln (style 'bold) (need (@ p 'title) "page does not have title") (style 'reset)) (newline)
                 (outln (markdown (utf8->string (base64-decode (need (@ p 'content_base64) "page does not have content")))))))
       ((clone) (let* ((x (ask r 'repo_get)) (url (str (strip-suffix (git-url x (ssh? (Repo-url r))) ".git") ".wiki.git")) (path (or (opt "path") (str "./" (need (@ x 'name) "repo does not have name") "-wiki"))))
@@ -28,10 +30,10 @@
 (def (run-tag cmd)
   (let ((r (common no-repo-name)) (name (opt "name")))
     (case cmd
-      ((create) (let (b (text-or-editor (opt "body"))) (ask r 'repo_create_tag body: (obj 'message b 'tag_name name 'target (opt "branch"))) (say "tag-create-success" 'name name)))
+      ((create) (let (b (text-or-editor (opt "body"))) (give (ask r 'repo_create_tag body: (obj 'message b 'tag_name name 'target (opt "branch")))) (say "tag-create-success" 'name name)))
       ((delete) (ask r 'repo_delete_tag name) (say "tag-delete-success" 'name name))
-      ((list) (for-each (lambda (t) (when (@ t 'name) (outln (@ t 'name)))) (ask r 'repo_list_tags page: (opt "page") limit: 20)))
-      ((view) (let (t (ask r 'repo_get_tag name))
+      ((list) (for-each (lambda (t) (when (@ t 'name) (outln (@ t 'name)))) (give (ask r 'repo_list_tags page: (opt "page") limit: 20))))
+      ((view) (let (t (give (ask r 'repo_get_tag name)))
                 (outln (style 'bold) (need (@ t 'name) "tag does not have name") (style 'reset)) (outln (need (@ t 'id) "tag does not have name"))
                 (when (@ t 'message) (newline) (outln (markdown (@ t 'message)))))))))
 
@@ -40,7 +42,7 @@
 (def (run-milestone cmd)
   (let ((r (common name-needed)) (title (opt "title")))
     (case cmd
-      ((search) (let (l (ask-all r 'issue_get_milestones_list query: `(("state" . ,(opt "state")) ("name" . ,title))))
+      ((search) (let (l (give (ask-all r 'issue_get_milestones_list query: `(("state" . ,(opt "state")) ("name" . ,title)))))
                   (say "milestone-search-total" 'milestones (length l))
                   (for-each (lambda (m) (say "milestone-search-entry" 'title (field m 'title "title") 'open (field m 'open_issues "open issues") 'closed (field m 'closed_issues "closed issues") 'state (field m 'state "state"))) l)))
       ((create) (let (d (text-or-editor (opt "description"))) (show-milestone (ask r 'issue_create_milestone body: (obj 'description d 'state (opt "state") 'title title)))))
@@ -50,6 +52,7 @@
 (def (milestone-named r name) (let (l (ask r 'issue_get_milestones_list query: `(("name" . ,name)))) (if (pair? l) (car l) (bail "milestone-not_found"))))
 (def (milestone-id r name) (let (n (parse-integer name (- (expt 2 63)) +i64+)) (if (number? n) n (need (@ (milestone-named r name) 'id) "milestone does not have id"))))
 (def (show-milestone m)
+  (give m)
   (let ((title (field m 'title "title")) (open (field m 'open_issues "open issues")) (closed (field m 'closed_issues "closed issues")) (state (field m 'state "state"))
         (made (field m 'created_at "creation date")) (changed (field m 'updated_at "updated_at")) (d (@s m 'description)))
     (say "milestone-view" 'title title 'open open 'closed closed 'state state 'due_on (if (@ m 'due_on) (parse-date (@ m 'due_on)) 'none) 'created_at (parse-date made) 'description (if (blank? d) 'none d) 'updated_at (parse-date changed))))
@@ -61,7 +64,7 @@
       ((tasks) (tasks r))
       ((variables-list) (for-each (lambda (v)
                                     (let ((n (need (@ v 'name) "Server returned ActionVariable without name?!")) (d (@s v 'data)))
-                                      (outln (if (opt "verbose") (str "(" (or (@ v 'owner_id) "?") ", " (or (@ v 'repo_id) "?") ") ") "") n (if (blank? d) "" (str " = " d))))) (ask-all r 'get_repo_variables_list)))
+                                      (outln (if (opt "verbose") (str "(" (or (@ v 'owner_id) "?") ", " (or (@ v 'repo_id) "?") ") ") "") n (if (blank? d) "" (str " = " d))))) (give (ask-all r 'get_repo_variables_list))))
       ((variables-create) (let (d (or (opt "data") (editor "" "variable_content.txt")))
                             (rescue (lambda (e)
                                       (unless (equal? (Fail-kind e) '(status 409)) (raise e))
@@ -70,12 +73,12 @@
                                       (ask r 'update_repo_variable name body: (obj 'value d)))
                               (lambda () (ask r 'create_repo_variable name body: (obj 'value d))))))
       ((variables-delete) (ask r 'delete_repo_variable name) (say "actions-variable-delete-success" 'name name))
-      ((secrets-list) (for-each (lambda (s) (outln "(" (if (@ s 'created_at) (rust-date (parse-date (@ s 'created_at))) "?") ") " (or (@ s 'name) "?"))) (ask-all r 'repo_list_actions_secrets)))
+      ((secrets-list) (for-each (lambda (s) (outln "(" (if (@ s 'created_at) (rust-date (parse-date (@ s 'created_at))) "?") ") " (or (@ s 'name) "?"))) (give (ask-all r 'repo_list_actions_secrets))))
       ((secrets-create) (ask r 'update_repo_secret name body: (obj 'data (opt "data"))))
       ((secrets-delete) (ask r 'delete_repo_secret name))
       ((dispatch) (let ((inputs (make-hash-table)) (l (opt-many "inputs")))
                     (for-each (lambda (p) (hash-put! inputs (string->symbol (car p)) (cdr p))) l)
-                    (ask r 'dispatch_workflow name body: (obj 'inputs inputs 'ref (opt "ref") 'return_run_info 'false))
+                    (give (ask r 'dispatch_workflow name body: (obj 'inputs inputs 'ref (opt "ref") 'return_run_info (bool json-port))))
                     (say "actions-dispatch-success" 'name name 'ref (opt "ref") 'n_inputs (hash-length inputs)))))))
 ;; as the time crate writes one: 2025-01-02 3:04:05.0 +00:00:00
 (def (rust-date d)
@@ -88,6 +91,7 @@
         (str (if (< s 0) "-" "") (apply str (map (lambda (p) (if (= 0 (car p)) "" (str (car p) (cdr p)))) parts))))))
 (def (tasks r)
   (let* ((x (ask r 'list_action_tasks page: (opt "page") limit: 20)) (n (@n x 'total_count)))
+    (give (@l x 'workflow_runs))
     (outln n (if (= n 1) " task" " tasks"))
     (for-each
       (lambda (t)

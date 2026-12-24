@@ -113,6 +113,54 @@ Where a command needs a text and none is given, your editor opens: that
 of git\(aqs setting \f[CR]core.editor\f[R], or \f[CR]EDITOR\f[R].
 A text can also come from a file, with \f[CR]\-\-body\-file\f[R];
 \f[CR]\-\f[R] is standard input.
+.SH SCRIPTS AND JSON
+\f[I]Not in fj.\f[R] Two things help scripts: \f[CR]\-\-json\f[R], and
+\f[CR]api\f[R].
+.PP
+With \f[CR]\-\-json\f[R] a command prints what Forgejo answered as JSON,
+and nothing else, on standard output.
+Messages and questions go to standard error.
+Commands that show something have it, and so do those that make or
+change something: they give the new state.
+.IP
+.EX
+fjerb issue search \-\-all \-\-json | jq \-r \(aq.[] | \(dq\(rs(.number) \(rs(.title)\(dq\(aq
+n=$(fjerb pr create \-\-autofill \-\-json | jq .number)
+fjerb pr status 12 \-\-wait \-\-json | jq \-r \(aq.statuses[] | select(.status != \(dqsuccess\(dq) | .context\(aq
+.EE
+.PP
+What the fields are called is up to Forgejo: its API is described at
+\f[CR]/api/swagger\f[R] on each server.
+A list is a list, also when there is nothing in it, and pages work as
+they do without \f[CR]\-\-json\f[R].
+Three have a form of their own: \f[CR]pr status\f[R] gives an object
+with \f[CR]pull_request\f[R] and \f[CR]statuses\f[R],
+\f[CR]pr review list \-\-comments\f[R] puts the comments of each review
+in \f[CR]comments\f[R], and \f[CR]version\f[R] gives \f[CR]version\f[R],
+\f[CR]fj\f[R] and \f[CR]user_agent\f[R].
+.PP
+For everything that has no command there is \f[CR]fjerb api\f[R].
+It signs in as the other commands do:
+.IP
+.EX
+fjerb api \(aq/repos/{owner}/{repo}/branches\(aq \-\-all
+fjerb api \(aq/repos/{owner}/{repo}/branches\(aq \-f new_branch_name=fix \-f old_ref_name=main
+fjerb api \(aq/repos/{owner}/{repo}/topics\(aq \-X PUT \-j \(aqtopics=[\(dqscheme\(dq,\(dqgit\(dq]\(aq
+fjerb api /notifications/new
+.EE
+.PP
+The answer comes out to the byte as the server sent it; only on a
+terminal, and with \f[CR]\-\-all\f[R], JSON is laid out anew.
+When the server says no, its answer still goes to standard output, the
+reason to standard error, and the exit status is 1.
+.PP
+\f[CR]\-\-all\f[R] asks for page after page, 50 things at a time unless
+the address says \f[CR]limit=\f[R], and gives one list.
+When a page is an object with a list in it, it gives such an object with
+the whole list.
+.PP
+The token goes only to the host it belongs to, also when the server
+refers to another one.
 .SH COMMANDS
 What \f[CR][OPTIONS]\f[R] stands for is listed with each command,
 without those for all of them.
@@ -152,6 +200,8 @@ Use SSH for the new remote instead of HTTP(S)
 .PP
 [possible values: true, false]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo fork
 Fork a repository onto your account.
 .PP
@@ -164,6 +214,8 @@ The repository, as [HOST/]OWNER/NAME
 A name for the fork, instead of the same one
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo migrate
 Migrate or mirror an existing repository.
 .PP
@@ -230,6 +282,8 @@ View a repo\(aqs info.
 The repository, as [HOST/]OWNER/NAME
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo readme
 View a repo\(aqs README.
 .PP
@@ -349,6 +403,8 @@ Show a repo\(aqs labels.
 .TP
 \f[CR]\-a, \-\-archived\f[R]
 Show archived labels
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo labels create
 Create a new label.
 .PP
@@ -370,6 +426,8 @@ Make this label exclusive with other labels in the same namespace
 .TP
 \f[CR]\-a, \-\-archived\f[R]
 Create an archived label
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo labels delete
 Delete a label.
 .PP
@@ -400,6 +458,8 @@ New exclusive status [possible values: true, false]
 .TP
 \f[CR]\-a, \-\-archived <ARCHIVED>\f[R]
 New archived status [possible values: true, false]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS repo edit
 Edit a repository\(aqs properties.
 .PP
@@ -614,6 +674,8 @@ The repo to create this issue on
 Open the issue creation page in your web browser
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue edit
 Edit an issue.
 .PP
@@ -636,6 +698,8 @@ The new title.
 Without it, your editor opens
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue edit body
 Edit an issue\(aqs text content.
 .PP
@@ -646,6 +710,8 @@ The new text.
 Without it, your editor opens
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue edit comment
 Edit a comment on an issue.
 .PP
@@ -659,6 +725,8 @@ The new text.
 Without it, your editor opens
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue edit labels
 Edit an issue\(aqs labels.
 .PP
@@ -683,6 +751,8 @@ The milestone, by its title or number
 Take it out of its milestone
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue comment
 Add a comment on an issue.
 .PP
@@ -703,6 +773,8 @@ specified.
 The file to read the text content of the comment from
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue assign
 Assign users to an issue.
 .PP
@@ -715,6 +787,8 @@ The issue to assign users to
 The usernames of the users to assign to this issue
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue unassign
 Unassign users from an issue.
 .PP
@@ -727,6 +801,8 @@ The issue to unassign users from
 The usernames of the users to unassign from this issue
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue close
 Close an issue.
 .PP
@@ -739,6 +815,8 @@ The issue to close
 A comment to leave on the issue before closing it
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue search
 Search for an issue in a repo.
 .PP
@@ -773,6 +851,8 @@ Display all issues
 Comma\-separated list of milestones to filter by
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue view
 View an issue\(aqs info.
 .PP
@@ -785,6 +865,8 @@ Commands: \f[CR]body\f[R], \f[CR]comment\f[R], \f[CR]comments\f[R],
 The issue to view
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue view body
 View an issue\(aqs title and body.
 The default.
@@ -792,6 +874,8 @@ The default.
 \f[CR]fjerb issue view <ID> body [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue view comment
 View a specific comment.
 .PP
@@ -801,18 +885,24 @@ View a specific comment.
 Which comment, counted from 0
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue view comments
 List every comment.
 .PP
 \f[CR]fjerb issue view <ID> comments [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue view assignees
 List the users assigned to this issue.
 .PP
 \f[CR]fjerb issue view <ID> assignees [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue templates
 List the issue templates in a repo.
 .PP
@@ -822,6 +912,8 @@ List the issue templates in a repo.
 The repo to view the templates of
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue browse
 Open an issue in your browser.
 .PP
@@ -872,6 +964,8 @@ List dependencies.
 The issue whose dependencies to list
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue block
 Manage issues this issue blocks.
 .PP
@@ -913,6 +1007,8 @@ List blockers.
 The issue whose blockers to list
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH pr
 Pull requests.
 .PP
@@ -951,6 +1047,8 @@ Display all pull requests
 .TP
 \f[CR]\-m, \-\-milestones <MILESTONES>\f[R]
 Comma\-separated list of milestones to filter by
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr create
 Create a new pull request.
 .PP
@@ -1000,6 +1098,8 @@ Open the PR using AGit workflow
 .TP
 \f[CR]\-\-milestone <MILESTONE>\f[R]
 Add this PR to the given milestone
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view
 View the contents of a pull request.
 .PP
@@ -1011,10 +1111,14 @@ Commands: \f[CR]body\f[R], \f[CR]comment\f[R], \f[CR]comments\f[R],
 .TP
 \f[CR][ID]\f[R]
 The pull request to view
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view body
 View the title and body of a pull request.
 .PP
 \f[CR]fjerb pr view body [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view comment
 View a comment on a pull request.
 .PP
@@ -1022,18 +1126,26 @@ View a comment on a pull request.
 .TP
 \f[CR]<IDX>\f[R]
 The index of the comment to view, 0\-indexed
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view comments
 View all comments on a pull request.
 .PP
 \f[CR]fjerb pr view comments [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view labels
 View the labels applied to a pull request.
 .PP
 \f[CR]fjerb pr view labels [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view assignees
 List the users assigned to this pull request.
 .PP
 \f[CR]fjerb pr view assignees [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view diff
 View the diff between the base and head branches of a pull request.
 .PP
@@ -1048,6 +1160,8 @@ View the diff in your text editor
 View the files changed in a pull request.
 .PP
 \f[CR]fjerb pr view files [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view commits
 View the commits in a pull request.
 .PP
@@ -1055,6 +1169,8 @@ View the commits in a pull request.
 .TP
 \f[CR]\-o, \-\-oneline\f[R]
 View one commit per line
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr status
 View the mergability and CI status of a pull request.
 .PP
@@ -1065,6 +1181,8 @@ The pull request to view
 .TP
 \f[CR]\-\-wait\f[R]
 Wait for all checks to finish before exiting
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr checkout
 Checkout a pull request in a new branch.
 .PP
@@ -1111,6 +1229,8 @@ specified.
 .TP
 \f[CR]\-\-body\-file <BODY_FILE>\f[R]
 The file to read the text content of the comment from
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr assign
 Assign users to a pull request.
 .PP
@@ -1121,6 +1241,8 @@ The usernames of the users to assign to this PR
 .TP
 \f[CR]\-p, \-\-pr <PR>\f[R]
 The pull request, instead of the one of the branch that is checked out
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr unassign
 Unassign users from a pull request.
 .PP
@@ -1131,6 +1253,8 @@ The usernames of the users to unassign from this PR
 .TP
 \f[CR]\-p, \-\-pr <PR>\f[R]
 The pull request, instead of the one of the branch that is checked out
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr depend
 Manage issues this pull request depends on.
 .PP
@@ -1164,6 +1288,8 @@ List dependencies.
 .TP
 \f[CR]\-p, \-\-pr <PR>\f[R]
 The pull request whose dependencies to list
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr block
 Manage issues this pull request blocks.
 .PP
@@ -1197,6 +1323,8 @@ List blockers.
 .TP
 \f[CR]\-p, \-\-pr <PR>\f[R]
 The pull request whose blockers to list
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr edit
 Edit the contents of a pull request.
 .PP
@@ -1218,6 +1346,8 @@ New PR title
 .PP
 Leaving this out will open the current title in your editor.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr edit body
 Edit the text body.
 .PP
@@ -1229,6 +1359,8 @@ New PR body
 .PP
 Leaving this out will open the current body in your editor.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr edit comment
 Edit a comment.
 .PP
@@ -1243,6 +1375,8 @@ New comment body
 .PP
 Leaving this out will open the current body in your editor.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr edit labels
 Edit the applied labels.
 .PP
@@ -1263,6 +1397,8 @@ The milestone, by its title or number
 .TP
 \f[CR]\-u, \-\-unset\f[R]
 Take it out of its milestone
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr close
 Close a pull request, without merging.
 .PP
@@ -1277,6 +1413,8 @@ A comment to add before closing
 .PP
 Adding without an argument will open your editor
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr merge
 Merge a pull request.
 .PP
@@ -1323,6 +1461,8 @@ List inline comments in reviews on a pull request
 .TP
 \f[CR]\-a, \-\-all\f[R]
 Include all reviews, including stale and dismissed ones
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr review request
 Request reviewer on a pull request.
 .PP
@@ -1354,6 +1494,8 @@ Filter milestones by title
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS milestone create
 Create a new milestone.
 .PP
@@ -1371,6 +1513,8 @@ State of the milestone to create [possible values: open, closed]
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS milestone view
 View a milestone.
 .PP
@@ -1381,6 +1525,8 @@ Title or ID of the milestone to view
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS milestone edit
 Edit a milestone.
 .PP
@@ -1400,6 +1546,8 @@ New title for the milestone
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS milestone delete
 Delete a milestone.
 .PP
@@ -1424,6 +1572,8 @@ List the pages.
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS wiki view
 Show a page.
 .PP
@@ -1434,6 +1584,8 @@ The name of the page
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS wiki clone
 Clone the wiki, which is a git repository of its own.
 .PP
@@ -1480,6 +1632,8 @@ One page always includes up to 20 tasks [default: 1]
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS actions variables
 List and manage variables.
 .PP
@@ -1499,6 +1653,8 @@ Also print owner_id and repo_id
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS actions variables create
 Create a new variable.
 .PP
@@ -1542,6 +1698,8 @@ List secrets.
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS actions secrets create
 Create a new actions secret.
 .PP
@@ -1581,12 +1739,16 @@ Values to give as inputs to the run
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH whoami
 Say who is signed in, and where.
 .PP
 \f[CR]fjerb whoami [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-r, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH auth
 Sign in and out.
 .PP
@@ -1623,6 +1785,8 @@ true, false]
 List all instances you\(aqre currently logged into.
 .PP
 \f[CR]fjerb auth list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH release
 Releases and their attached files.
 .PP
@@ -1677,6 +1841,8 @@ Mark it as not ready for production
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release edit
 Edit a release\(aqs info.
 .PP
@@ -1715,6 +1881,8 @@ Whether it\(aqs a prerelease, not ready for production
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release delete
 Delete a release.
 .PP
@@ -1741,6 +1909,8 @@ Also drafts
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release view
 View a release\(aqs info.
 .PP
@@ -1754,6 +1924,8 @@ The name is that of the tag
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release browse
 Open a release in your browser.
 .PP
@@ -1790,6 +1962,8 @@ A name for it, instead of the file\(aqs own
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS release asset delete
 Remove an attachment from a release.
 .PP
@@ -1847,6 +2021,8 @@ The branch or commit to put it on, instead of the default branch
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS tag delete
 Delete a tag.
 .PP
@@ -1867,6 +2043,8 @@ Which page of the results [default: 1]
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS tag view
 View a tag\(aqs info.
 .PP
@@ -1877,6 +2055,8 @@ The name of the tag
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH user
 Users, and your own profile and keys.
 .PP
@@ -1893,6 +2073,8 @@ The name to search for
 .TP
 \f[CR]\-p, \-\-page <PAGE>\f[R]
 Which page of the results
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user view
 View a user\(aqs profile page.
 .PP
@@ -1904,6 +2086,8 @@ The name of the user to view
 .PP
 Omit to view your own page.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user browse
 Open a user\(aqs profile page in your browser.
 .PP
@@ -1940,6 +2124,8 @@ The name of the user whose follows to list
 .PP
 Omit to view your own follows.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user followers
 List a user\(aqs followers.
 .PP
@@ -1951,6 +2137,8 @@ The name of the user whose followers to list
 .PP
 Omit to view your own followers.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user block
 Block a user.
 .PP
@@ -1993,6 +2181,8 @@ Page of repos to get
 .PP
 [default: 1]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user orgs
 List the organizations a user is a member of.
 .PP
@@ -2004,6 +2194,8 @@ The name of the user to view org membership of
 .PP
 Omit to view your own orgs.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user activity
 List a user\(aqs recent activity.
 .PP
@@ -2015,6 +2207,8 @@ The name of the user to view org membership of
 .PP
 Omit to view your own orgs.
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user edit
 Edit your user settings.
 .PP
@@ -2106,6 +2300,8 @@ List your SSH keys.
 .TP
 \f[CR]\-v, \-\-verbose\f[R]
 Show detailed information about every key
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user key view
 View an SSH key.
 .PP
@@ -2113,6 +2309,8 @@ View an SSH key.
 .TP
 \f[CR]<ID>\f[R]
 The ID of the key to view as shown in \f[CR]user key list\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user key delete
 Delete an SSH key.
 .PP
@@ -2153,6 +2351,8 @@ List your GPG keys.
 .TP
 \f[CR]\-v, \-\-verbose\f[R]
 Show detailed information about every key
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user gpg view
 View a GPG key.
 .PP
@@ -2160,6 +2360,8 @@ View a GPG key.
 .TP
 \f[CR]<ID>\f[R]
 The ID of the GPG key to view as shown in \f[CR]user gpg list\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user gpg delete
 Delete a GPG key.
 This will un\-verify all commits signed with that key!
@@ -2210,6 +2412,8 @@ Which page of the results to view [default: 1]
 .TP
 \f[CR]\-o, \-\-only\-member\-of\f[R]
 Only list organizations you are a member of
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org view
 View info about an organization.
 .PP
@@ -2217,6 +2421,8 @@ View info about an organization.
 .TP
 \f[CR]<NAME>\f[R]
 The name of the organization to view
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org create
 Create a new organization.
 .PP
@@ -2269,6 +2475,8 @@ Whether the admin of a repo can change org teams\(aq access to it
 .PP
 [possible values: true, false]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org edit
 Edit an organization\(aqs information.
 .PP
@@ -2317,6 +2525,8 @@ Whether the admin of a repo can change org teams\(aq access to it
 .PP
 [possible values: true, false]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org activity
 Edit an organization\(aqs information.
 .PP
@@ -2324,6 +2534,8 @@ Edit an organization\(aqs information.
 .TP
 \f[CR]<NAME>\f[R]
 The name of the organization to edit
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org members
 List the members of an organization.
 .PP
@@ -2334,6 +2546,8 @@ The name of the organization to view the members of
 .TP
 \f[CR]\-p, \-\-page <PAGE>\f[R]
 Which page of the results to view [default: 1]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org visibility
 View and change the visibility of your membership in an organization.
 .PP
@@ -2358,6 +2572,8 @@ View all the teams in an organization.
 .TP
 \f[CR]<ORG>\f[R]
 The name of the organization to list the teams in
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org team view
 View info about a single team.
 .PP
@@ -2371,6 +2587,8 @@ The name of the team to view
 .TP
 \f[CR]\-p, \-\-list\-permissions\f[R]
 Also what the team may do
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org team create
 Create a new team.
 .PP
@@ -2455,6 +2673,8 @@ packages
 Alternatively, you can use \f[CR]all\f[R] to allow every read+write
 permission
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org team edit
 Edit a team\(aqs information and permissions.
 .PP
@@ -2550,6 +2770,8 @@ packages
 Alternatively, you can use \f[CR]all\f[R] to allow every read+write
 permission
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org team delete
 Delete a team from an organization Note that this does NOT delete the
 repos the team has!
@@ -2580,6 +2802,8 @@ The name of the team to view the repos of
 .TP
 \f[CR]\-p, \-\-page <PAGE>\f[R]
 Which page of the results to view [default: 1]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org team repo add
 Add access to an existing repo to a team.
 .PP
@@ -2626,6 +2850,8 @@ The name of the team to view the members of
 .TP
 \f[CR]\-p, \-\-page <PAGE>\f[R]
 Which page of the results to view [default: 1]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org team member add
 Add someone to a team.
 .PP
@@ -2666,6 +2892,8 @@ List all the issue labels an organization uses.
 .TP
 \f[CR]<ORG>\f[R]
 The name of the organization to list the labels of
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org label add
 Add a new issue label to an organization.
 .PP
@@ -2686,6 +2914,8 @@ A description of what the label is for
 \f[CR]\-e, \-\-exclusive\f[R]
 If this label is named \f[CR]{scope}/{name}\f[R], make it exclusive with
 other labels with the same scope
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org label edit
 Edit an issue label an organization uses.
 .PP
@@ -2711,6 +2941,8 @@ Set whether this label is exclusive with others of the same scope
 .TP
 \f[CR]\-a, \-\-archived <ARCHIVED>\f[R]
 Set whether this label is archived [possible values: true, false]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org label rm
 Remove an issue label from an organization.
 .PP
@@ -2737,6 +2969,8 @@ The name of the organization to list the repos of
 .TP
 \f[CR]\-p, \-\-page <PAGE>\f[R]
 Which page of the results to view [default: 1]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org repo create
 Create a new repository in this organization.
 .PP
@@ -2771,6 +3005,46 @@ Use SSH for the new remote instead of HTTP(S)
 .PP
 [possible values: true, false]
 .RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SH api
+\f[I]Not in fj.\f[R] Ask Forgejo\(aqs API anything, also what has no
+command here.
+.PP
+\f[CR]fjerb api [OPTIONS] <PATH>\f[R]
+.TP
+\f[CR]<PATH>\f[R]
+The address, such as /repos/OWNER/NAME/branches, with its ?query if it
+has one.
+{owner} and {repo} are filled in
+.TP
+\f[CR]\-X, \-\-method <METHOD>\f[R]
+GET, POST, PUT, PATCH, DELETE or HEAD.
+By default GET, or POST when something is sent
+.TP
+\f[CR]\-f, \-\-field <FIELD>\f[R]
+KEY=VALUE: a text to send, in the body or, with GET, in the query.
+Can be repeated
+.TP
+\f[CR]\-j, \-\-json\-field <JSON_FIELD>\f[R]
+KEY=JSON: the same for a value that isn\(aqt text: a number, true, null,
+a list, an object.
+Can be repeated
+.TP
+\f[CR]\-\-input <INPUT>\f[R]
+A file to send as the body; \- is standard input
+.TP
+\f[CR]\-a, \-\-all\f[R]
+Every page of a list, as one
+.TP
+\f[CR]\-i, \-\-include\f[R]
+Print the status and the headers of the answer too
+.TP
+\f[CR]\-r, \-\-repo <REPO>\f[R]
+The repository that {owner} and {repo} stand for, as [HOST/]OWNER/NAME,
+instead of the one here
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SH version
 Print the version.
 .PP
@@ -2778,6 +3052,8 @@ Print the version.
 .TP
 \f[CR]\-v, \-\-verbose\f[R]
 Also how it was built, and what it calls itself to servers
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH completion
 Print a script that lets a shell complete commands and options.
 .PP

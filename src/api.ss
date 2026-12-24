@@ -1,6 +1,6 @@
 ;;; api.ss: asks Forgejo. (hit api 'issue_get_issue owner name 3) gives the answer, or fails with what fj would say.
 (import ./sys :std/net/http/client :std/net/ssl (only-in :std/net/url as-url) ./text ./fail ./url ./json)
-(export make-Api Api-url Api-token hit hit/total hit-all fetch header user-agent query-string write-u8vector)
+(export make-Api Api-url Api-token request reason hit hit/total hit-all fetch header user-agent query-string write-u8vector)
 
 (defsyntax (include-datum stx)
   (syntax-case stx ()
@@ -20,11 +20,23 @@
 (def (reason code) (cond ((assv code +reasons+) => cdr) (else "")))
 (def +kinds+ '((api-error . "api error") (forbidden . "access denied") (topics . "invalid topics") (not-found . "not found") (archived . "repo archived") (unauthorized . "unauthorized") (invalid . "validation failed")))
 
-;; three values: status, headers, body as bytes
+;; three values: status, headers, body as bytes. Follows redirects itself: Gerbil's client would send the token on to another host
 (def (fetch url method: (method "GET") headers: (headers []) body: (body '#u8()))
+  (let loop ((url url) (method method) (headers headers) (body body) (left 10))
+    (let*-values (((status h b) (fetch-once url method: method headers: headers body: body)) ((to) (and (memv status '(301 302 303 307 308)) (header h "location"))))
+      (if (not to) (values status h b)
+          (let* ((to (resolve-url url to)) (get? (and (memv status '(301 302 303)) (not (member method '("GET" "HEAD")))))
+                 (drop (append (if (equal? (origin (parse-url url)) (origin (parse-url to))) [] '("authorization")) (if get? '("content-type") []))))
+            (when (= left 0) (raise (make-Fail (str "error following redirect for url (" url ")") (list "too many redirects") 'network)))
+            (loop to (if get? "GET" method) (keep (lambda (p) (not (member (string-downcase (car p)) drop))) headers) (if get? '#u8() body) (- left 1)))))))
+(def (resolve-url base to)
+  (let* ((u (parse-url base)) (u (cond ((parse-url to) => identity) ((starts? to "//") (parse-url (str (Url-scheme u) ":" to))) ((starts? to "/") (parse-url (str (origin u) to)))
+                                       (else (parse-url (str (origin u) (let (p (Url-path u)) (upto p (+ 1 (last-index-of p #\/)))) to))))))
+    (if (and u (member (Url-scheme u) '("http" "https"))) (url->string u) (raise (make-Fail (str "error following redirect for url (" base ")") (list (str "bad address: " to)) 'network)))))
+(def (fetch-once url method: (method "GET") headers: (headers []) body: (body '#u8()))
   (find-certificates!)
   (let (r (with-catch (lambda (e) (raise (make-Fail (str "error sending request for url (" url (if (index-of url "?") "" "?") ")") (list "client error (Connect)" (short-error e)) 'network)))
-            (lambda () (http-request (as-url url) method: method headers: (append headers (if (and (= 0 (u8vector-length body)) (member method '("POST" "PUT" "PATCH"))) '(("Content-Length" . "0")) [])) body: body follow-redirects: #t redirect-history: [] max-redirects: 10 ssl-context: (default-client-ssl-context)))))
+            (lambda () (http-request (as-url url) method: method headers: (append headers (if (and (= 0 (u8vector-length body)) (member method '("POST" "PUT" "PATCH"))) '(("Content-Length" . "0")) [])) body: body follow-redirects: #f redirect-history: [] max-redirects: 10 ssl-context: (default-client-ssl-context)))))
     (let ((status (Request-status r)) (h (Request-headers r)) (body (with-catch (lambda (e) '#u8()) (lambda () (Request-content r)))))
       (Request-close r) (values status h body))))
 (def (short-error e) (let (t (with-catch (lambda (_) "?") (lambda () (call-with-output-string (lambda (p) (display-exception e p)))))) (let (l (keep (lambda (x) (not (blank? (trim x)))) (split t #\newline))) (if (null? l) "?" (let* ((s (trim (car l))) (i (index-of s "]: "))) (if i (from s (+ i 3)) s))))))
@@ -42,6 +54,9 @@
     (put (str "--" mark "--\r\n")) (values (str "multipart/form-data; boundary=" mark) (get-output-u8vector o))))
 (def (write-u8vector v port) (write-subu8vector v 0 (u8vector-length v) port))
 
+(def (request api method url type body)   ; type: of the body, or #f
+  (fetch url method: method body: body
+         headers: (append `(("User-Agent" . ,user-agent) ("Accept" . "*/*")) (if (Api-token api) (list (cons "Authorization" (str "token " (Api-token api)))) []) (if type (list (cons "Content-Type" type)) []))))
 ;; args: the path's parts, then query: ((k . v) …) body: page: limit: form:
 (def (hit/total api name . args)   ; the answer and x-total-count
   (let* ((e (or (hash-get endpoints name) (error "no such endpoint" name))) (method (car e)) (path (cadr e)) (kind (caddr e)) (codes (cdddr e)))
@@ -51,9 +66,7 @@
                  (q (query-string (append (or (opt query:) []) (if (opt page:) (list (cons "page" (opt page:))) []) (if (opt limit:) (list (cons "limit" (opt limit:))) []))))
                  (url (str (origin (Api-url api)) "/api/v1" (fill path (reverse parts)) (if (blank? q) "" (str "?" q)))))
             (let*-values (((type body) (cond ((opt form:) => multipart) ((opt body:) => (lambda (b) (values "application/json" (string->utf8 (to-json b))))) (else (values #f '#u8()))))
-                          ((status headers body)
-                           (fetch url method: method body: body
-                                  headers: (append `(("User-Agent" . ,user-agent) ("Accept" . "*/*")) (if (Api-token api) (list (cons "Authorization" (str "token " (Api-token api)))) []) (if type (list (cons "Content-Type" type)) [])))))
+                          ((status headers body) (request api method url type body)))
               (answer kind (assv status codes) status headers body)))))))
 (def (answer kind code status headers body)
   (def (text) (utf8->string body))

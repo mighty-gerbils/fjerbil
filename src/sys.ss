@@ -1,15 +1,16 @@
 ;;; sys.ss: what needs C: is this a terminal, how wide is it, die quietly when the reader of a pipe goes away.
 (export #t)
-(extern %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc)
+(extern %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc %put)
 (begin-foreign
-  (namespace ("fjerbil/src/sys#" %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc))
+  (namespace ("fjerbil/src/sys#" %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc %put))
   (define-macro (define-c-lambda id args ret name) `(define ,id (c-lambda ,args ,ret ,name)))
-  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
+  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_put(unsigned char*p,int n){int k; while(n>0){k=write(1,p,n); if(k>=0){p+=k; n-=k; continue;} if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd q={1,POLLOUT,0}; poll(&q,1,-1); continue;} return -1;} return 0;}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
   (define-c-lambda %tty? (int) bool "isatty")
   (define-c-lambda %columns () int "fj_cols")
   (define-c-lambda %default-sigpipe! () void "signal(SIGPIPE, SIG_DFL);")
   (define-c-lambda %chmod (UTF-8-string int) int "chmod")
   (define-c-lambda %getc () int "fj_getc")
+  (define-c-lambda %put (scheme-object int) int "___return(fj_put(___CAST(unsigned char*,___BODY(___arg1)),___arg2));")
   (define-c-lambda %umask (int) int "umask")
   (define-c-lambda %mkfile (UTF-8-string) int "fj_mk"))
 
@@ -23,6 +24,15 @@
   (let loop ((acc [])) (let (c (%getc)) (if (or (< c 0) (and line? (= c 10))) (list->u8vector (reverse acc)) (loop (cons c acc))))))
 (def (stdin-line) (utf8->string (read-stdin #t)))
 (def (stdin-all) (utf8->string (read-stdin #f)))
+
+;; bytes to standard output, as they are
+(def (write-stdout bytes) (force-output) (unless (zero? (%put bytes (u8vector-length bytes))) (error "cannot write to standard output")))
+
+;; the command line: Gambit takes it for Latin-1 unless LANG ends in .UTF-8. It's always UTF-8
+(def (arguments argv)
+  (let* ((l (or (getenv "LANG" #f) "")) (read? (ormap (lambda (e) (string-suffix? e l)) '(".UTF-8" ".UTF8" ".utf-8" ".utf8"))))
+    (if read? argv
+        (map (lambda (s) (with-catch (lambda (_) s) (lambda () (utf8->string (list->u8vector (map char->integer (string->list s))))))) argv))))
 
 ;; ---- our name. Started as fj, by a link of that name, it speaks of itself as fj, so that the tests can compare every word
 (def our-version "0.8.0")

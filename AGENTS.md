@@ -13,6 +13,7 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 - `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: a thin layer over `:std/git`, whose errors it turns into ours; the program `git` is never run. `src/keys.ss`, `client-ids.ss`: who is signed in. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
 - `src/cmd-*.ss`: the commands. Our version is `our-version` in `src/sys.ss`; the manual names it too. `src/main.ss`: which file has which group.
 - `vendor/std/`: `:std/git`, a copy of what is meant for Gerbil's own library (its page is `src/std/git.md` there). Change it in a Gerbil checkout, then `tools/vendor.sh CHECKOUT`. `tools/build.sh` builds it first, unless Gerbil has it already.
+- `src/cmd-api.ss`: `fjerb api`. `--json`: a command gets the option with `json: #t` in `cli-spec.scm`, and its code says `(give x)` as soon as it has the answer: with `--json` that prints x and ends the program, otherwise it gives x back. Whatever else is printed goes to standard error then. A command that isn't fj's has `own: #t`. New commands that show or make something get `--json` too, and a line in `test/json-output.py`, which fails when one is left out.
 - `src/sys.ss`: C. Standard input is read here, never through Gambit's console port: on an empty, closed pipe that hangs.
 
 ## Working on it
@@ -31,4 +32,32 @@ The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host n
 
 - `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
 - `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step, ours without a `git` in its PATH; `-f` starts from new servers, `--pty` gives them a terminal. `--lang` needs `--pty`: without a terminal `fj` always speaks English. 20 seconds. What still differs is in the manual (Differences from fj), or is a random id, or the server being a moment late.
-- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
+- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/api.py OURS`: `fjerb api` with a made-up server. `test/json-output.py OURS`: `--json` of every command that has it, on the server at 3118. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
+
+## Plans: what `fj` lacks
+
+Drew picks what comes next; the numbers are the order they were listed in on 2026-12-23. Numbers with # are issues of forgejo-cli. Forgejo 17's API has 512 operations, `fj` uses 140 (a server gives the list at `/swagger.v1.json`). When something is done, move it out of here and into the manual.
+
+1. Done: `--json` (#213) and `fjerb api` (#748).
+2. CI runs: list, view, follow logs (#216, #669), rerun, cancel, delete, artifacts; the status of a commit (#792). `fj` has only tasks, variables, secrets and dispatch.
+3. PR reviews: approve, request changes, comment on lines, dismiss, take back a request (#146).
+4. Smoother PRs: `pr create` pushes the branch (#221) or updates the PR when there is one (#210), and asks for a title (#643); reopen (#687); update from base; cancel an auto-merge; `head_commit_id` for merge (#793); checkout keeps the branch's name (#707) and sets its upstream (#460); state and mergeability at a glance, for several PRs at once.
+5. Notifications: list, count, mark as read, per repository. `fj` has nothing.
+6. Dashboard: my PRs, reviews that wait for me, failing CI, over several repositories (#229).
+7. Issues: reopen, delete (also comments), pin, lock, attach files (#709), reactions, deadline, subscribe, timeline, time tracking, labels on several at once (#683), search in all repositories, unassigned (#635) and not blocked (#572).
+8. Repositories: branches (create, delete, rename), protection of branches and tags, collaborators, teams, deploy keys, webhooks, topics (#545), transfer, fork sync (#661), mirrors, files, commits, from a template, stargazers and forks.
+9. Runners (#553); secrets and variables of organisations and users.
+10. Releases: replace files in one go, latest, edit a file's name, download by pattern (#446).
+11. Wiki editing and revisions; packages; access tokens, OAuth applications, avatars, blocked users, quota; organisations: delete, rename, webhooks, members.
+12. Server admin: 51 operations, `fj` uses none.
+13. Setup: default host (#809; `FJ_FALLBACK_HOST` exists) and from the environment (#444), settings per repository (#763), several accounts per host (#621), login without a browser (#689), scope of the token (#812), token from a command (#452), git credential helper (#434), client certificates (#682), and the right web address when SSH is on another port (ours is 2222: until then `-H git.cons.io`).
+
+Projects (#487) have no API.
+
+Bugs of `fj`'s to check for in ours, and to decide whether we keep them: `issue create --milestone` ignored without a template (#788), a release on an existing tag targets the default branch (#772), `issue search --all` with a query hangs (#675; ours stops at an empty page), PR status without CI (#506), a host with a path (#249, #433), signing in on two hosts (#751), `org list` (#540), a jj checkout (#769), `org visibility --set public` conceals too.
+
+## Waiting for Gerbil
+
+Our pull requests there: #1664 (a helper defined twice), #1668 (`:std/git`), #1669 (chunked answers cut short), #1678 (headers sent twice). When they are merged and the image has them: take `fix_client` and the `small` workaround out of `tools/build.sh`, and drop `vendor/std`.
+
+Not reported there yet: the HTTP client sends `Authorization` on to another host when it's redirected, and doesn't follow a 308 (`fetch` in `src/api.ss` follows redirects itself); Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).

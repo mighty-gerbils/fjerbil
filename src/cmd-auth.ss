@@ -17,7 +17,7 @@
                  (cond ((not (signed-in url)) (say-err "auth-use_ssh-not_logged_in" 'host host))
                        ((eq? (opt "use_ssh") 'false) (if on? (change! "auth-use_ssh-disabled" others) (say "auth-use_ssh-already_disabled" 'host host)))
                        (on? (say "auth-use_ssh-already_enabled" 'host host)) (else (change! "auth-use_ssh-enabled" (cons host others))))))
-    ((list) (let (l (list-sort string<? (map symbol->string (hash-keys (Keys-hosts keys))))) (when (null? l) (say-err "auth-list-none")) (for-each outln l)))))
+    ((list) (let (l (list-sort string<? (map symbol->string (hash-keys (Keys-hosts keys))))) (give l) (when (null? l) (say-err "auth-list-none")) (for-each outln l)))))
 (def (signed-in url) (hash-get (Keys-hosts keys) (string->symbol (host-name url))))
 
 ;; with the name its SSH addresses have, when that's another one

@@ -3,14 +3,14 @@
         ("cwd" long: "cwd" short: #\C type: path global: #t help: "help-arg-cwd")
         ("style" long: "style" type: (("fancy" "Use special characters, and colors") ("minimal" "No special characters and no colors. Always used in non-terminal contexts (i.e. pipes)")) own-help: "own-help-style"))
  subs: (("repo" own-about: "own-help-cmd-repo"
-         subs: (("create" about: "help-cmd-repo-create"
+         subs: (("create" json: #t about: "help-cmd-repo-create"
                  args: (("repo" required: #t own-help: "own-help-repo-create-repo")
                         ("description" long: "description" short: #\d own-help: "own-help-description")
                         ("private" long: "private" short: #\P kind: flag own-help: "own-help-private")
                         ("remote" long: "remote" short: #\r help: "help-arg-repo-create-remote")
                         ("push" long: "push" short: #\p kind: flag help: "help-arg-repo-create-push" long-help: "help-arg-repo-create-push-long")
                         ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))
-                ("fork" about: "help-cmd-repo-fork"
+                ("fork" json: #t about: "help-cmd-repo-fork"
                  args: (("repo" required: #t type: repo own-help: "own-help-repo")
                         ("name" long: "name" own-help: "own-help-repo-fork-name")
                         ("remote" long: "remote" short: #\R own-help: "help-arg-remote")))
@@ -24,7 +24,7 @@
                         ("service" long: "service" short: #\s type: (("git") ("github") ("gitlab") ("forgejo") ("gitea") ("gogs") ("onedev") ("gitbucket") ("codebase") ("pagure") ("bitbucket-dc")) help: "help-arg-repo-migrate-service")
                         ("token" long: "token" short: #\t kind: flag help: "help-arg-repo-migrate-token" long-help: "help-arg-repo-migrate-token-long")
                         ("login" long: "login" short: #\l kind: flag help: "help-arg-repo-migrate-login" long-help: "help-arg-repo-migrate-login-long")))
-                ("view" about: "help-cmd-repo-view"
+                ("view" json: #t about: "help-cmd-repo-view"
                  args: (("name" type: repo own-help: "own-help-repo-view-name")
                         ("remote" long: "remote" short: #\R own-help: "help-arg-remote")))
                 ("readme" about: "help-cmd-repo-readme"
@@ -62,9 +62,9 @@
                         ("remote" long: "remote" short: #\R own-help: "help-arg-remote")))
                 ("labels" about: "help-cmd-repo-labels" alias: "label"
                  args: (("repo" type: repo own-help: "own-help-repo"))
-                 subs: (("view" about: "help-cmd-repo-labels-view"
+                 subs: (("view" json: #t about: "help-cmd-repo-labels-view"
                          args: (("archived" long: "archived" short: #\a kind: flag help: "help-arg-repo-labels-view-archived")))
-                        ("create" about: "help-cmd-repo-labels-create"
+                        ("create" json: #t about: "help-cmd-repo-labels-create"
                          args: (("name" required: #t help: "help-arg-repo-labels-create-name")
                                 ("color" required: #t help: "help-arg-repo-labels-create-color")
                                 ("description" long: "description" short: #\d kind: maybe help: "help-arg-repo-labels-create-description")
@@ -72,7 +72,7 @@
                                 ("archived" long: "archived" short: #\a kind: flag help: "help-arg-repo-labels-create-archived")))
                         ("delete" about: "help-cmd-repo-labels-delete"
                          args: (("id" required: #t help: "help-arg-repo-labels-delete-id")))
-                        ("edit" about: "help-cmd-repo-labels-edit"
+                        ("edit" json: #t about: "help-cmd-repo-labels-edit"
                          args: (("id" required: #t help: "help-arg-repo-labels-edit-id")
                                 ("name" long: "name" short: #\n help: "help-arg-repo-labels-edit-name")
                                 ("color" long: "color" short: #\c help: "help-arg-repo-labels-edit-color")
@@ -126,7 +126,7 @@
                          args: (("enable" long: "enable" short: #\e type: bool help: "help-arg-repo-units-releases-enable")))))))
         ("issue" own-about: "own-help-cmd-issue"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote"))
-         subs: (("create" about: "help-cmd-issue-create"
+         subs: (("create" json: #t about: "help-cmd-issue-create"
                  args: (("title" required: #t groups: ("method") help: "help-arg-issue-create-title")
                         ("body" long: "body" conflicts: ("template") help: "help-arg-issue-create-body" long-help: "help-arg-issue-create-body-long")
                         ("body_file" long: "body-file" type: path conflicts: ("body") help: "help-arg-issue-create-body_file")
@@ -137,33 +137,33 @@
                         ("web" long: "web" kind: flag groups: ("method") help: "help-arg-issue-create-web")))
                 ("edit" about: "help-cmd-issue-edit"
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-edit-issue"))
-                 subs: (("title" about: "help-cmd-issue-edit-title"
+                 subs: (("title" json: #t about: "help-cmd-issue-edit-title"
                          args: (("new_title" own-help: "own-help-issue-edit-title-new_title")))
-                        ("body" about: "help-cmd-issue-edit-body"
+                        ("body" json: #t about: "help-cmd-issue-edit-body"
                          args: (("new_body" own-help: "own-help-issue-edit-body-new_body")))
-                        ("comment" about: "help-cmd-issue-edit-comment"
+                        ("comment" json: #t about: "help-cmd-issue-edit-comment"
                          args: (("idx" required: #t type: usize own-help: "own-help-issue-edit-comment-idx")
                                 ("new_body" own-help: "own-help-issue-edit-comment-new_body")))
                         ("labels" about: "help-cmd-issue-edit-labels"
                          args: (("add" long: "add" short: #\a kind: many help: "help-arg-issue-edit-labels-add")
                                 ("rm" long: "rm" short: #\r kind: many help: "help-arg-issue-edit-labels-rm")))
-                        ("milestone" about: "help-cmd-issue-edit-milestone" group: one
+                        ("milestone" json: #t about: "help-cmd-issue-edit-milestone" group: one
                          args: (("new_milestone" groups: ("arg") own-help: "own-help-new_milestone")
                                 ("unset" long: "unset" short: #\u kind: flag groups: ("arg") own-help: "own-help-unset")))))
-                ("comment" about: "help-cmd-issue-comment"
+                ("comment" json: #t about: "help-cmd-issue-comment"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-comment-issue")
                         ("body" help: "help-arg-issue-comment-body" long-help: "help-arg-issue-comment-body-long")
                         ("body_file" long: "body-file" type: path conflicts: ("body") help: "help-arg-issue-comment-body_file")))
-                ("assign" about: "help-cmd-issue-assign"
+                ("assign" json: #t about: "help-cmd-issue-assign"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-assign-issue")
                         ("users" kind: many help: "help-arg-issue-assign-users")))
-                ("unassign" about: "help-cmd-issue-unassign"
+                ("unassign" json: #t about: "help-cmd-issue-unassign"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-unassign-issue")
                         ("users" kind: many help: "help-arg-issue-unassign-users")))
-                ("close" about: "help-cmd-issue-close"
+                ("close" json: #t about: "help-cmd-issue-close"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-close-issue")
                         ("with_msg" long: "with-msg" short: #\w kind: maybe help: "help-arg-issue-close-with_msg")))
-                ("search" about: "help-cmd-issue-search"
+                ("search" json: #t about: "help-cmd-issue-search"
                  args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-issue-search-repo")
                         ("query" own-help: "own-help-query")
                         ("labels" long: "labels" short: #\l own-help: "own-help-labels")
@@ -173,14 +173,14 @@
                         ("page" long: "page" short: #\p default: "1" type: page conflicts: ("all") own-help: "own-help-page_number")
                         ("all" long: "all" kind: flag conflicts: ("page") help: "help-arg-issue-search-all")
                         ("milestones" long: "milestones" short: #\m help: "help-arg-issue-search-milestones")))
-                ("view" about: "help-cmd-issue-view" sub-optional: #t
+                ("view" json: #t about: "help-cmd-issue-view" sub-optional: #t
                  args: (("id" required: #t type: issue help: "help-arg-issue-view-issue"))
-                 subs: (("body" about: "help-cmd-issue-view-body")
-                        ("comment" about: "help-cmd-issue-view-comment"
+                 subs: (("body" json: #t about: "help-cmd-issue-view-body")
+                        ("comment" json: #t about: "help-cmd-issue-view-comment"
                          args: (("idx" required: #t type: usize own-help: "own-help-issue-view-comment-idx")))
-                        ("comments" about: "help-cmd-issue-view-comments")
-                        ("assignees" about: "help-cmd-issue-view-assignees")))
-                ("templates" about: "help-cmd-issue-templates"
+                        ("comments" json: #t about: "help-cmd-issue-view-comments")
+                        ("assignees" json: #t about: "help-cmd-issue-view-assignees")))
+                ("templates" json: #t about: "help-cmd-issue-templates"
                  args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-issue-templates-repo")))
                 ("browse" about: "help-cmd-issue-browse"
                  args: (("id" required: #t type: issue own-help: "own-help-issue-browse-id")))
@@ -191,7 +191,7 @@
                         ("remove" about: "help-cmd-depend-remove"
                          args: (("issue" required: #t type: issue help: "help-arg-issue-depend-remove-issue")
                                 ("target" kind: many type: issue help: "help-arg-depend-remove-target")))
-                        ("list" about: "help-cmd-depend-list"
+                        ("list" json: #t about: "help-cmd-depend-list"
                          args: (("issue" required: #t type: issue help: "help-arg-issue-depend-list-issue")))))
                 ("block" about: "help-cmd-issue-block"
                  subs: (("add" about: "help-cmd-block-add"
@@ -200,11 +200,11 @@
                         ("remove" about: "help-cmd-block-remove"
                          args: (("issue" required: #t type: issue help: "help-arg-issue-block-remove-issue")
                                 ("target" kind: many type: issue help: "help-arg-block-remove-target")))
-                        ("list" about: "help-cmd-block-list"
+                        ("list" json: #t about: "help-cmd-block-list"
                          args: (("issue" required: #t type: issue help: "help-arg-issue-block-list-issue")))))))
         ("pr" own-about: "own-help-cmd-pr"
          args: (("remote" long: "remote" short: #\R help: "help-arg-remote"))
-         subs: (("search" about: "help-cmd-pr-search"
+         subs: (("search" json: #t about: "help-cmd-pr-search"
                  args: (("query" own-help: "own-help-query")
                         ("labels" long: "labels" short: #\l own-help: "own-help-labels")
                         ("creator" long: "creator" short: #\c own-help: "own-help-creator")
@@ -214,7 +214,7 @@
                         ("page" long: "page" short: #\p default: "1" type: page conflicts: ("all") own-help: "own-help-page_number")
                         ("all" long: "all" kind: flag conflicts: ("page") help: "help-arg-pr-search-all")
                         ("milestones" long: "milestones" short: #\m help: "help-arg-pr-search-milestones")))
-                ("create" about: "help-cmd-pr-create"
+                ("create" json: #t about: "help-cmd-pr-create"
                  args: (("base" long: "base" help: "help-arg-pr-create-base")
                         ("head" long: "head" groups: ("source") help: "help-arg-pr-create-head")
                         ("title" groups: ("web-or-cmd") help: "help-arg-pr-create-title" long-help: "help-arg-pr-create-title-long")
@@ -225,21 +225,21 @@
                         ("web" long: "web" short: #\w kind: flag groups: ("web-or-cmd" "web-or-agit") help: "help-arg-pr-create-web")
                         ("agit" long: "agit" short: #\a kind: flag groups: ("source" "web-or-agit") help: "help-arg-pr-create-agit")
                         ("milestone" long: "milestone" help: "help-arg-pr-create-milestone")))
-                ("view" about: "help-cmd-pr-view" sub-optional: #t
+                ("view" json: #t about: "help-cmd-pr-view" sub-optional: #t
                  args: (("id" type: issue help: "help-arg-pr-view-id"))
-                 subs: (("body" about: "help-cmd-pr-view-body")
-                        ("comment" about: "help-cmd-pr-view-comment"
+                 subs: (("body" json: #t about: "help-cmd-pr-view-body")
+                        ("comment" json: #t about: "help-cmd-pr-view-comment"
                          args: (("idx" required: #t type: usize help: "help-arg-pr-view-comment-idx")))
-                        ("comments" about: "help-cmd-pr-view-comments")
-                        ("labels" about: "help-cmd-pr-view-labels")
-                        ("assignees" about: "help-cmd-pr-view-assignees")
+                        ("comments" json: #t about: "help-cmd-pr-view-comments")
+                        ("labels" json: #t about: "help-cmd-pr-view-labels")
+                        ("assignees" json: #t about: "help-cmd-pr-view-assignees")
                         ("diff" about: "help-cmd-pr-view-diff"
                          args: (("patch" long: "patch" short: #\p kind: flag help: "help-arg-pr-view-diff-patch")
                                 ("editor" long: "editor" short: #\e kind: flag help: "help-arg-pr-view-diff-editor")))
-                        ("files" about: "help-cmd-pr-view-files")
-                        ("commits" about: "help-cmd-pr-view-commits"
+                        ("files" json: #t about: "help-cmd-pr-view-files")
+                        ("commits" json: #t about: "help-cmd-pr-view-commits"
                          args: (("oneline" long: "oneline" short: #\o kind: flag help: "help-arg-pr-view-commits-oneline")))))
-                ("status" about: "help-cmd-pr-status"
+                ("status" json: #t about: "help-cmd-pr-status"
                  args: (("id" type: issue help: "help-arg-pr-status-id")
                         ("wait" long: "wait" kind: flag help: "help-arg-pr-status-wait")))
                 ("checkout" about: "help-cmd-pr-checkout"
@@ -247,14 +247,14 @@
                         ("NAME" long: "branch-name" help: "help-arg-pr-checkout-branch_name" long-help: "help-arg-pr-checkout-branch_name-long")
                         ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-pr-checkout-ssh")
                         ("identity_file" long: "identity-file" short: #\I type: path help: "help-arg-pr-checkout-identity_file")))
-                ("comment" about: "help-cmd-pr-comment"
+                ("comment" json: #t about: "help-cmd-pr-comment"
                  args: (("pr" type: issue help: "help-arg-pr-comment-pr")
                         ("body" help: "help-arg-pr-comment-body" long-help: "help-arg-pr-comment-body-long")
                         ("body_file" long: "body-file" type: path conflicts: ("body") help: "help-arg-pr-comment-body_file")))
-                ("assign" about: "help-cmd-pr-assign"
+                ("assign" json: #t about: "help-cmd-pr-assign"
                  args: (("pr" long: "pr" short: #\p type: issue own-help: "own-help-pr")
                         ("users" kind: many help: "help-arg-pr-assign-users")))
-                ("unassign" about: "help-cmd-pr-unassign"
+                ("unassign" json: #t about: "help-cmd-pr-unassign"
                  args: (("pr" long: "pr" short: #\p type: issue own-help: "own-help-pr")
                         ("users" kind: many help: "help-arg-pr-unassign-users")))
                 ("depend" about: "help-cmd-pr-depend"
@@ -264,7 +264,7 @@
                         ("remove" about: "help-cmd-depend-remove"
                          args: (("pr" long: "pr" short: #\p type: issue help: "help-arg-pr-depend-remove-pr")
                                 ("target" kind: many type: issue help: "help-arg-depend-remove-target")))
-                        ("list" about: "help-cmd-depend-list"
+                        ("list" json: #t about: "help-cmd-depend-list"
                          args: (("pr" long: "pr" short: #\p type: issue help: "help-arg-pr-depend-list-pr")))))
                 ("block" about: "help-cmd-pr-block"
                  subs: (("add" about: "help-cmd-block-add"
@@ -273,24 +273,24 @@
                         ("remove" about: "help-cmd-block-remove"
                          args: (("pr" long: "pr" short: #\p type: issue help: "help-arg-pr-block-remove-pr")
                                 ("target" kind: many type: issue help: "help-arg-block-remove-target")))
-                        ("list" about: "help-cmd-block-list"
+                        ("list" json: #t about: "help-cmd-block-list"
                          args: (("pr" long: "pr" short: #\p type: issue help: "help-arg-pr-block-list-pr")))))
                 ("edit" about: "help-cmd-pr-edit"
                  args: (("pr" type: issue help: "help-arg-pr-edit-pr"))
-                 subs: (("title" about: "help-cmd-pr-edit-title"
+                 subs: (("title" json: #t about: "help-cmd-pr-edit-title"
                          args: (("new_title" help: "help-arg-pr-edit-title-new_title" long-help: "help-arg-pr-edit-title-new_title-long")))
-                        ("body" about: "help-cmd-pr-edit-body"
+                        ("body" json: #t about: "help-cmd-pr-edit-body"
                          args: (("new_body" help: "help-arg-pr-edit-body-new_body" long-help: "help-arg-pr-edit-body-new_body-long")))
-                        ("comment" about: "help-cmd-pr-edit-comment"
+                        ("comment" json: #t about: "help-cmd-pr-edit-comment"
                          args: (("idx" required: #t type: usize help: "help-arg-pr-edit-comment-idx")
                                 ("new_body" help: "help-arg-pr-edit-comment-new_body" long-help: "help-arg-pr-edit-comment-new_body-long")))
                         ("labels" about: "help-cmd-pr-edit-labels"
                          args: (("add" long: "add" short: #\a kind: many help: "help-arg-pr-edit-labels-add")
                                 ("rm" long: "rm" short: #\r kind: many help: "help-arg-pr-edit-labels-rm")))
-                        ("milestone" about: "help-cmd-pr-edit-milestone" group: one
+                        ("milestone" json: #t about: "help-cmd-pr-edit-milestone" group: one
                          args: (("new_milestone" groups: ("arg") own-help: "own-help-new_milestone")
                                 ("unset" long: "unset" short: #\u kind: flag groups: ("arg") own-help: "own-help-unset")))))
-                ("close" about: "help-cmd-pr-close"
+                ("close" json: #t about: "help-cmd-pr-close"
                  args: (("pr" type: issue help: "help-arg-pr-close-pr")
                         ("with_msg" long: "with-msg" short: #\w kind: maybe help: "help-arg-pr-close-with_msg" long-help: "help-arg-pr-close-with_msg-long")))
                 ("merge" about: "help-cmd-pr-merge"
@@ -303,7 +303,7 @@
                  args: (("id" type: issue help: "help-arg-pr-browse-id")))
                 ("review" about: "help-cmd-pr-review" sub-optional: #t
                  args: (("id" type: issue help: "help-arg-pr-review-id"))
-                 subs: (("list" about: "help-cmd-pr-review-list"
+                 subs: (("list" json: #t about: "help-cmd-pr-review-list"
                          args: (("comments" long: "comments" short: #\c kind: flag help: "help-arg-pr-review-list-comments")
                                 ("all" long: "all" short: #\a kind: flag help: "help-arg-pr-review-list-all")))
                         ("request" about: "help-cmd-pr-review-request" group: any
@@ -312,16 +312,16 @@
         ("milestone" own-about: "own-help-cmd-milestone"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t own-help: "help-arg-repo"))
-         subs: (("search" about: "help-cmd-milestone-search"
+         subs: (("search" json: #t about: "help-cmd-milestone-search"
                  args: (("state" long: "state" default: "open" type: (("open") ("closed") ("all")) help: "help-arg-milestone-search-state")
                         ("title" long: "title" help: "help-arg-milestone-search-title")))
-                ("create" about: "help-cmd-milestone-create"
+                ("create" json: #t about: "help-cmd-milestone-create"
                  args: (("title" required: #t help: "help-arg-milestone-create-title")
                         ("description" long: "description" kind: maybe help: "help-arg-milestone-create-description")
                         ("state" long: "state" required: #t type: (("open") ("closed")) help: "help-arg-milestone-create-state")))
-                ("view" about: "help-cmd-milestone-view"
+                ("view" json: #t about: "help-cmd-milestone-view"
                  args: (("title" required: #t help: "help-arg-milestone-view-title")))
-                ("edit" about: "help-cmd-milestone-edit"
+                ("edit" json: #t about: "help-cmd-milestone-edit"
                  args: (("title" required: #t help: "help-arg-milestone-edit-title")
                         ("description" long: "description" help: "help-arg-milestone-edit-description")
                         ("state" long: "state" type: (("open") ("closed")) help: "help-arg-milestone-edit-state")
@@ -331,8 +331,8 @@
         ("wiki" own-about: "own-help-cmd-wiki"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
-         subs: (("contents" own-about: "own-help-cmd-wiki-contents")
-                ("view" own-about: "own-help-cmd-wiki-view"
+         subs: (("contents" json: #t own-about: "own-help-cmd-wiki-contents")
+                ("view" json: #t own-about: "own-help-cmd-wiki-view"
                  args: (("page" required: #t own-help: "own-help-wiki-page")))
                 ("clone" own-about: "own-help-cmd-wiki-clone"
                  args: (("path" long: "path" short: #\p type: path own-help: "own-help-wiki-clone-path")
@@ -343,10 +343,10 @@
         ("actions" own-about: "own-help-cmd-actions"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
-         subs: (("tasks" about: "help-cmd-actions-tasks"
+         subs: (("tasks" json: #t about: "help-cmd-actions-tasks"
                  args: (("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-actions-tasks-page")))
                 ("variables" about: "help-cmd-actions-variables"
-                 subs: (("list" about: "help-cmd-actions-variables-list"
+                 subs: (("list" json: #t about: "help-cmd-actions-variables-list"
                          args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-actions-variables-list-verbose")))
                         ("create" about: "help-cmd-actions-variables-create"
                          args: (("name" required: #t help: "help-arg-actions-variables-create-name")
@@ -355,17 +355,17 @@
                         ("delete" about: "help-cmd-actions-variables-delete"
                          args: (("name" required: #t help: "help-arg-actions-variables-delete-name")))))
                 ("secrets" about: "help-cmd-actions-secrets"
-                 subs: (("list" about: "help-cmd-actions-secrets-list")
+                 subs: (("list" json: #t about: "help-cmd-actions-secrets-list")
                         ("create" about: "help-cmd-actions-secrets-create"
                          args: (("name" required: #t help: "help-arg-actions-secrets-create-name")
                                 ("data" required: #t help: "help-arg-actions-secrets-create-data")))
                         ("delete" about: "help-cmd-actions-secrets-delete"
                          args: (("name" required: #t help: "help-arg-actions-secrets-delete-name")))))
-                ("dispatch" about: "help-cmd-actions-dispatch"
+                ("dispatch" json: #t about: "help-cmd-actions-dispatch"
                  args: (("name" required: #t help: "help-arg-actions-dispatch-name")
                         ("ref" required: #t help: "help-arg-actions-dispatch-ref")
                         ("inputs" long: "inputs" short: #\I kind: many type: pair help: "help-arg-actions-dispatch-inputs")))))
-        ("whoami" own-about: "own-help-cmd-whoami"
+        ("whoami" json: #t own-about: "own-help-cmd-whoami"
          args: (("remote" long: "remote" short: #\r own-help: "help-arg-remote")))
         ("auth" own-about: "own-help-cmd-auth"
          subs: (("login" about: "help-cmd-auth-login" long-about: "help-cmd-auth-login-long")
@@ -375,11 +375,11 @@
                  args: (("token" help: "help-arg-auth-add_token-token")))
                 ("use-ssh" about: "help-cmd-auth-use_ssh"
                  args: (("use_ssh" type: bool own-help: "own-help-auth-use_ssh")))
-                ("list" about: "help-cmd-auth-list")))
+                ("list" json: #t about: "help-cmd-auth-list")))
         ("release" own-about: "own-help-cmd-release"
          args: (("remote" long: "remote" short: #\R global: #t own-help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t own-help: "help-arg-repo"))
-         subs: (("create" about: "help-cmd-release-create"
+         subs: (("create" json: #t about: "help-cmd-release-create"
                  args: (("name" required: #t own-help: "own-help-release-name")
                         ("create_tag" long: "create-tag" short: #\T kind: maybe help: "help-arg-release-create-create_tag")
                         ("tag" long: "tag" short: #\t help: "help-arg-release-create-tag" long-help: "help-arg-release-create-tag-long")
@@ -388,7 +388,7 @@
                         ("branch" long: "branch" short: #\B own-help: "own-help-release-create-branch")
                         ("draft" long: "draft" short: #\d kind: flag own-help: "own-help-release-create-draft")
                         ("prerelease" long: "prerelease" short: #\p kind: flag own-help: "own-help-release-create-prerelease")))
-                ("edit" about: "help-cmd-release-edit"
+                ("edit" json: #t about: "help-cmd-release-edit"
                  args: (("name" required: #t own-help: "own-help-release-name")
                         ("rename" long: "rename" short: #\n own-help: "own-help-release-edit-rename")
                         ("tag" long: "tag" short: #\t help: "help-arg-release-edit-tag")
@@ -398,16 +398,16 @@
                 ("delete" about: "help-cmd-release-delete"
                  args: (("name" required: #t own-help: "own-help-release-name")
                         ("by_tag" long: "by-tag" short: #\t kind: flag own-help: "own-help-release-delete-by_tag")))
-                ("list" about: "help-cmd-release-list"
+                ("list" json: #t about: "help-cmd-release-list"
                  args: (("include_prerelease" long: "include-prerelease" short: #\p kind: flag own-help: "own-help-release-list-include_prerelease")
                         ("include_draft" long: "include-draft" short: #\d kind: flag own-help: "own-help-release-list-include_draft")))
-                ("view" about: "help-cmd-release-view"
+                ("view" json: #t about: "help-cmd-release-view"
                  args: (("name" required: #t own-help: "own-help-release-name")
                         ("by_tag" long: "by-tag" short: #\t kind: flag own-help: "own-help-release-view-by_tag")))
                 ("browse" about: "help-cmd-release-browse"
                  args: (("name" own-help: "own-help-release-browse-name")))
                 ("asset" about: "help-cmd-release-asset"
-                 subs: (("create" about: "help-cmd-release-asset-create"
+                 subs: (("create" json: #t about: "help-cmd-release-asset-create"
                          args: (("release" required: #t own-help: "own-help-release-asset-release")
                                 ("path" required: #t type: path own-help: "own-help-release-asset-create-path")
                                 ("name" own-help: "own-help-release-asset-create-name")))
@@ -421,22 +421,22 @@
         ("tag" own-about: "own-help-cmd-tag"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
-         subs: (("create" about: "help-cmd-tag-create"
+         subs: (("create" json: #t about: "help-cmd-tag-create"
                  args: (("name" required: #t own-help: "own-help-tag-name")
                         ("body" long: "body" short: #\b kind: maybe help: "help-arg-tag-create-body" long-help: "help-arg-tag-create-body-long")
                         ("branch" long: "branch" short: #\B own-help: "own-help-tag-create-branch")))
                 ("delete" about: "help-cmd-tag-delete"
                  args: (("name" required: #t own-help: "own-help-tag-name")))
-                ("list" about: "help-cmd-tag-list"
+                ("list" json: #t about: "help-cmd-tag-list"
                  args: (("page" long: "page" short: #\p default: "1" type: u32 own-help: "own-help-page_number")))
-                ("view" about: "help-cmd-tag-view"
+                ("view" json: #t about: "help-cmd-tag-view"
                  args: (("name" required: #t own-help: "own-help-tag-name")))))
         ("user" own-about: "own-help-cmd-user"
          args: (("remote" long: "remote" short: #\R help: "help-arg-remote"))
-         subs: (("search" about: "help-cmd-user-search"
+         subs: (("search" json: #t about: "help-cmd-user-search"
                  args: (("query" required: #t help: "help-arg-user-search-query")
                         ("page" long: "page" short: #\p type: usize own-help: "own-help-page_number")))
-                ("view" about: "help-cmd-user-view"
+                ("view" json: #t about: "help-cmd-user-view"
                  args: (("user" help: "help-arg-user-view-user" long-help: "help-arg-user-view-user-long")))
                 ("browse" about: "help-cmd-user-browse"
                  args: (("user" help: "help-arg-user-browse-user" long-help: "help-arg-user-browse-user-long")))
@@ -444,22 +444,22 @@
                  args: (("user" required: #t help: "help-arg-user-follow-user")))
                 ("unfollow" about: "help-cmd-user-unfollow"
                  args: (("user" required: #t help: "help-arg-user-unfollow-user")))
-                ("following" about: "help-cmd-user-following"
+                ("following" json: #t about: "help-cmd-user-following"
                  args: (("user" help: "help-arg-user-following-user" long-help: "help-arg-user-following-user-long")))
-                ("followers" about: "help-cmd-user-followers"
+                ("followers" json: #t about: "help-cmd-user-followers"
                  args: (("user" help: "help-arg-user-followers-user" long-help: "help-arg-user-followers-user-long")))
                 ("block" about: "help-cmd-user-block"
                  args: (("user" required: #t help: "help-arg-user-block-user")))
                 ("unblock" about: "help-cmd-user-unblock"
                  args: (("user" required: #t help: "help-arg-user-unblock-user")))
-                ("repos" about: "help-cmd-user-repos"
+                ("repos" json: #t about: "help-cmd-user-repos"
                  args: (("user" help: "help-arg-user-repos-user" long-help: "help-arg-user-repos-user-long")
                         ("starred" long: "starred" kind: flag help: "help-arg-user-repos-starred")
                         ("sort" long: "sort" type: (("name") ("modified") ("created") ("stars") ("forks")) help: "help-arg-user-repos-sort")
                         ("page" long: "page" default: "1" type: u32 help: "help-arg-user-repos-page")))
-                ("orgs" about: "help-cmd-user-orgs"
+                ("orgs" json: #t about: "help-cmd-user-orgs"
                  args: (("user" help: "help-arg-user-orgs-user" long-help: "help-arg-user-orgs-user-long")))
-                ("activity" about: "help-cmd-user-activity"
+                ("activity" json: #t about: "help-cmd-user-activity"
                  args: (("user" help: "help-arg-user-orgs-user" long-help: "help-arg-user-orgs-user-long")))
                 ("edit" about: "help-cmd-user-edit"
                  subs: (("bio" about: "help-cmd-user-edit-bio"
@@ -483,9 +483,9 @@
                          args: (("url" groups: ("arg") help: "help-arg-user-edit-website-url")
                                 ("unset" long: "unset" short: #\u kind: flag groups: ("arg") help: "help-arg-user-edit-website-unset")))))
                 ("key" about: "help-cmd-user-key"
-                 subs: (("list" about: "help-cmd-user-key-list"
+                 subs: (("list" json: #t about: "help-cmd-user-key-list"
                          args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-user-key-list-verbose")))
-                        ("view" about: "help-cmd-user-key-view"
+                        ("view" json: #t about: "help-cmd-user-key-view"
                          args: (("id" required: #t type: i64 help: "help-arg-user-key-view-id")))
                         ("delete" about: "help-cmd-user-key-delete"
                          args: (("id" required: #t type: i64 help: "help-arg-user-key-delete-id")))
@@ -495,9 +495,9 @@
                                 ("force" long: "force" short: #\f kind: flag help: "help-arg-user-key-upload-force")
                                 ("read_only" long: "read-only" short: #\r kind: flag help: "help-arg-user-key-upload-read_only")))))
                 ("gpg" about: "help-cmd-user-gpg"
-                 subs: (("list" about: "help-cmd-user-gpg-list"
+                 subs: (("list" json: #t about: "help-cmd-user-gpg-list"
                          args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-user-gpg-list-verbose")))
-                        ("view" about: "help-cmd-user-gpg-view"
+                        ("view" json: #t about: "help-cmd-user-gpg-view"
                          args: (("id" required: #t type: i64 help: "help-arg-user-gpg-view-id")))
                         ("delete" about: "help-cmd-user-gpg-delete"
                          args: (("id" required: #t type: i64 help: "help-arg-user-gpg-delete-id")
@@ -509,12 +509,12 @@
                          args: (("id" required: #t type: i64 help: "help-arg-user-gpg-verify-id")))))))
         ("org" own-about: "own-help-cmd-org"
          args: (("remote" long: "remote" short: #\R help: "help-arg-remote"))
-         subs: (("list" about: "help-cmd-org-list"
+         subs: (("list" json: #t about: "help-cmd-org-list"
                  args: (("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-org-list-page")
                         ("only_member_of" long: "only-member-of" short: #\o kind: flag conflicts: ("page") help: "help-arg-org-list-only_member_of")))
-                ("view" about: "help-cmd-org-view"
+                ("view" json: #t about: "help-cmd-org-view"
                  args: (("name" required: #t help: "help-arg-org-view-name")))
-                ("create" about: "help-cmd-org-create"
+                ("create" json: #t about: "help-cmd-org-create"
                  args: (("name" required: #t help: "help-arg-org-create-name" long-help: "help-arg-org-create-name-long")
                         ("full_name" long: "full-name" short: #\f help: "help-arg-org-options-full_name" long-help: "help-arg-org-options-full_name-long")
                         ("description" long: "description" short: #\d help: "help-arg-org-options-description")
@@ -523,7 +523,7 @@
                         ("website" long: "website" short: #\w help: "help-arg-org-options-website")
                         ("visibility" long: "visibility" short: #\v type: (("private") ("limited") ("public")) help: "help-arg-org-options-visibility" long-help: "help-arg-org-options-visibility-long")
                         ("admin_can_change_team_access" long: "admin-can-change-team-access" short: #\a type: bool help: "help-arg-org-options-admin_can_change_team_access")))
-                ("edit" about: "help-cmd-org-edit"
+                ("edit" json: #t about: "help-cmd-org-edit"
                  args: (("name" required: #t help: "help-arg-org-edit-name" long-help: "help-arg-org-edit-name-long")
                         ("full_name" long: "full-name" short: #\f help: "help-arg-org-options-full_name" long-help: "help-arg-org-options-full_name-long")
                         ("description" long: "description" short: #\d help: "help-arg-org-options-description")
@@ -532,22 +532,22 @@
                         ("website" long: "website" short: #\w help: "help-arg-org-options-website")
                         ("visibility" long: "visibility" short: #\v type: (("private") ("limited") ("public")) help: "help-arg-org-options-visibility" long-help: "help-arg-org-options-visibility-long")
                         ("admin_can_change_team_access" long: "admin-can-change-team-access" short: #\a type: bool help: "help-arg-org-options-admin_can_change_team_access")))
-                ("activity" about: "help-cmd-org-edit"
+                ("activity" json: #t about: "help-cmd-org-edit"
                  args: (("name" required: #t help: "help-arg-org-edit-name")))
-                ("members" about: "help-cmd-org-members"
+                ("members" json: #t about: "help-cmd-org-members"
                  args: (("org" required: #t help: "help-arg-org-members-org")
                         ("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-org-members-page")))
                 ("visibility" about: "help-cmd-org-visibility"
                  args: (("org" required: #t help: "help-arg-org-visibility-org")
                         ("set" long: "set" short: #\s type: (("private") ("public")) help: "help-arg-org-visibility-set")))
                 ("team" own-about: "own-help-cmd-org-team"
-                 subs: (("list" about: "help-cmd-org-team-list"
+                 subs: (("list" json: #t about: "help-cmd-org-team-list"
                          args: (("org" required: #t help: "help-arg-org-team-list-org")))
-                        ("view" about: "help-cmd-org-team-view"
+                        ("view" json: #t about: "help-cmd-org-team-view"
                          args: (("org" required: #t help: "help-arg-org-team-view-org")
                                 ("name" required: #t help: "help-arg-org-team-view-name")
                                 ("list_permissions" long: "list-permissions" short: #\p kind: flag own-help: "own-help-org-team-view-list_permissions")))
-                        ("create" about: "help-cmd-org-team-create"
+                        ("create" json: #t about: "help-cmd-org-team-create"
                          args: (("org" required: #t help: "help-arg-org-team-create-org")
                                 ("name" required: #t help: "help-arg-org-team-create-name" long-help: "help-arg-org-team-create-name-long")
                                 ("can_create_repos" long: "can-create-repos" short: #\c kind: flag help: "help-arg-org-team-create-can_create_repos")
@@ -556,7 +556,7 @@
                                 ("description" long: "description" short: #\d help: "help-arg-org-team-options-description")
                                 ("read_permissions" long: "read-permissions" short: #\r help: "help-arg-org-team-options-read_permissions" long-help: "help-arg-org-team-options-read_permissions-long")
                                 ("write_permissions" long: "write-permissions" short: #\w help: "help-arg-org-team-options-write_permissions" long-help: "help-arg-org-team-options-write_permissions-long")))
-                        ("edit" about: "help-cmd-org-team-edit"
+                        ("edit" json: #t about: "help-cmd-org-team-edit"
                          args: (("org" required: #t help: "help-arg-org-team-edit-org")
                                 ("name" required: #t help: "help-arg-org-team-edit-name")
                                 ("new_name" long: "new-name" short: #\n own-help: "own-help-org-team-edit-new_name")
@@ -570,7 +570,7 @@
                          args: (("org" required: #t help: "help-arg-org-team-delete-org")
                                 ("name" required: #t help: "help-arg-org-team-delete-name")))
                         ("repo" own-about: "own-help-cmd-org-team-repo"
-                         subs: (("list" about: "help-cmd-org-team-repo-list"
+                         subs: (("list" json: #t about: "help-cmd-org-team-repo-list"
                                  args: (("org" required: #t help: "help-arg-org-team-repo-list-org")
                                         ("team" required: #t help: "help-arg-org-team-repo-list-team")
                                         ("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-org-team-repo-list-page")))
@@ -583,7 +583,7 @@
                                         ("team" required: #t help: "help-arg-org-team-repo-rm-team")
                                         ("repo" required: #t help: "help-arg-org-team-repo-rm-repo")))))
                         ("member" own-about: "own-help-cmd-org-team-member"
-                         subs: (("list" about: "help-cmd-org-team-member-list"
+                         subs: (("list" json: #t about: "help-cmd-org-team-member-list"
                                  args: (("org" required: #t help: "help-arg-org-team-member-list-org")
                                         ("team" required: #t help: "help-arg-org-team-member-list-team")
                                         ("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-org-team-member-list-page")))
@@ -596,15 +596,15 @@
                                         ("team" required: #t help: "help-arg-org-team-member-rm-team")
                                         ("user" required: #t help: "help-arg-org-team-member-rm-user")))))))
                 ("label" own-about: "own-help-cmd-org-label"
-                 subs: (("list" about: "help-cmd-org-label-list"
+                 subs: (("list" json: #t about: "help-cmd-org-label-list"
                          args: (("org" required: #t help: "help-arg-org-label-list-org")))
-                        ("add" about: "help-cmd-org-label-add"
+                        ("add" json: #t about: "help-cmd-org-label-add"
                          args: (("org" required: #t help: "help-arg-org-label-add-org")
                                 ("name" required: #t help: "help-arg-org-label-add-name")
                                 ("color" required: #t help: "help-arg-org-label-add-color")
                                 ("description" long: "description" short: #\d help: "help-arg-org-label-add-description")
                                 ("exclusive" long: "exclusive" short: #\e kind: flag help: "help-arg-org-label-add-exclusive")))
-                        ("edit" about: "help-cmd-org-label-edit"
+                        ("edit" json: #t about: "help-cmd-org-label-edit"
                          args: (("org" required: #t help: "help-arg-org-label-edit-org")
                                 ("name" required: #t help: "help-arg-org-label-edit-name")
                                 ("new_name" long: "new-name" short: #\n help: "help-arg-org-label-edit-new_name")
@@ -616,10 +616,10 @@
                          args: (("org" required: #t help: "help-arg-org-label-rm-org")
                                 ("label" required: #t help: "help-arg-org-label-rm-label")))))
                 ("repo" own-about: "own-help-cmd-org-repo"
-                 subs: (("list" about: "help-cmd-org-repo-list"
+                 subs: (("list" json: #t about: "help-cmd-org-repo-list"
                          args: (("org" required: #t help: "help-arg-org-repo-list-org")
                                 ("page" long: "page" short: #\p default: "1" type: u32 help: "help-arg-org-repo-list-page")))
-                        ("create" about: "help-cmd-org-repo-create"
+                        ("create" json: #t about: "help-cmd-org-repo-create"
                          args: (("org" required: #t help: "help-arg-org-repo-create-org")
                                 ("repo" required: #t own-help: "own-help-org-repo-create-repo")
                                 ("description" long: "description" short: #\d own-help: "own-help-description")
@@ -627,7 +627,17 @@
                                 ("remote" long: "remote" short: #\r help: "help-arg-repo-create-remote")
                                 ("push" long: "push" short: #\p kind: flag help: "help-arg-repo-create-push" long-help: "help-arg-repo-create-push-long")
                                 ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))))))
-        ("version" own-about: "own-help-cmd-version"
+        ("api" own: #t own-about: "own-help-cmd-api"
+         args: (("path" required: #t own-help: "own-help-api-path")
+                ("method" long: "method" short: #\X own-help: "own-help-api-method")
+                ("field" long: "field" short: #\f kind: many type: pair own-help: "own-help-api-field")
+                ("json_field" long: "json-field" short: #\j kind: many type: pair own-help: "own-help-api-json_field")
+                ("input" long: "input" type: path conflicts: ("field" "json_field" "all") own-help: "own-help-api-input")
+                ("all" long: "all" short: #\a kind: flag own-help: "own-help-api-all")
+                ("include" long: "include" short: #\i kind: flag conflicts: ("all") own-help: "own-help-api-include")
+                ("repo" long: "repo" short: #\r type: repo own-help: "own-help-api-repo")
+                ("remote" long: "remote" short: #\R own-help: "help-arg-remote")))
+        ("version" json: #t own-about: "own-help-cmd-version"
          args: (("verbose" long: "verbose" short: #\v kind: flag own-help: "own-help-version-verbose")))
         ("completion" own-about: "own-help-cmd-completion"
          args: (("shell" required: #t type: (("bash") ("elvish") ("fish") ("power-shell") ("zsh") ("nushell")) own-help: "own-help-completion-shell")

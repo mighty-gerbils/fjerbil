@@ -60,14 +60,16 @@ def reference(ps, fj):
         out.append((f'{OWN} ' if new else '') + about + ('' if about.endswith(('.', '!')) else '.'))
         out.append(f'`{page["usage"]}`')
         if page['Commands'] and len(p) > 1 or page['Commands'] and page['Arguments']: out.append('Commands: ' + ', '.join(f'`{c}`' for c, _ in page['Commands']) + '.')
-        also = []
+        also, json = [], False
         for n, d in page['Arguments'] + page['Options']:
             k = key(n)
             if k in GLOBAL: continue
             if not d or d.startswith('help-'): blank.append(f'{name} {k}')
+            if k == '--json': json = True; continue
             if d == COMMON.get(k): also.append(f'`{n}`'); continue
             out.append(definition(n, (d + ('' if new or f'{name} {k}' in fj else '\n\nNot in fj.'))))
         if also: out.append(f'Also {" and ".join(also)}: see [Which repository](#which-repository).')
+        if json: out.append('Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).')
     return '\n\n'.join(out), blank
 
 PAGE, MAN = 'doc/fjerb.1.md', 'doc/fjerb.1'

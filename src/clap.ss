@@ -2,6 +2,7 @@
 ;;; The commands are data, in cli-spec.scm:
 ;;;   (name about: long-about: alias: group: (its "arg" group is required: one or any) sub-optional: args: (arg …) subs: (command …))
 ;;;   (id long: short: kind: (one, maybe: value optional, many, flag) type: required: default: global: alias: groups: conflicts: help: long-help:)
+;;; json: #t gives a command the option --json. own: #t is a command that fj doesn't have; FJERB_HELP=fj leaves both out.
 ;;; own-help: and own-about: are our texts for what fj's help leaves blank or has wrong, and win. FJERB_HELP=fj leaves them out, for the tests.
 (import (for-syntax :std/misc/ports) ./text ./sys ./ftl ./types)
 (export parse-command-line cli-spec build-root build-sub Cmd-name Cmd-args Cmd-subs Cmd-path Cmd-spec Cmd-required-sub? cmd-alias arg-help
@@ -33,8 +34,9 @@
                 (cons (make-Arg (car s) (get s long:) (get s short:) (get s kind: 'one) (get s type: 'string) (get s required:) (get s default:) (get s global:) (get s alias:)
                                 (get s groups: []) (get s conflicts: []) (or (own s own-help:) (get s help:)) (get s long-help:) (and pos? index) order) acc))))))
 (def help-arg (make-Arg "help" "help" #\h 'help 'string #f #f #f #f [] [] #f #f #f 999))
+(def json-arg '("json" long: "json" kind: flag own-help: "own-help-json"))
 (def (build spec path usage-name inherited)
-  (let* ((own (build-args (get spec args: []))) (subs (get spec subs: [])))
+  (let* ((own (build-args (append (get spec args: []) (if (own spec json:) (list json-arg) [])))) (subs (keep (lambda (s) (not (and fj-help? (get s own:)))) (get spec subs: []))))
     (make-Cmd (car spec) spec path usage-name (append own (keep (lambda (g) (not (pick (lambda (a) (equal? (Arg-id a) (Arg-id g))) own))) inherited) (list help-arg))
               subs (and (pair? subs) (not (get spec sub-optional:))))))
 (def (build-root) (build cli-spec program program []))
@@ -44,7 +46,7 @@
 ;; ---- groups. "arg" is required when the command says group:; the others are made by their arguments: at most one of them
 (def (required-group c) (get (Cmd-spec c) group:))
 (def (group-members c)
-  (let (l (keep (lambda (a) (member "arg" (Arg-groups a))) (Cmd-args c))) (if (null? l) (keep (lambda (a) (not (or (Arg-global? a) (eq? a help-arg)))) (Cmd-args c)) l)))
+  (let (l (keep (lambda (a) (member "arg" (Arg-groups a))) (Cmd-args c))) (if (null? l) (keep (lambda (a) (not (or (Arg-global? a) (eq? a help-arg) (equal? (Arg-id a) "json")))) (Cmd-args c)) l)))
 (def (exclusive-groups c a) (if (eq? (required-group c) 'any) [] (append (Arg-groups a) (if (and (eq? (required-group c) 'one) (null? (Arg-groups a)) (memq a (group-members c))) '("arg") []))))
 (def (direct-conflicts c a)
   (append (Arg-conflicts a)
@@ -277,6 +279,8 @@
   (let* ((next (loop argv 1 #f)) (_ (settle!))
          (path (if next (parse-level (build-sub c (car next)) (cdr next) table) [])))
     (validate c found (and next #t))
+    (when (and next (present "json"))   ; "pr view --json diff"
+      (let (sub (build-sub c (car next))) (unless (find-arg sub "json") (fail (str "the argument " (quoted invalid "--json") " cannot be used with the subcommand " (quoted invalid (caar next))) (usage sub)))))
     (for-each (lambda (a)
                 (let ((id (Arg-id a)) (f (present (Arg-id a))))
                   (unless (hash-get table id)

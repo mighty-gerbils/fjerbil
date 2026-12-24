@@ -1682,3 +1682,13 @@ own-help-release-edit-draft = Whether it's a draft, which only those who can wri
 own-help-release-edit-prerelease = Whether it's a prerelease, not ready for production
 own-help-completion-shell = The shell to make the script for
 own-help-repo-migrate-name = The name of the new repository, with its owner in front when that isn't you
+own-help-json = Print Forgejo's answer as JSON, for scripts
+own-help-cmd-api = Ask Forgejo's API anything, also what has no command here
+own-help-api-path = The address, such as /repos/OWNER/NAME/branches, with its ?query if it has one. {"{owner}"} and {"{repo}"} are filled in
+own-help-api-method = GET, POST, PUT, PATCH, DELETE or HEAD. By default GET, or POST when something is sent
+own-help-api-field = KEY=VALUE: a text to send, in the body or, with GET, in the query. Can be repeated
+own-help-api-json_field = KEY=JSON: the same for a value that isn't text: a number, true, null, a list, an object. Can be repeated
+own-help-api-input = A file to send as the body; - is standard input
+own-help-api-all = Every page of a list, as one
+own-help-api-include = Print the status and the headers of the answer too
+own-help-api-repo = The repository that {"{owner}"} and {"{repo}"} stand for, as [HOST/]OWNER/NAME, instead of the one here

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""json-output.py OURS: --json of every command that has it, on the test server (localhost:3118): standard output is JSON and nothing else, and of the right kind. No command of cli-spec.scm may be left out."""
+import sys, os, re, json, base64, urllib.request, subprocess, tempfile, time, concurrent.futures as cf
+OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; home = tempfile.mkdtemp(); R = f'json{int(time.time())}'; O = 'org' + R
+token = dict(l.split() for l in open('.out/tokens'))['drew']
+os.makedirs(f'{home}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+seen, bad, n = set(), 0, 0
+def run(line, inp=''):
+    return subprocess.run([OURS, *(a.replace('{R}', R).replace('{O}', O) for a in line.split(' '))], cwd=home, input=inp, capture_output=True, text=True, timeout=30,
+                          env={'HOME': home, 'PATH': os.environ['PATH'], 'FJ_FALLBACK_HOST': H})
+def check(line, want):   # want: a type, or a function of the answer
+    r = run(line + ' --json')
+    try: x = json.loads(r.stdout); ok = r.returncode == 0 and (isinstance(x, want) if isinstance(want, type) else want(x))
+    except Exception as e: ok = False
+    return line, ok, r
+def report(res):
+    global bad, n
+    line, ok, r = res; n += 1; seen.add(line)
+    if not ok: bad += 1; print('WRONG', line, r.returncode, r.stdout[:600], r.stderr[:600])
+def must(line, inp=''):
+    r = run(line, inp)
+    if r.returncode: sys.exit(f'{line}: {r.stdout}{r.stderr}')
+    return r.stdout
+def named(k, v): return lambda x: x[k] == v
+def some(k, v): return lambda x: any(y[k] == v for y in x)
+open(f'{home}/file.txt', 'w').write('hello')
+D = 'drew/{R}'; I = D + '#1'; P = D + '#2'
+# one after the other: these make what the rest looks at
+for line, want in [
+    ('repo create {R} -d Überraschung', named('description', 'Überraschung')),
+    (f'repo labels {D} create red ff0000 -d Rot', named('name', 'red')), (f'repo labels {D} edit red --name blue', named('name', 'blue')),
+    (f'issue create -r {D} First --body Text --no-template', named('number', 1)), (f'issue comment {I} Hello', named('body', 'Hello')),
+    (f'issue edit {I} title Second', named('title', 'Second')), (f'issue edit {I} body New', named('body', 'New')), (f'issue edit {I} comment 0 Changed', named('body', 'Changed')),
+    (f'issue assign {I} drew', lambda x: x['assignees'][0]['login'] == 'drew'), (f'issue unassign {I} drew', lambda x: not x['assignees']),
+    (f'milestone create -r {D} M1 --state open --description About', named('title', 'M1')), (f'milestone edit -r {D} M1 --state open', named('title', 'M1')), (f'issue edit {I} milestone M1', lambda x: x['milestone']['title'] == 'M1'),
+]: report(check(line, want))
+must(f'api /repos/drew/{R}/contents/a.txt -f content=aGk= -f message=one -f branch=main'); must(f'api /repos/drew/{R}/contents/b.txt -f content=aGk= -f message=two -f branch=main -f new_branch=topic')
+must(f'api /repos/drew/{R}/contents/.forgejo%2Fworkflows%2Fci.yml -f content=b246CiAgd29ya2Zsb3dfZGlzcGF0Y2g6CmpvYnM6CiAgYToKICAgIHJ1bnMtb246IHgKICAgIHN0ZXBzOgogICAgICAtIHJ1bjogZWNobwo= -f message=ci -f branch=main')
+must(f'api /repos/drew/{R}/wiki/new -f title=Home -f content_base64=aGk=')
+must(f'actions variables -r {D} create V v'); must(f'actions secrets -r {D} create S s')
+for line, want in [
+    (f'pr create -r {D} --head topic --base main PR --body Text', named('number', 2)), (f'pr comment {P} Hello', named('body', 'Hello')), (f'pr edit {P} title Second', named('title', 'Second')), (f'pr edit {P} body New', named('body', 'New')),
+    (f'pr edit {P} comment 0 Changed', named('body', 'Changed')), (f'pr assign -p {P} drew', dict), (f'pr edit {P} milestone M1', dict),
+    (f'tag create -r {D} t1', named('name', 't1')), (f'release create -r {D} v1 --create-tag --body Notes --attach file.txt', lambda x: x['assets'][0]['name'] == 'file.txt'), (f'release edit -r {D} v1 --body Changed', named('body', 'Changed')),
+    (f'release asset -r {D} create v1 file.txt other.txt', named('name', 'other.txt')), (f'actions dispatch -r {D} ci.yml main', lambda x: x['id'] > 0),
+    ('org create {O} -d About', named('name', O)), ('org edit {O} -d New', named('description', 'New')), ('org team create {O} team -r all', named('name', 'team')), ('org team edit {O} team -d New', named('description', 'New')),
+    ('org label add {O} red ff0000', named('name', 'red')), ('org label edit {O} red --new-name blue', named('name', 'blue')), ('org repo create {O} one', named('name', 'one')), ('repo fork {O}/one --name {R}fork', named('fork', True)),
+]: report(check(line, want))
+must(f'api /repos/drew/{R}/pulls/2/reviews -f body=Fine -f event=COMMENT'); must(f'issue depend add {I} {P}'); must('org team repo add {O} team one'); must('org team member add {O} team drew')
+def key():
+    f = f'{home}/k'; subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', f], check=True); q = urllib.request.Request(H + '/api/v1/user/keys', json.dumps({'title': R, 'key': open(f + '.pub').read()}).encode(), {'Content-Type': 'application/json', 'Authorization': 'Basic ' + base64.b64encode(b'drew:password1').decode()})   # Forgejo wants the password for this
+    return json.load(urllib.request.urlopen(q))['id']
+ID = key()
+reads = [(f'repo view {D}', named('full_name', f'drew/{R}')), (f'repo labels {D} view', some('name', 'blue')), (f'issue search -r {D}', some('title', 'Second')), (f'issue search -r {D} --all', list), (f'issue search -r {D} nothing', lambda x: x == []),
+    (f'issue view {I}', named('number', 1)), (f'issue view {I} body', named('body', 'New')), (f'issue view {I} comment 0', named('body', 'Changed')), (f'issue view {I} comments', some('body', 'Changed')), (f'issue view {I} assignees', lambda x: x == []),
+    (f'issue templates -r {D}', lambda x: x == []), (f'issue depend list {I}', some('number', 2)), (f'issue block list {P}', some('number', 1)),
+    (f'pr search -r {D}', some('number', 2)), (f'pr view {P}', named('number', 2)), (f'pr view {P} body', dict), (f'pr view {P} comment 0', dict), (f'pr view {P} comments', list), (f'pr view {P} labels', list), (f'pr view {P} assignees', some('login', 'drew')),
+    (f'pr view {P} files', some('filename', 'b.txt')), (f'pr view {P} commits', lambda x: x[0]['commit']['message'].startswith('two')), (f'pr status {P}', lambda x: x['pull_request']['number'] == 2 and x['statuses'] == []), (f'pr status {P} --wait', dict),
+    (f'pr depend list -p {P}', list), (f'pr block list -p {P}', list), (f'pr review {P} list', lambda x: x[0]['body'] == 'Fine' and 'comments' not in x[0]), (f'pr review {P} list --comments', lambda x: x[0]['comments'] == []),
+    (f'milestone search -r {D}', some('title', 'M1')), (f'milestone view -r {D} M1', named('title', 'M1')), (f'wiki -r {D} contents', some('title', 'Home')), (f'wiki -r {D} view Home', named('content_base64', 'aGk=')),
+    (f'actions -r {D} tasks', list), (f'actions variables -r {D} list', some('name', 'V')), (f'actions secrets -r {D} list', some('name', 'S')), ('whoami', named('login', 'drew')), ('auth list', lambda x: x == ['localhost:3118']),
+    (f'release list -r {D}', some('name', 'v1')), (f'release view -r {D} v1', lambda x: len(x['assets']) == 2), (f'tag list -r {D}', some('name', 't1')), (f'tag view -r {D} t1', named('name', 't1')),
+    ('user search drew', some('login', 'drew')), ('user search drew --page 9', lambda x: x == []), ('user view', named('login', 'drew')), ('user view bob', named('login', 'bob')), ('user following', list), ('user followers', list), ('user repos', some('name', R)), ('user repos --page 99', lambda x: x == []),
+    ('user orgs', some('name', O)), ('user activity', list), ('user key list', list), (f'user key view {ID}', named('id', ID)), ('user gpg list', lambda x: x == []),
+    ('org list', list), ('org view {O}', named('name', O)), ('org activity {O}', list), ('org members {O}', some('login', 'drew')), ('org team list {O}', some('name', 'team')), ('org team view {O} team', dict), ('org team repo list {O} team', some('name', 'one')),
+    ('org team member list {O} team', some('login', 'drew')), ('org label list {O}', some('name', 'blue')), ('org repo list {O}', some('name', 'one')), ('version', lambda x: x['fj'] == '0.7.0')]
+with cf.ThreadPoolExecutor(6) as ex:
+    for res in ex.map(lambda c: check(*c), reads): report(res)
+for line, want in [(f'pr unassign -p {P} drew', dict), (f'pr close {P}', named('state', 'closed')), (f'issue close {I}', named('state', 'closed'))]: report(check(line, want))
+git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_output=True, env={'HOME': home, 'PATH': os.environ['PATH']})
+git('clone', '-q', H.replace('//', f'//drew:{token}@') + f'/drew/{R}', 'w'); git('-C', 'w', 'checkout', '-qb', 'agit'); open(f'{home}/w/c.txt', 'w').write('c'); git('-C', 'w', 'add', '.'); git('-C', 'w', '-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-qm', 'three')
+report(check('-C w pr create Agit --agit --body Text', named('title', 'Agit')))
+# nothing on standard output when it fails, and --json where there is none
+r = run('repo view drew/none --json'); n += 1
+if r.stdout or r.returncode != 1 or 'not found' not in r.stderr: bad += 1; print('WRONG not found', r)
+r = run(f'pr view {P} --json diff'); n += 1
+if r.stdout or r.returncode != 2: bad += 1; print('WRONG diff', r)
+# all of them?
+have = {l for l in subprocess.run([sys.executable, 'tools/manual.py', '--names', OURS], capture_output=True, text=True).stdout.split('\n') if l.endswith(' --json')}
+for c in sorted(have):
+    words = c.split(' ')[:-1]
+    if not any(re.match(' .*'.join(map(re.escape, words)) + r'( |$)', s) and s.split(' ')[0] == words[0] for s in seen) and words != ['user', 'gpg', 'view']: bad += 1; print('NOT TESTED', c)
+print(f'json: {n - bad} of {n} right, {len(have)} commands have it'); sys.exit(bool(bad))

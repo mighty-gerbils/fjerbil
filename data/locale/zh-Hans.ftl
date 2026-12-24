@@ -1426,3 +1426,13 @@ own-help-release-edit-draft = 是否为草稿（只有对仓库有写入权限�
 own-help-release-edit-prerelease = 是否为预发布，即尚不适合生产环境
 own-help-completion-shell = 要为其生成脚本的 shell
 own-help-repo-migrate-name = 新仓库的名称；如果所有者不是你，请在前面加上所有者
+own-help-json = 以 JSON 输出 Forgejo 的回答，供脚本使用
+own-help-cmd-api = 向 Forgejo 的 API 发送任意请求，包括这里没有对应命令的请求
+own-help-api-path = 地址，例如 /repos/OWNER/NAME/branches，可带 ?query。{"{owner}"} 和 {"{repo}"} 会自动填入
+own-help-api-method = GET、POST、PUT、PATCH、DELETE 或 HEAD。默认为 GET；有内容要发送时为 POST
+own-help-api-field = KEY=VALUE：要发送的文本，放在请求正文中；使用 GET 时放在查询中。可重复
+own-help-api-json_field = KEY=JSON：同上，用于非文本的值：数字、true、null、列表、对象。可重复
+own-help-api-input = 作为请求正文发送的文件；- 表示标准输入
+own-help-api-all = 列表的所有页，合并为一个
+own-help-api-include = 同时输出回答的状态和头部
+own-help-api-repo = {"{owner}"} 和 {"{repo}"} 所指的仓库，格式为 [HOST/]OWNER/NAME，而不是当前目录的仓库

@@ -79,6 +79,31 @@ Many commands for pull requests need no number: they take the pull request of th
 
 Where a command needs a text and none is given, your editor opens: that of git's setting `core.editor`, or `EDITOR`. A text can also come from a file, with `--body-file`; `-` is standard input.
 
+## SCRIPTS AND JSON
+
+*Not in fj.* Two things help scripts: `--json`, and [`api`](#api).
+
+With `--json` a command prints what Forgejo answered as JSON, and nothing else, on standard output. Messages and questions go to standard error. Commands that show something have it, and so do those that make or change something: they give the new state.
+
+    fjerb issue search --all --json | jq -r '.[] | "\(.number) \(.title)"'
+    n=$(fjerb pr create --autofill --json | jq .number)
+    fjerb pr status 12 --wait --json | jq -r '.statuses[] | select(.status != "success") | .context'
+
+What the fields are called is up to Forgejo: its API is described at `/api/swagger` on each server. A list is a list, also when there is nothing in it, and pages work as they do without `--json`. Three have a form of their own: `pr status` gives an object with `pull_request` and `statuses`, `pr review list --comments` puts the comments of each review in `comments`, and `version` gives `version`, `fj` and `user_agent`.
+
+For everything that has no command there is `fjerb api`. It signs in as the other commands do:
+
+    fjerb api '/repos/{owner}/{repo}/branches' --all
+    fjerb api '/repos/{owner}/{repo}/branches' -f new_branch_name=fix -f old_ref_name=main
+    fjerb api '/repos/{owner}/{repo}/topics' -X PUT -j 'topics=["scheme","git"]'
+    fjerb api /notifications/new
+
+The answer comes out to the byte as the server sent it; only on a terminal, and with `--all`, JSON is laid out anew. When the server says no, its answer still goes to standard output, the reason to standard error, and the exit status is 1.
+
+`--all` asks for page after page, 50 things at a time unless the address says `limit=`, and gives one list. When a page is an object with a list in it, it gives such an object with the whole list.
+
+The token goes only to the host it belongs to, also when the server refers to another one.
+
 ## COMMANDS
 
 What `[OPTIONS]` stands for is listed with each command, without those for all of them.
@@ -119,6 +144,8 @@ Create a new repository.
 
     [possible values: true, false]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### repo fork
 
 Fork a repository onto your account.
@@ -132,6 +159,8 @@ Fork a repository onto your account.
 :   A name for the fork, instead of the same one
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### repo migrate
 
@@ -186,6 +215,8 @@ View a repo's info.
 :   The repository, as [HOST/]OWNER/NAME
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### repo readme
 
@@ -328,6 +359,8 @@ Show a repo's labels.
 `-a, --archived`
 :   Show archived labels
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### repo labels create
 
 Create a new label.
@@ -348,6 +381,8 @@ Create a new label.
 
 `-a, --archived`
 :   Create an archived label
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### repo labels delete
 
@@ -381,6 +416,8 @@ Edit a label.
 
 `-a, --archived <ARCHIVED>`
 :   New archived status [possible values: true, false]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### repo edit
 
@@ -598,6 +635,8 @@ Create a new issue on a repo.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue edit
 
 Edit an issue.
@@ -622,6 +661,8 @@ Edit an issue's title.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue edit body
 
 Edit an issue's text content.
@@ -632,6 +673,8 @@ Edit an issue's text content.
 :   The new text. Without it, your editor opens
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue edit comment
 
@@ -646,6 +689,8 @@ Edit a comment on an issue.
 :   The new text. Without it, your editor opens
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue edit labels
 
@@ -675,6 +720,8 @@ Edit an issue's milestone.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue comment
 
 Add a comment on an issue.
@@ -694,6 +741,8 @@ Add a comment on an issue.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue assign
 
 Assign users to an issue.
@@ -707,6 +756,8 @@ Assign users to an issue.
 :   The usernames of the users to assign to this issue
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue unassign
 
@@ -722,6 +773,8 @@ Unassign users from an issue.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue close
 
 Close an issue.
@@ -735,6 +788,8 @@ Close an issue.
 :   A comment to leave on the issue before closing it
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue search
 
@@ -771,6 +826,8 @@ Search for an issue in a repo.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue view
 
 View an issue's info.
@@ -784,6 +841,8 @@ Commands: `body`, `comment`, `comments`, `assignees`.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue view body
 
 View an issue's title and body. The default.
@@ -791,6 +850,8 @@ View an issue's title and body. The default.
 `fjerb issue view <ID> body [OPTIONS]`
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue view comment
 
@@ -803,6 +864,8 @@ View a specific comment.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue view comments
 
 List every comment.
@@ -811,6 +874,8 @@ List every comment.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue view assignees
 
 List the users assigned to this issue.
@@ -818,6 +883,8 @@ List the users assigned to this issue.
 `fjerb issue view <ID> assignees [OPTIONS]`
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue templates
 
@@ -829,6 +896,8 @@ List the issue templates in a repo.
 :   The repo to view the templates of
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue browse
 
@@ -890,6 +959,8 @@ List dependencies.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue block
 
 Manage issues this issue blocks.
@@ -939,6 +1010,8 @@ List blockers.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ## pr
 
 Pull requests.
@@ -979,6 +1052,8 @@ Search a repository's pull requests.
 
 `-m, --milestones <MILESTONES>`
 :   Comma-separated list of milestones to filter by
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr create
 
@@ -1022,6 +1097,8 @@ Create a new pull request.
 `--milestone <MILESTONE>`
 :   Add this PR to the given milestone
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr view
 
 View the contents of a pull request.
@@ -1033,11 +1110,15 @@ Commands: `body`, `comment`, `comments`, `labels`, `assignees`, `diff`, `files`,
 `[ID]`
 :   The pull request to view
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr view body
 
 View the title and body of a pull request.
 
 `fjerb pr view body [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr view comment
 
@@ -1048,11 +1129,15 @@ View a comment on a pull request.
 `<IDX>`
 :   The index of the comment to view, 0-indexed
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr view comments
 
 View all comments on a pull request.
 
 `fjerb pr view comments [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr view labels
 
@@ -1060,11 +1145,15 @@ View the labels applied to a pull request.
 
 `fjerb pr view labels [OPTIONS]`
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr view assignees
 
 List the users assigned to this pull request.
 
 `fjerb pr view assignees [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr view diff
 
@@ -1084,6 +1173,8 @@ View the files changed in a pull request.
 
 `fjerb pr view files [OPTIONS]`
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr view commits
 
 View the commits in a pull request.
@@ -1092,6 +1183,8 @@ View the commits in a pull request.
 
 `-o, --oneline`
 :   View one commit per line
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr status
 
@@ -1104,6 +1197,8 @@ View the mergability and CI status of a pull request.
 
 `--wait`
 :   Wait for all checks to finish before exiting
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr checkout
 
@@ -1146,6 +1241,8 @@ Add a comment on a pull request.
 `--body-file <BODY_FILE>`
 :   The file to read the text content of the comment from
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr assign
 
 Assign users to a pull request.
@@ -1158,6 +1255,8 @@ Assign users to a pull request.
 `-p, --pr <PR>`
 :   The pull request, instead of the one of the branch that is checked out
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr unassign
 
 Unassign users from a pull request.
@@ -1169,6 +1268,8 @@ Unassign users from a pull request.
 
 `-p, --pr <PR>`
 :   The pull request, instead of the one of the branch that is checked out
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr depend
 
@@ -1211,6 +1312,8 @@ List dependencies.
 `-p, --pr <PR>`
 :   The pull request whose dependencies to list
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr block
 
 Manage issues this pull request blocks.
@@ -1252,6 +1355,8 @@ List blockers.
 `-p, --pr <PR>`
 :   The pull request whose blockers to list
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr edit
 
 Edit the contents of a pull request.
@@ -1274,6 +1379,8 @@ Edit the title.
 
     Leaving this out will open the current title in your editor.
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr edit body
 
 Edit the text body.
@@ -1284,6 +1391,8 @@ Edit the text body.
 :   New PR body
 
     Leaving this out will open the current body in your editor.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr edit comment
 
@@ -1298,6 +1407,8 @@ Edit a comment.
 :   New comment body
 
     Leaving this out will open the current body in your editor.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr edit labels
 
@@ -1323,6 +1434,8 @@ Edit a PR's milestone.
 `-u, --unset`
 :   Take it out of its milestone
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr close
 
 Close a pull request, without merging.
@@ -1336,6 +1449,8 @@ Close a pull request, without merging.
 :   A comment to add before closing
 
     Adding without an argument will open your editor
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr merge
 
@@ -1390,6 +1505,8 @@ List reviews on a pull request.
 `-a, --all`
 :   Include all reviews, including stale and dismissed ones
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr review request
 
 Request reviewer on a pull request.
@@ -1424,6 +1541,8 @@ Search for milestones.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### milestone create
 
 Create a new milestone.
@@ -1441,6 +1560,8 @@ Create a new milestone.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### milestone view
 
 View a milestone.
@@ -1451,6 +1572,8 @@ View a milestone.
 :   Title or ID of the milestone to view
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### milestone edit
 
@@ -1471,6 +1594,8 @@ Edit a milestone.
 :   New title for the milestone
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### milestone delete
 
@@ -1499,6 +1624,8 @@ List the pages.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### wiki view
 
 Show a page.
@@ -1509,6 +1636,8 @@ Show a page.
 :   The name of the page
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### wiki clone
 
@@ -1557,6 +1686,8 @@ List the tasks on a repo.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### actions variables
 
 List and manage variables.
@@ -1577,6 +1708,8 @@ List variables.
 :   Also print owner_id and repo_id
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### actions variables create
 
@@ -1624,6 +1757,8 @@ List secrets.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### actions secrets create
 
 Create a new actions secret.
@@ -1666,6 +1801,8 @@ Dispatch a workflow.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ## whoami
 
 Say who is signed in, and where.
@@ -1673,6 +1810,8 @@ Say who is signed in, and where.
 `fjerb whoami [OPTIONS]`
 
 Also `-r, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ## auth
 
@@ -1718,6 +1857,8 @@ Enable or disable using SSH by default for certain instances.
 List all instances you're currently logged into.
 
 `fjerb auth list [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ## release
 
@@ -1765,6 +1906,8 @@ Create a new release.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### release edit
 
 Edit a release's info.
@@ -1797,6 +1940,8 @@ Edit a release's info.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### release delete
 
 Delete a release.
@@ -1825,6 +1970,8 @@ List all the releases on a repo.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### release view
 
 View a release's info.
@@ -1838,6 +1985,8 @@ View a release's info.
 :   The name is that of the tag
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### release browse
 
@@ -1876,6 +2025,8 @@ Create a new attachment on a release.
 :   A name for it, instead of the file's own
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### release asset delete
 
@@ -1935,6 +2086,8 @@ Create a new tag.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### tag delete
 
 Delete a tag.
@@ -1957,6 +2110,8 @@ List all the tags on a repo.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### tag view
 
 View a tag's info.
@@ -1967,6 +2122,8 @@ View a tag's info.
 :   The name of the tag
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ## user
 
@@ -1988,6 +2145,8 @@ Search for a user by username.
 `-p, --page <PAGE>`
 :   Which page of the results
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user view
 
 View a user's profile page.
@@ -1998,6 +2157,8 @@ View a user's profile page.
 :   The name of the user to view
 
     Omit to view your own page.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### user browse
 
@@ -2039,6 +2200,8 @@ List everyone a user's follows.
 
     Omit to view your own follows.
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user followers
 
 List a user's followers.
@@ -2049,6 +2212,8 @@ List a user's followers.
 :   The name of the user whose followers to list
 
     Omit to view your own followers.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### user block
 
@@ -2092,6 +2257,8 @@ List a user's repositories.
 
     [default: 1]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user orgs
 
 List the organizations a user is a member of.
@@ -2103,6 +2270,8 @@ List the organizations a user is a member of.
 
     Omit to view your own orgs.
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user activity
 
 List a user's recent activity.
@@ -2113,6 +2282,8 @@ List a user's recent activity.
 :   The name of the user to view org membership of
 
     Omit to view your own orgs.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### user edit
 
@@ -2220,6 +2391,8 @@ List your SSH keys.
 `-v, --verbose`
 :   Show detailed information about every key
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user key view
 
 View an SSH key.
@@ -2228,6 +2401,8 @@ View an SSH key.
 
 `<ID>`
 :   The ID of the key to view as shown in `user key list`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### user key delete
 
@@ -2273,6 +2448,8 @@ List your GPG keys.
 `-v, --verbose`
 :   Show detailed information about every key
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user gpg view
 
 View a GPG key.
@@ -2281,6 +2458,8 @@ View a GPG key.
 
 `<ID>`
 :   The ID of the GPG key to view as shown in `user gpg list`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### user gpg delete
 
@@ -2335,6 +2514,8 @@ List all organizations.
 `-o, --only-member-of`
 :   Only list organizations you are a member of
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org view
 
 View info about an organization.
@@ -2343,6 +2524,8 @@ View info about an organization.
 
 `<NAME>`
 :   The name of the organization to view
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org create
 
@@ -2386,6 +2569,8 @@ Create a new organization.
 
     [possible values: true, false]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org edit
 
 Edit an organization's information.
@@ -2426,6 +2611,8 @@ Edit an organization's information.
 
     [possible values: true, false]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org activity
 
 Edit an organization's information.
@@ -2434,6 +2621,8 @@ Edit an organization's information.
 
 `<NAME>`
 :   The name of the organization to edit
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org members
 
@@ -2446,6 +2635,8 @@ List the members of an organization.
 
 `-p, --page <PAGE>`
 :   Which page of the results to view [default: 1]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org visibility
 
@@ -2476,6 +2667,8 @@ View all the teams in an organization.
 `<ORG>`
 :   The name of the organization to list the teams in
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org team view
 
 View info about a single team.
@@ -2490,6 +2683,8 @@ View info about a single team.
 
 `-p, --list-permissions`
 :   Also what the team may do
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org team create
 
@@ -2552,6 +2747,8 @@ Create a new team.
     - packages
 
     Alternatively, you can use `all` to allow every read+write permission
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org team edit
 
@@ -2622,6 +2819,8 @@ Edit a team's information and permissions.
 
     Alternatively, you can use `all` to allow every read+write permission
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org team delete
 
 Delete a team from an organization Note that this does NOT delete the repos the team has!
@@ -2656,6 +2855,8 @@ List all the repos this team can access.
 
 `-p, --page <PAGE>`
 :   Which page of the results to view [default: 1]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org team repo add
 
@@ -2710,6 +2911,8 @@ List all the members of a team.
 `-p, --page <PAGE>`
 :   Which page of the results to view [default: 1]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org team member add
 
 Add someone to a team.
@@ -2757,6 +2960,8 @@ List all the issue labels an organization uses.
 `<ORG>`
 :   The name of the organization to list the labels of
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org label add
 
 Add a new issue label to an organization.
@@ -2777,6 +2982,8 @@ Add a new issue label to an organization.
 
 `-e, --exclusive`
 :   If this label is named `{scope}/{name}`, make it exclusive with other labels with the same scope
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org label edit
 
@@ -2804,6 +3011,8 @@ Edit an issue label an organization uses.
 
 `-a, --archived <ARCHIVED>`
 :   Set whether this label is archived [possible values: true, false]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org label rm
 
@@ -2837,6 +3046,8 @@ List all the repos owned by this organization.
 `-p, --page <PAGE>`
 :   Which page of the results to view [default: 1]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org repo create
 
 Create a new repository in this organization.
@@ -2868,6 +3079,40 @@ Create a new repository in this organization.
 
     [possible values: true, false]
 
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+## api
+
+*Not in fj.* Ask Forgejo's API anything, also what has no command here.
+
+`fjerb api [OPTIONS] <PATH>`
+
+`<PATH>`
+:   The address, such as /repos/OWNER/NAME/branches, with its ?query if it has one. {owner} and {repo} are filled in
+
+`-X, --method <METHOD>`
+:   GET, POST, PUT, PATCH, DELETE or HEAD. By default GET, or POST when something is sent
+
+`-f, --field <FIELD>`
+:   KEY=VALUE: a text to send, in the body or, with GET, in the query. Can be repeated
+
+`-j, --json-field <JSON_FIELD>`
+:   KEY=JSON: the same for a value that isn't text: a number, true, null, a list, an object. Can be repeated
+
+`--input <INPUT>`
+:   A file to send as the body; - is standard input
+
+`-a, --all`
+:   Every page of a list, as one
+
+`-i, --include`
+:   Print the status and the headers of the answer too
+
+`-r, --repo <REPO>`
+:   The repository that {owner} and {repo} stand for, as [HOST/]OWNER/NAME, instead of the one here
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
 ## version
 
 Print the version.
@@ -2876,6 +3121,8 @@ Print the version.
 
 `-v, --verbose`
 :   Also how it was built, and what it calls itself to servers
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ## completion
 
