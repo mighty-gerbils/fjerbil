@@ -4,7 +4,7 @@
 
 - **The same commands.** Every command and option of `fj` 0.7.0, with the same help, output, errors and exit codes, in English, German and Chinese.
 - **The same files.** It reads and writes `fj`'s own `keys.json` and `client_ids`: if you are signed in with `fj`, you are with `fjerb`. A program or link named `fj` calls itself `fj`.
-- **One file.** A static program for Linux on x86-64 that needs no libraries. `git` does the git work, `ssh` and `gpg` are used by the commands that need them.
+- **One file.** A static program for Linux on x86-64 that needs no libraries. It does the git work itself, so `git` needn't be installed. `ssh` and `gpg` are used by the commands that need them.
 - **Checked against the original.** The tests do the same things with the real `fj` and with this one, each on its own Forgejo, and compare every answer.
 
 ## Build
@@ -32,8 +32,9 @@ Better, on purpose:
 - The editor always gets the text. `fj` now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
 - No `Location: src/….rs` under errors.
+- `fj` needs the program `git` for a password over HTTPS. This asks git's credential helpers itself.
 
-Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and what `git` says when it fails (`fj` has libgit2, this runs `git`). `~/.ssh/config` therefore counts in full when cloning.
+Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and git work that fails (`fj` has libgit2, this has `:std/git`). For SSH addresses this runs `ssh`, so `~/.ssh/config` counts in full.
 
 `fj`'s other quirks are kept for now. `fjerb version` says 0.7.0, the version it does the work of.
 

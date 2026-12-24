@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 R="podman exec -w $PWD fjerbil-real"
 E="podman exec -w /tmp fjerbil-real sh"   # not in here: this repository has a remote
-podman container exists fjerbil-real || podman run -d --name fjerbil-real --network host --security-opt label=disable -v "$PWD:$PWD" -v "$HOME/.cache/fjerbil-scratch:$HOME/.cache/fjerbil-scratch" -w "$PWD" localhost/fjerbil-test sleep infinity >/dev/null
+podman container exists fjerbil-real || podman run -d --name fjerbil-real --init --network host --security-opt label=disable -v "$PWD:$PWD" -v "$HOME/.cache/fjerbil-scratch:$HOME/.cache/fjerbil-scratch" -w "$PWD" localhost/fjerbil-test sleep infinity >/dev/null
 [ -f .out/helps-real.json ] || $R python3 test/helps.py fj .out/helps-real.json
 [ -f .out/errors-real.txt ] || $E "$PWD/test/cli-errors.sh" fj > .out/errors-real.txt 2>&1
 $R python3 test/helps.py "$(test/as-fj.sh)" .out/helps-ours.json &

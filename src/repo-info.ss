@@ -43,7 +43,7 @@
 (def (find-remote! config name) (or (remote-url config name) (fail! (str "remote '" name "' does not exist; class=Config (7); code=NotFound (-3)"))))
 (def (instance-of url) (let-values (((u o n) (strip-repo-name (parse-remote-url url)))) (deref-alias keys u)))
 (def (choose-remote g config given host)
-  (def names (remotes config))
+  (def names (remotes g))
   (or given
       (and (= (length names) 1) (car names))
       (let (r (upstream-remote config (head g)))

@@ -8,8 +8,9 @@ A port of `fj` 0.7.0 (Rust). First it does exactly what `fj` does, new things co
 - `src/endpoints.scm`: the API's addresses (made by `tools/endpoints-from-rust.py` from forgejo-api 0.12; `repo_get_release_attachment` was added by hand, the script misses it). `src/api.ss`: asks them. `src/repo-info.ss`: which forge, which repository, who asks: `(ask r 'endpoint arg … body: query: page: limit:)`, `ask-all`, `hit` (by address, without a repository), `(opt "name")` for an option.
 - `src/messages.ss` holds `data/locale/*.ftl`, fj's own texts; `src/ftl.ss` is Fluent. `(say "issue-create-success" 'number n)` prints `msg-issue-create-success`. `src/date.ss`: dates as ICU writes them.
 - `src/fail.ss`: errors, written like eyre: `fail!`, `need`, `bail`, `rescue`.
-- `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: finds and reads repositories itself, runs `git` for the rest. `src/keys.ss`, `client-ids.ss`: who is signed in. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
+- `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: a thin layer over `:std/git`, whose errors it turns into ours; the program `git` is never run. `src/keys.ss`, `client-ids.ss`: who is signed in. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
 - `src/cmd-*.ss`: the commands. `src/main.ss`: which file has which group.
+- `vendor/std/`: `:std/git`, a copy of what is meant for Gerbil's own library (its page is `src/std/git.md` there). Change it in a Gerbil checkout, then `tools/vendor.sh CHECKOUT`. `tools/build.sh` builds it first, unless Gerbil has it already.
 - `src/sys.ss`: C. Standard input is read here, never through Gambit's console port: on an empty, closed pipe that hangs.
 
 ## Working on it
@@ -27,5 +28,5 @@ They run ours through a link named `fj` (`test/as-fj.sh`), so the outputs can be
 The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host network); it needs the image `localhost/fj:0.7.0`.
 
 - `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
-- `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step; `-f` starts from new servers, `--pty` gives them a terminal. 20 seconds. What still differs is in the README, or is a random id, or the server being a moment late.
+- `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step, ours without a `git` in its PATH; `-f` starts from new servers, `--pty` gives them a terminal. 20 seconds. What still differs is in the README, or is a random id, or the server being a moment late.
 - `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.

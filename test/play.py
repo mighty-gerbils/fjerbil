@@ -7,6 +7,13 @@ a = sys.argv[1:]; tty = '--pty' in a; lang = a[a.index('--lang') + 1] if '--lang
 a = [x for i, x in enumerate(a) if x not in ('--pty', '--lang') and (i == 0 or a[i - 1] != '--lang')]
 FJ, PORT, files = a[0], a[1], a[2:]
 tokens = dict(l.split() for l in open('.out/tokens'))
+# ours may not need git: it isn't there for it, only for the lines with $. The real fj asks `git credential` for passwords
+nogit = tempfile.mkdtemp(prefix='fj-path-')
+for d in reversed(os.environ['PATH'].split(':')):
+    for n in os.listdir(d) if os.path.isdir(d) else []:
+        if not n.startswith('git'):
+            if os.path.lexists(f'{nogit}/{n}'): os.remove(f'{nogit}/{n}')
+            os.symlink(f'{d}/{n}', f'{nogit}/{n}')
 def clean(s, home):
     s = s.replace(home, 'HOME').replace(PORT, 'PORT').replace(str(int(PORT) + 10), 'SSHPORT').replace(FJ, 'fj')
     s = re.sub(r'\n+Location:\n    [^\n]*', '', s)
@@ -44,6 +51,7 @@ def play(f):
     open(home + '/.gitconfig', 'w').write('[user]\nname=Drew\nemail=drew@example.com\n[init]\ndefaultBranch=main\n[advice]\ndetachedHead=false\n[credential]\nhelper=store\n')
     open(home + '/.git-credentials', 'w').write(''.join(f'http://{u}:{t}@localhost%3a{PORT}\n' for u, t in tokens.items()))
     env = {'HOME': home, 'PATH': home + '/bin:' + os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'EDITOR': home + '/bin/ed', 'FJ_FALLBACK_HOST': f'http://localhost:{PORT}/', 'GIT_AUTHOR_DATE': '2025-03-04T05:06:07Z', 'GIT_COMMITTER_DATE': '2025-03-04T05:06:07Z', 'GIT_TERMINAL_PROMPT': '0', 'GIT_SSH_COMMAND': f'ssh -i {home}/.ssh/id_ed25519 -o UserKnownHostsFile={home}/.ssh/known_hosts'}
+    fj_env = dict(env, PATH=home + '/bin:' + (os.environ['PATH'] if FJ == 'fj' else nogit))
     def sign(u): open(home + '/.local/share/forgejo-cli/keys.json', 'w').write(json.dumps({'hosts': {f'localhost:{PORT}': {'type': 'Application', 'token': tokens[u]}} if u != '-' else {}, 'aliases': {}, 'default_ssh': []}))
     sign('drew'); out = []; inp = ''
     for line in open(f).read().split('\n'):
@@ -57,9 +65,9 @@ def play(f):
         elif line.startswith('E '): open(home + '/ed-text', 'w').write(line[2:].replace('\\n', '\n'))
         else:
             cmd = [FJ] + shlex.split(line); t = time.time()
-            if tty: code, text = on_pty(cmd, env, work, inp); out.append(text)
+            if tty: code, text = on_pty(cmd, fj_env, work, inp); out.append(text)
             else:
-                try: r = subprocess.run(cmd, cwd=work, env=env, input=inp.encode(), capture_output=True, timeout=40)
+                try: r = subprocess.run(cmd, cwd=work, env=fj_env, input=inp.encode(), capture_output=True, timeout=40)
                 except subprocess.TimeoutExpired: out.append('TIMEOUT'); continue
                 code = r.returncode; e = r.stderr.decode('utf8', 'replace'); out.append(r.stdout.decode('utf8', 'replace') + (('--- err\n' + e) if e else ''))
             if time.time() - t > 3: print(f'slow: {time.time() - t:.1f} s: {line}', file=sys.stderr)
@@ -70,3 +78,4 @@ def play(f):
     r = clean('\n'.join(out) + '\n', home); shutil.rmtree(home, ignore_errors=True); return r
 with cf.ThreadPoolExecutor(8) as ex:
     for f, r in zip(files, ex.map(play, files)): print(f'===== {os.path.basename(f)}\n{r}', end='')
+shutil.rmtree(nogit)
