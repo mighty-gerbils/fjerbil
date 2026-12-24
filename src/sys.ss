@@ -25,6 +25,7 @@
 (def (stdin-all) (utf8->string (read-stdin #f)))
 
 ;; ---- our name. Started as fj, by a link of that name, it speaks of itself as fj, so that the tests can compare every word
+(def our-version "0.8.0")
 (def program
   (let* ((path (car (command-line))) (n (string-length path)))
     (if (and (>= n 2) (string=? (substring path (- n 2) n) "fj") (or (= n 2) (char=? (string-ref path (- n 3)) #\/))) "fj" "fjerb")))

@@ -11,13 +11,13 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 - `src/messages.ss` holds `data/locale/*.ftl`, fj's own texts; `src/ftl.ss` is Fluent. `(say "issue-create-success" 'number n)` prints `msg-issue-create-success`. `src/date.ss`: dates as ICU writes them.
 - `src/fail.ss`: errors, written like eyre: `fail!`, `need`, `bail`, `rescue`.
 - `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: a thin layer over `:std/git`, whose errors it turns into ours; the program `git` is never run. `src/keys.ss`, `client-ids.ss`: who is signed in. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
-- `src/cmd-*.ss`: the commands. `src/main.ss`: which file has which group.
+- `src/cmd-*.ss`: the commands. Our version is `our-version` in `src/sys.ss`; the manual names it too. `src/main.ss`: which file has which group.
 - `vendor/std/`: `:std/git`, a copy of what is meant for Gerbil's own library (its page is `src/std/git.md` there). Change it in a Gerbil checkout, then `tools/vendor.sh CHECKOUT`. `tools/build.sh` builds it first, unless Gerbil has it already.
 - `src/sys.ss`: C. Standard input is read here, never through Gambit's console port: on an empty, closed pipe that hangs.
 
 ## Working on it
 
-- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time.
+- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. It works around two faults of Gerbil's in the container: `fix_client` (headers sent twice) and, for `small`, a helper defined twice. Take them out when Gerbil has the fixes.
 - Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fjerb test/play.sh -f`. After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
 - Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
 - A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
@@ -31,4 +31,4 @@ The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host n
 
 - `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
 - `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step, ours without a `git` in its PATH; `-f` starts from new servers, `--pty` gives them a terminal. `--lang` needs `--pty`: without a terminal `fj` always speaks English. 20 seconds. What still differs is in the manual (Differences from fj), or is a random id, or the server being a moment late.
-- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.
+- `test/cli.sh`: 204 help pages and 75 wrong command lines. `test/completions.sh`: the completion scripts. `test/tasks.py OURS`: lists of Actions tasks from a made-up server. `test/web-page.py OURS`: the warning when a download is a web page. `test/headers.py OURS`: the name and headers that a server gets. `test/login.py FJ PORT`: signing in with a browser, one program at a time (both listen on port 26218). `test/yaml/check.sh`: YAML beside Python's.

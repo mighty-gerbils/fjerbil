@@ -1,5 +1,5 @@
 ;;; api.ss: asks Forgejo. (hit api 'issue_get_issue owner name 3) gives the answer, or fails with what fj would say.
-(import :std/net/http/client :std/net/ssl (only-in :std/net/url as-url) ./text ./fail ./url ./json)
+(import ./sys :std/net/http/client :std/net/ssl (only-in :std/net/url as-url) ./text ./fail ./url ./json)
 (export make-Api Api-url Api-token hit hit/total hit-all fetch header user-agent query-string write-u8vector)
 
 (defsyntax (include-datum stx)
@@ -8,7 +8,7 @@
                 (with-syntax ((x (datum->syntax #'path (call-with-input-file path read)))) #'(quote x))))))
 (def endpoints (let (h (make-hash-table-eq)) (for-each (lambda (e) (hash-put! h (car e) (cdr e))) (include-datum "endpoints.scm")) h))
 (defstruct Api (url token))
-(def user-agent "forgejo-cli/0.7.0 (https://codeberg.org/forgejo-contrib/forgejo-cli/)")
+(def user-agent (string-append "fjerb/" our-version " (https://git.cons.io/mighty-gerbils/fjerbil)"))
 
 ;; ---- certificates: a static OpenSSL knows only its own directory, each system has its own
 (def ca-files '("/etc/ssl/certs/ca-certificates.crt" "/etc/pki/tls/certs/ca-bundle.crt" "/etc/ssl/ca-bundle.pem" "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem" "/etc/ssl/cert.pem"))
