@@ -69,7 +69,7 @@ reads = [(f'repo view {D}', named('full_name', f'drew/{R}')), (f'repo labels {D}
     ('org team member list {O} team', some('login', 'drew')), ('org label list {O}', some('name', 'blue')), ('org repo list {O}', some('name', 'one')), ('version', lambda x: x['fj'] == '0.7.0')]
 with cf.ThreadPoolExecutor(6) as ex:
     for res in ex.map(lambda c: check(*c), reads): report(res)
-for line, want in [(f'pr unassign -p {P} drew', dict), (f'pr close {P}', named('state', 'closed')), (f'issue close {I}', named('state', 'closed'))]: report(check(line, want))
+for line, want in [(f'pr unassign -p {P} drew', dict), (f'pr close {P}', named('state', 'closed')), (f'issue close {I}', named('state', 'closed')), (f'pr reopen {P}', named('state', 'open')), (f'issue reopen {I}', named('state', 'open')), (f'pr overview --repo {D}', list)]: report(check(line, want))
 git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_output=True, env={'HOME': home, 'PATH': os.environ['PATH']})
 git('clone', '-q', H.replace('//', f'//drew:{token}@') + f'/drew/{R}', 'w'); git('-C', 'w', 'checkout', '-qb', 'agit'); open(f'{home}/w/c.txt', 'w').write('c'); git('-C', 'w', 'add', '.'); git('-C', 'w', '-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-qm', 'three')
 report(check('-C w pr create Agit --agit --body Text', named('title', 'Agit')))

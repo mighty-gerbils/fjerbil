@@ -1808,3 +1808,58 @@ msg-pr-review-state = {$state ->
 msg-pr-review-dismissed = Dismissed the review of {$who} on #{$number}
 msg-pr-review-undismissed = The review of {$who} on #{$number} counts again
 msg-pr-review-deleted = Deleted the review of {$who} on #{$number}
+
+own-help-pr-create-push = Push the branch first. One that was never pushed always is
+own-help-pr-create-update = When there is an open pull request from this branch already, change its title and body to what is given here, instead of making another
+own-help-cmd-pr-overview = Show the open pull requests, with their checks and reviews, and whether they can be merged
+own-help-pr-overview-base = Only those into this branch
+own-help-pr-checkout-track = Give the branch the name it has in the pull request, and let git pull and git push go there
+own-help-cmd-pr-update = Bring what is new in the base into the branch of a pull request, on the server
+own-help-pr-update-rebase = Rebase the branch, instead of merging the base into it
+own-help-cmd-pr-reopen = Open a closed pull request again
+own-help-cmd-issue-reopen = Open a closed issue again
+own-help-issue-reopen-issue = The issue to open again
+own-help-reopen-with_msg = A comment to leave before opening it again
+own-help-pr-merge-auto = Merge as soon as all checks have passed
+own-help-pr-merge-cancel_auto = Take back an earlier --auto
+own-help-pr-merge-head_commit = Merge only if this is still the last commit of the pull request, given in full
+msg-reopen-success = Opened #{$number} again: "{$title}"
+msg-pr-create-pushed = Pushed {$branch} to {$remote}
+msg-pr-create-is_base = {$branch} is the branch that the pull request would go into. Make a branch for your commits first
+msg-pr-create-ahead = {$commits ->
+        [one] 1 commit here isn't pushed
+        *[other] {$commits} commits here aren't pushed
+    }: use --push to have it all in the pull request
+msg-pr-create-exists = There is an open pull request from this branch already: #{$number}. With --update its title and body are changed
+msg-pr-create-updated = Updated #{$number}: "{$title}"
+msg-pr-create-ask_title = Title: {""}
+msg-pr-create-ask_title_guess = Title [{$guess}]: {""}
+msg-pr-checkout-no_branch = The branch of this pull request is gone, or it never had one. Without --track it can still be checked out
+msg-pr-checkout-diverged = Your branch {$branch} has commits that the pull request doesn't have. Push them, or use --branch-name for another name
+msg-pr-merge-scheduled = #{$number} will be merged when all checks have passed
+msg-pr-merge-cancelled = #{$number} won't be merged by itself any more
+msg-pr-merge-not_scheduled = #{$number} wasn't going to be merged by itself
+msg-pr-update-success = {$head} has everything of {$base} now
+msg-pr-update-nothing = {$head} had everything of {$base} already
+msg-pr-overview-none = No open pull requests
+msg-pr-overview-draft = draft
+msg-pr-overview-no_checks = no checks
+msg-pr-overview-passing = checks passed
+msg-pr-overview-running = {$checks ->
+        [one] 1 check running
+        *[other] {$checks} checks running
+    }
+msg-pr-overview-failing = {$checks ->
+        [one] 1 check failed
+        *[other] {$checks} checks failed
+    }
+msg-pr-overview-approved = {$reviews} approved
+msg-pr-overview-changes = {$reviews ->
+        [one] 1 wants changes
+        *[other] {$reviews} want changes
+    }
+msg-pr-overview-asked = {$reviews ->
+        [one] waits for 1 review
+        *[other] waits for {$reviews} reviews
+    }
+msg-pr-overview-not_mergeable = can't be merged

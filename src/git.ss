@@ -36,6 +36,10 @@
 (def (fetch! g remote ref identity: (identity #f)) (gitting (lambda () (git/fetch! g remote [ref] identity: identity))))   ; then it's FETCH_HEAD
 (def (checkout-fetched! g branch)   ; the branch becomes what was fetched, whatever it was
   (gitting (lambda () (git/update-ref! g (str "refs/heads/" branch) (git/peel g (git/read-ref g "FETCH_HEAD")) log: "update pr branch") (git/checkout! g branch force?: #t))))
+(def (fetched-contains? g name)   ; everything of this ref
+  (gitting (lambda () (let* ((new (git/peel g (git/read-ref g "FETCH_HEAD"))) (old (git/peel g (git/read-ref g name)))) (equal? (git/merge-base g new old) old)))))
+(def (commits-ahead g id)   ; how many commits HEAD has that this one hasn't
+  (gitting (lambda () (let* ((h (git/head-id g)) (base (git/merge-base g id h))) (if base (length (git/commits-since g base h)) 0)))))
 (def (commits-since-fetched g)   ; what HEAD has and FETCH_HEAD hasn't, the oldest first: ((title . body) …)
   (gitting (lambda ()
     (let* ((h (git/head-id g)) (base (or (git/merge-base g (git/peel g (git/read-ref g "FETCH_HEAD")) h) (fail! "no merge base found; class=Merge (22); code=NotFound (-3)"))))

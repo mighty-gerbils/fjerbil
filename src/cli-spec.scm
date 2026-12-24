@@ -160,6 +160,9 @@
                 ("unassign" json: #t about: "help-cmd-issue-unassign"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-unassign-issue")
                         ("users" kind: many help: "help-arg-issue-unassign-users")))
+                ("reopen" own: #t json: #t own-about: "own-help-cmd-issue-reopen"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-reopen-issue")
+                        ("with_msg" long: "with-msg" short: #\w kind: maybe own-help: "own-help-reopen-with_msg")))
                 ("close" json: #t about: "help-cmd-issue-close"
                  args: (("issue" required: #t type: issue help: "help-arg-issue-close-issue")
                         ("with_msg" long: "with-msg" short: #\w kind: maybe help: "help-arg-issue-close-with_msg")))
@@ -224,7 +227,14 @@
                         ("repo" long: "repo" short: #\r type: repo help: "help-arg-pr-create-repo")
                         ("web" long: "web" short: #\w kind: flag groups: ("web-or-cmd" "web-or-agit") help: "help-arg-pr-create-web")
                         ("agit" long: "agit" short: #\a kind: flag groups: ("source" "web-or-agit") help: "help-arg-pr-create-agit")
-                        ("milestone" long: "milestone" help: "help-arg-pr-create-milestone")))
+                        ("milestone" long: "milestone" help: "help-arg-pr-create-milestone")
+                        ("push" own: #t long: "push" short: #\p kind: flag conflicts: ("head" "agit") own-help: "own-help-pr-create-push")
+                        ("update" own: #t long: "update" short: #\u kind: flag conflicts: ("web" "agit") own-help: "own-help-pr-create-update")))
+                ("overview" own: #t json: #t own-about: "own-help-cmd-pr-overview"
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-pr-search-repo")
+                        ("creator" long: "creator" short: #\c own-help: "own-help-creator")
+                        ("base" long: "base" short: #\b own-help: "own-help-pr-overview-base")
+                        ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
                 ("view" json: #t about: "help-cmd-pr-view" sub-optional: #t
                  args: (("id" type: issue help: "help-arg-pr-view-id"))
                  subs: (("body" json: #t about: "help-cmd-pr-view-body")
@@ -246,7 +256,8 @@
                  args: (("ID" required: #t type: pr-number help: "help-arg-pr-checkout-pr" long-help: "help-arg-pr-checkout-pr-long")
                         ("NAME" long: "branch-name" help: "help-arg-pr-checkout-branch_name" long-help: "help-arg-pr-checkout-branch_name-long")
                         ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-pr-checkout-ssh")
-                        ("identity_file" long: "identity-file" short: #\I type: path help: "help-arg-pr-checkout-identity_file")))
+                        ("identity_file" long: "identity-file" short: #\I type: path help: "help-arg-pr-checkout-identity_file")
+                        ("track" own: #t long: "track" short: #\t kind: flag own-help: "own-help-pr-checkout-track")))
                 ("comment" json: #t about: "help-cmd-pr-comment"
                  args: (("pr" type: issue help: "help-arg-pr-comment-pr")
                         ("body" help: "help-arg-pr-comment-body" long-help: "help-arg-pr-comment-body-long")
@@ -290,6 +301,12 @@
                         ("milestone" json: #t about: "help-cmd-pr-edit-milestone" group: one
                          args: (("new_milestone" groups: ("arg") own-help: "own-help-new_milestone")
                                 ("unset" long: "unset" short: #\u kind: flag groups: ("arg") own-help: "own-help-unset")))))
+                ("update" own: #t own-about: "own-help-cmd-pr-update"
+                 args: (("pr" type: issue own-help: "own-help-pr")
+                        ("rebase" long: "rebase" short: #\r kind: flag own-help: "own-help-pr-update-rebase")))
+                ("reopen" own: #t json: #t own-about: "own-help-cmd-pr-reopen"
+                 args: (("pr" type: issue own-help: "own-help-pr")
+                        ("with_msg" long: "with-msg" short: #\w kind: maybe own-help: "own-help-reopen-with_msg")))
                 ("close" json: #t about: "help-cmd-pr-close"
                  args: (("pr" type: issue help: "help-arg-pr-close-pr")
                         ("with_msg" long: "with-msg" short: #\w kind: maybe help: "help-arg-pr-close-with_msg" long-help: "help-arg-pr-close-with_msg-long")))
@@ -298,7 +315,10 @@
                         ("method" long: "method" short: #\M type: (("merge") ("rebase") ("rebase-merge") ("squash") ("manual") ("fast-forward-only")) help: "help-arg-pr-merge-method")
                         ("delete" long: "delete" short: #\d kind: flag help: "help-arg-pr-merge-delete")
                         ("title" long: "title" short: #\t help: "help-arg-pr-merge-title")
-                        ("message" long: "message" short: #\m kind: maybe help: "help-arg-pr-merge-message")))
+                        ("message" long: "message" short: #\m kind: maybe help: "help-arg-pr-merge-message")
+                        ("auto" own: #t long: "auto" short: #\a kind: flag own-help: "own-help-pr-merge-auto")
+                        ("cancel_auto" own: #t long: "cancel-auto" kind: flag conflicts: ("auto" "method" "delete" "title" "message" "head_commit") own-help: "own-help-pr-merge-cancel_auto")
+                        ("head_commit" own: #t long: "head-commit" own-help: "own-help-pr-merge-head_commit")))
                 ("browse" about: "help-cmd-pr-browse"
                  args: (("id" type: issue help: "help-arg-pr-browse-id")))
                 ("review" about: "help-cmd-pr-review" sub-optional: #t

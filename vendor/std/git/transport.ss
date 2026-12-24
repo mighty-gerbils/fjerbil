@@ -23,6 +23,7 @@
         packet-line
         flush-packet
         packet-text
+        read-acknowledgements
         find-certificates!)
 
 ;; refs: ((name . id) …) as the server has them. peeled: a table from the name of a tag to the id it's about.
@@ -95,6 +96,24 @@
     (if (and (fx> n 0) (char=? (string-ref str (fx- n 1)) #\newline))
       (substring str 0 (fx- n 1))
       str)))
+
+;; What a server says before the pack: NAK, or an ACK for each commit that both have. It's one line as a rule, but
+;; when a commit was followed by its ancestors, git answers each of them. Gives the packet after them if there are
+;; bands; without, what follows is the pack itself, which begins with "PACK" and not with a size, and it gives #f.
+(def (read-acknowledgements (reader : BufferedReader) band?)
+  (let loop ((packet (read-packet reader)) (first? #t))
+    (let (text (and (u8vector? packet)
+                    (fx> (u8vector-length packet) 3)
+                    (memv (u8vector-ref packet 0) '(65 78)) ; A, N
+                    (packet-text packet)))
+      (cond
+       ((and text (or (string=? text "NAK") (string-prefix? "ACK " text)))
+        (and (or band? (eqv? (reader.peek-u8) 48)) ; 0
+             (loop (read-packet reader) #f)))
+       ((or first? (not band?))
+        (raise-git-error read-acknowledgements "the server says:"
+                         (if (u8vector? packet) (packet-text packet) "nothing")))
+       (else packet)))))
 
 ;; ---- what the server has
 

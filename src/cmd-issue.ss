@@ -22,6 +22,8 @@
     ((assign) (assign r n #t)) ((unassign) (assign r n #f))
     ((close) (let (m (text-or-editor (opt "with_msg"))) (when m (ask r 'issue_create_comment n body: (obj 'body m))))
              (let (x (give (ask r 'issue_edit_issue n body: (obj 'state "closed")))) (say "issue-close-success" 'number n 'title (title-of x "issue"))))
+    ((reopen) (let (m (text-or-editor (opt "with_msg"))) (when m (ask r 'issue_create_comment n body: (obj 'body m))))
+              (let (x (give (ask r 'issue_edit_issue n body: (obj 'state "open")))) (say "reopen-success" 'number n 'title (title-of x "issue"))))
     ((edit-title) (edit-title r n)) ((edit-body) (edit-body r n)) ((edit-comment) (edit-comment r n)) ((edit-labels) (edit-labels r n))
     ((edit-milestone) (give (ask r 'issue_edit_issue n body: (obj 'milestone (if (opt "unset") 0 (milestone-id r (opt "new_milestone")))))))
     ((depend-add) (relate r id 'issue_create_issue_dependencies "issue-depend-add-success")) ((depend-remove) (relate r id 'issue_remove_issue_dependencies "issue-depend-remove-success"))

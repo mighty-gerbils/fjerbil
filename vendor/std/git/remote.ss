@@ -199,21 +199,20 @@
      (lambda () (proc path)))))
 
 ;; Sideband: 1 is the pack, 2 is for the person, 3 is an error.
-(def (for-each-band reader progress f)
-  (let (rest "")
-    (let loop ()
-      (let (packet (read-packet reader))
-        (cond
-         ((eof-object? packet) (raise-git-error fetch! "the server hung up"))
-         ((eq? packet 'flush) (void))
-         ((fx= 0 (u8vector-length packet)) (loop))
-         (else
-          (case (u8vector-ref packet 0)
-            ((1) (f packet 1))
-            ((2) (progress 'remote (bytes->text packet 1) #f))
-            ((3) (raise-git-error fetch! "the server says:" (packet-text (subu8vector packet 1 (u8vector-length packet)))))
-            (else (raise-git-error fetch! "the server doesn't speak git's protocol")))
-          (loop)))))))
+(def (for-each-band reader first progress f)
+  (let loop ((packet first))
+    (def (next) (loop (read-packet reader)))
+    (cond
+     ((eof-object? packet) (raise-git-error fetch! "the server hung up"))
+     ((eq? packet 'flush) (void))
+     ((fx= 0 (u8vector-length packet)) (next))
+     (else
+      (case (u8vector-ref packet 0)
+        ((1) (f packet 1))
+        ((2) (progress 'remote (bytes->text packet 1) #f))
+        ((3) (raise-git-error fetch! "the server says:" (packet-text (subu8vector packet 1 (u8vector-length packet)))))
+        (else (raise-git-error fetch! "the server doesn't speak git's protocol")))
+      (next)))))
 
 ;; Commits that are here, for the server to see what we have: what refs are about, then their history.
 (def (haves repo limit)
@@ -255,15 +254,10 @@
       (raise-git-error fetch! "the server can't give a part of the history"))
     (when depth
       (read-shallow! repo reader))
-    ;; ACK or NAK, and then the pack
-    (let (answer (read-packet reader))
-      (unless (and (u8vector? answer)
-                   (let (text (packet-text answer)) (or (string=? text "NAK") (string-prefix? "ACK " text))))
-        (raise-git-error fetch! "the server says:"
-                         (if (u8vector? answer) (packet-text answer) "nothing"))))
     (with-temporary-pack repo
       (lambda (path)
-        (let* ((file (string-append path ".pack"))
+        (let* ((first (read-acknowledgements reader band?)) ; and then the pack
+               (file (string-append path ".pack"))
                (counter (and (not (eq? progress void)) (new-pack-counter)))
                (bytes 0))
           (def (part v start (end (u8vector-length v)))
@@ -274,7 +268,7 @@
                 (progress 'receiving done (pack-counter-total counter) bytes))))
           (write-file/bytes file '#u8() new: #t)
           (if band?
-            (for-each-band reader progress part)
+            (for-each-band reader first progress part)
             (let (buffer (make-u8vector 65536))
               (let loop ()
                 (let (n (BufferedReader-read reader buffer))
@@ -553,7 +547,7 @@
            (said [])                    ; to the person
            (report (if band?
                      (let (parts [])
-                       (for-each-band reader
+                       (for-each-band reader (read-packet reader)
                                       (lambda (what text n)
                                         (set! said (cons text said))
                                         (progress what text n))

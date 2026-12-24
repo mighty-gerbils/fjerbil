@@ -189,6 +189,40 @@ Jobs that run at the same time are followed one after the other.
 .PP
 Forgejo 16 doesn\(aqt tell the steps of a job and can\(aqt run one
 again; that needs Forgejo 17.
+.SH PULL REQUESTS
+\f[I]Not in fj.\f[R] From commits to a merged pull request, on a branch
+of your own:
+.IP
+.EX
+fjerb pr create \(dqSay which file is missing\(dq
+fjerb pr create \-\-push \-\-update
+fjerb pr overview
+fjerb pr merge \-\-auto
+.EE
+.PP
+\f[CR]pr create\f[R] pushes a branch that was never pushed, and lets it
+follow the one on the server.
+When there is more to push later it says so, and \f[CR]\-\-push\f[R]
+does it.
+With \f[CR]\-\-update\f[R] a pull request that is there already gets the
+title and body that you give; without either it stays as it is.
+On a terminal it asks for a title that you left out.
+.PP
+\f[CR]pr overview\f[R] shows every open pull request with its checks and
+reviews, and whether it can be merged.
+\f[CR]pr update\f[R] brings what is new in the base into the branch, and
+\f[CR]pr reopen\f[R] and \f[CR]issue reopen\f[R] undo \f[CR]close\f[R].
+.PP
+\f[CR]pr merge \-\-auto\f[R] merges as soon as the checks have passed,
+and \f[CR]\-\-cancel\-auto\f[R] takes that back.
+With \f[CR]\-\-head\-commit\f[R] it only merges what you have looked at.
+.PP
+To go on with somebody\(aqs pull request,
+\f[CR]pr checkout 12 \-\-track\f[R] gives the branch its own name and
+lets \f[CR]git pull\f[R] and \f[CR]git push\f[R] go there, also when
+it\(aqs in a fork.
+If you have a branch of that name with other commits, it\(aqs left
+alone.
 .SH REVIEWS
 \f[I]Not in fj\f[R], but for \f[CR]list\f[R] and \f[CR]request\f[R].
 \f[CR]pr review\f[R] with a verdict sends a review; inside the clone the
@@ -860,6 +894,20 @@ The usernames of the users to unassign from this issue
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue reopen
+\f[I]Not in fj.\f[R] Open a closed issue again.
+.PP
+\f[CR]fjerb issue reopen [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue to open again
+.TP
+\f[CR]\-w, \-\-with\-msg [<WITH_MSG>]\f[R]
+A comment to leave before opening it again
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue close
 Close an issue.
 .PP
@@ -1155,6 +1203,41 @@ Open the PR using AGit workflow
 .TP
 \f[CR]\-\-milestone <MILESTONE>\f[R]
 Add this PR to the given milestone
+.TP
+\f[CR]\-p, \-\-push\f[R]
+Push the branch first.
+One that was never pushed always is
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-u, \-\-update\f[R]
+When there is an open pull request from this branch already, change its
+title and body to what is given here, instead of making another
+.RS
+.PP
+Not in fj.
+.RE
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr overview
+\f[I]Not in fj.\f[R] Show the open pull requests, with their checks and
+reviews, and whether they can be merged.
+.PP
+\f[CR]fjerb pr overview [OPTIONS]\f[R]
+.TP
+\f[CR]\-r, \-\-repo <REPO>\f[R]
+The repo to search in
+.TP
+\f[CR]\-c, \-\-creator <CREATOR>\f[R]
+Only those that this user has made
+.TP
+\f[CR]\-b, \-\-base <BASE>\f[R]
+Only those into this branch
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr view
@@ -1268,6 +1351,14 @@ Pull the commits using SSH instead of HTTP(S)
 .TP
 \f[CR]\-I, \-\-identity\-file <IDENTITY_FILE>\f[R]
 An SSH key file to use when cloning over SSH
+.TP
+\f[CR]\-t, \-\-track\f[R]
+Give the branch the name it has in the pull request, and let git pull
+and git push go there
+.RS
+.PP
+Not in fj.
+.RE
 .SS pr comment
 Add a comment on a pull request.
 .PP
@@ -1456,6 +1547,29 @@ The milestone, by its title or number
 Take it out of its milestone
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS pr update
+\f[I]Not in fj.\f[R] Bring what is new in the base into the branch of a
+pull request, on the server.
+.PP
+\f[CR]fjerb pr update [OPTIONS] [PR]\f[R]
+.TP
+\f[CR][PR]\f[R]
+The pull request, instead of the one of the branch that is checked out
+.TP
+\f[CR]\-r, \-\-rebase\f[R]
+Rebase the branch, instead of merging the base into it
+.SS pr reopen
+\f[I]Not in fj.\f[R] Open a closed pull request again.
+.PP
+\f[CR]fjerb pr reopen [OPTIONS] [PR]\f[R]
+.TP
+\f[CR][PR]\f[R]
+The pull request, instead of the one of the branch that is checked out
+.TP
+\f[CR]\-w, \-\-with\-msg [<WITH_MSG>]\f[R]
+A comment to leave before opening it again
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS pr close
 Close a pull request, without merging.
 .PP
@@ -1492,6 +1606,28 @@ The title of the merge or squash commit to be created
 .TP
 \f[CR]\-m, \-\-message [<MESSAGE>]\f[R]
 The body of the merge or squash commit to be created
+.TP
+\f[CR]\-a, \-\-auto\f[R]
+Merge as soon as all checks have passed
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-cancel\-auto\f[R]
+Take back an earlier \-\-auto
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-\-head\-commit <HEAD_COMMIT>\f[R]
+Merge only if this is still the last commit of the pull request, given
+in full
+.RS
+.PP
+Not in fj.
+.RE
 .SS pr browse
 Open a pull request in your browser.
 .PP
@@ -3544,6 +3680,16 @@ fj saves the page and says nothing.
 \f[CR]pr review list \-\-comments\f[R] says \f[CR]a.txt:\(ha20\f[R] for
 a comment on line 20 that was removed.
 fj says \f[CR]a.txt:0\f[R].
+.IP \(bu 2
+\f[CR]pr create\f[R] pushes a branch that was never pushed.
+fj says that a setting wasn\(aqt found.
+.IP \(bu 2
+When there is an open pull request from the branch already,
+\f[CR]pr create\f[R] says which one, and how to change it.
+.IP \(bu 2
+\f[CR]pr merge\f[R] waits a moment when Forgejo doesn\(aqt know yet
+whether it can be merged.
+fj stops.
 .IP \(bu 2
 fj needs the program \f[CR]git\f[R] for a password over HTTPS.
 This asks git\(aqs credential helpers itself.

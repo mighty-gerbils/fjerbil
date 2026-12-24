@@ -2,7 +2,7 @@
 ;;; The commands are data, in cli-spec.scm:
 ;;;   (name about: long-about: alias: group: (its "arg" group is required: one or any) sub-optional: args: (arg …) subs: (command …))
 ;;;   (id long: short: kind: (one, maybe: value optional, many, flag) type: required: default: global: alias: groups: conflicts: help: long-help:)
-;;; json: #t gives a command the option --json. own: #t is a command that fj doesn't have; FJERB_HELP=fj leaves both out.
+;;; json: #t gives a command the option --json. own: #t is a command or an option that fj doesn't have; FJERB_HELP=fj leaves both out.
 ;;; own-help: and own-about: are our texts for what fj's help leaves blank or has wrong, and win. FJERB_HELP=fj leaves them out, for the tests.
 (import (for-syntax :std/misc/ports) ./text ./sys ./ftl ./types)
 (export parse-command-line cli-spec build-root build-sub Cmd-name Cmd-args Cmd-subs Cmd-path Cmd-spec Cmd-required-sub? cmd-alias arg-help
@@ -27,7 +27,7 @@
 (def (cmd-alias spec) (get spec alias:))
 
 (def (build-args specs)
-  (let loop ((l specs) (index 1) (order 0) (acc []))
+  (let loop ((l (keep (lambda (s) (not (and fj-help? (get s own:)))) specs)) (index 1) (order 0) (acc []))
     (if (null? l) (reverse acc)
         (let* ((s (car l)) (pos? (not (or (get s long:) (get s short:)))))
           (loop (cdr l) (if pos? (+ index 1) index) (if pos? order (+ order 1))

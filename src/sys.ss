@@ -16,6 +16,7 @@
 
 (def out-tty? (%tty? 1))
 (def err-tty? (%tty? 2))
+(def in-tty? (%tty? 0))
 (def (columns) (let (n (%columns)) (and (> n 0) n)))
 ;; an empty file only its owner can read; fails when it exists
 (def (make-private-file! path) (unless (zero? (%mkfile path)) (error "cannot create file" path)))

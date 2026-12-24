@@ -121,6 +121,23 @@ Logs come without the time in front of each line; `--time` keeps it. Jobs that r
 
 Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs Forgejo 17.
 
+## PULL REQUESTS
+
+*Not in fj.* From commits to a merged pull request, on a branch of your own:
+
+    fjerb pr create "Say which file is missing"
+    fjerb pr create --push --update
+    fjerb pr overview
+    fjerb pr merge --auto
+
+`pr create` pushes a branch that was never pushed, and lets it follow the one on the server. When there is more to push later it says so, and `--push` does it. With `--update` a pull request that is there already gets the title and body that you give; without either it stays as it is. On a terminal it asks for a title that you left out.
+
+`pr overview` shows every open pull request with its checks and reviews, and whether it can be merged. `pr update` brings what is new in the base into the branch, and `pr reopen` and `issue reopen` undo `close`.
+
+`pr merge --auto` merges as soon as the checks have passed, and `--cancel-auto` takes that back. With `--head-commit` it only merges what you have looked at.
+
+To go on with somebody's pull request, `pr checkout 12 --track` gives the branch its own name and lets `git pull` and `git push` go there, also when it's in a fork. If you have a branch of that name with other commits, it's left alone.
+
 ## REVIEWS
 
 *Not in fj*, but for `list` and `request`. `pr review` with a verdict sends a review; inside the clone the pull request of the branch that is checked out needs no number:
@@ -810,6 +827,22 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
+### issue reopen
+
+*Not in fj.* Open a closed issue again.
+
+`fjerb issue reopen [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue to open again
+
+`-w, --with-msg [<WITH_MSG>]`
+:   A comment to leave before opening it again
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### issue close
 
 Close an issue.
@@ -1132,6 +1165,36 @@ Create a new pull request.
 `--milestone <MILESTONE>`
 :   Add this PR to the given milestone
 
+`-p, --push`
+:   Push the branch first. One that was never pushed always is
+
+    Not in fj.
+
+`-u, --update`
+:   When there is an open pull request from this branch already, change its title and body to what is given here, instead of making another
+
+    Not in fj.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr overview
+
+*Not in fj.* Show the open pull requests, with their checks and reviews, and whether they can be merged.
+
+`fjerb pr overview [OPTIONS]`
+
+`-r, --repo <REPO>`
+:   The repo to search in
+
+`-c, --creator <CREATOR>`
+:   Only those that this user has made
+
+`-b, --base <BASE>`
+:   Only those into this branch
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### pr view
@@ -1258,6 +1321,11 @@ Checkout a pull request in a new branch.
 
 `-I, --identity-file <IDENTITY_FILE>`
 :   An SSH key file to use when cloning over SSH
+
+`-t, --track`
+:   Give the branch the name it has in the pull request, and let git pull and git push go there
+
+    Not in fj.
 
 ### pr comment
 
@@ -1471,6 +1539,32 @@ Edit a PR's milestone.
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
+### pr update
+
+*Not in fj.* Bring what is new in the base into the branch of a pull request, on the server.
+
+`fjerb pr update [OPTIONS] [PR]`
+
+`[PR]`
+:   The pull request, instead of the one of the branch that is checked out
+
+`-r, --rebase`
+:   Rebase the branch, instead of merging the base into it
+
+### pr reopen
+
+*Not in fj.* Open a closed pull request again.
+
+`fjerb pr reopen [OPTIONS] [PR]`
+
+`[PR]`
+:   The pull request, instead of the one of the branch that is checked out
+
+`-w, --with-msg [<WITH_MSG>]`
+:   A comment to leave before opening it again
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### pr close
 
 Close a pull request, without merging.
@@ -1507,6 +1601,21 @@ Merge a pull request.
 
 `-m, --message [<MESSAGE>]`
 :   The body of the merge or squash commit to be created
+
+`-a, --auto`
+:   Merge as soon as all checks have passed
+
+    Not in fj.
+
+`--cancel-auto`
+:   Take back an earlier --auto
+
+    Not in fj.
+
+`--head-commit <HEAD_COMMIT>`
+:   Merge only if this is still the last commit of the pull request, given in full
+
+    Not in fj.
 
 ### pr browse
 
@@ -3531,6 +3640,9 @@ Better, on purpose:
 - No `Location: src/….rs` under errors.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.
 - `pr review list --comments` says `a.txt:^20` for a comment on line 20 that was removed. fj says `a.txt:0`.
+- `pr create` pushes a branch that was never pushed. fj says that a setting wasn't found.
+- When there is an open pull request from the branch already, `pr create` says which one, and how to change it.
+- `pr merge` waits a moment when Forgejo doesn't know yet whether it can be merged. fj stops.
 - fj needs the program `git` for a password over HTTPS. This asks git's credential helpers itself.
 
 Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and git work that fails.
