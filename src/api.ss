@@ -72,7 +72,8 @@
   (def (text) (utf8->string body))
   (def (structured thunk) (with-catch (lambda (e) (if (Fail? e) (raise e) (fail! "the response from forgejo was not properly structured" (short-error e)))) thunk))
   (case (and code (cadr code))
-    ((#f) (raise (make-Fail (str "unexpected status code " status " " (reason status)) [] (list 'status status))))
+    ((#f) (let (m (and (= status 403) (with-catch (lambda (e) #f) (lambda () (@ (parse-json (text)) 'message)))))   ; such as a token that may not do this
+            (raise (if (and (string? m) (not (blank? m))) (make-Fail (str (cdr (assq 'forbidden +kinds+)) ": " m) [] 'forbidden) (make-Fail (str "unexpected status code " status " " (reason status)) [] (list 'status status))))))
     ((ok) (values (case kind ((bytes) body) ((none) #f) ((text) (structured text)) (else (structured (lambda () (when (= 0 (u8vector-length body)) (fail! "the response from forgejo was not properly structured" "nothing was returned when a value was expected")) (let (j (parse-json (text))) (when (and (void? j) (not (eq? kind 'maybe))) (fail! "the response from forgejo was not properly structured" "invalid type: null, expected a value at line 1 column 4")) (if (void? j) #f j))))))
                   (let (t (header headers "x-total-count")) (and t (string->number (trim t))))))
     ((empty) (values #f #f))

@@ -47,4 +47,10 @@ x = json.loads(run('--owner', 'drew', '--json').stdout); true('--owner drew', [q
 r = run('--owner', 'nobodyatall'); true('no such owner', r.returncode in (0, 1) and r.stdout.count('#') == 0, r)
 for i in range(22): api('POST', f'/repos/{A}/issues', {'title': f'More {i}', 'assignees': [U]})
 until(lambda: len(S(type='issues', assigned='true', limit=50)) == 23); r = run(); true('more', '… and 3 more' in r.stdout, r)
+# a token that may not do everything
+def narrow(*scopes): t = api('POST', f'/users/{U}/tokens', {'name': '-'.join(scopes).replace(':', '_'), 'scopes': scopes}, 'Basic ' + base64.b64encode(f'{U}:password1'.encode()).decode())['sha1']; json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+narrow('read:issue', 'read:repository', 'read:user'); r = run(); true('without notifications', r.returncode == 0 and 'Your pull requests' in r.stdout and 'notification' not in r.stdout and r.stderr.startswith('Left out: access denied: ') and '[read:notification]' in r.stderr and r.stderr.count('\n') == 1, r)
+r = run('--json'); x = json.loads(r.stdout); true('left out of --json', 'notifications' not in x and len(x['pull_requests']) == 2 and 'Left out' in r.stderr, x.keys())
+r = subprocess.run([OURS, 'notifications', 'count'], cwd=home, capture_output=True, text=True, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H}); true('notifications says why', r.returncode == 1 and '[read:notification]' in r.stderr, r)
+narrow('read:package'); r = run(); true('nothing at all', r.returncode == 1 and r.stdout == '' and r.stderr.startswith('Error: access denied: '), r)
 print(f'dashboard: {n - bad} of {n} right'); sys.exit(bool(bad))

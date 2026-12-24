@@ -69,7 +69,7 @@
           (footer (* 50 (- page 1)) (length l) page (quotient (+ (or total (length l)) 49) 50))))))
 (def (orgs l user)
   (give (list-sort (lambda (a b) (string<? (@s a 'name) (@s b 'name))) l))
-  (if (null? l) (if user (say "user-orgs-none-other" 'user user) (outln "msg-user-orgs-none-self"))   ; the bare name, as in fj
+  (if (null? l) (if user (say "user-orgs-none-other" 'user user) (say "user-orgs-none-self"))
       (begin
         (for-each (lambda (o) (let ((n (need (@ o 'name) "org does not have name")) (f (need (@ o 'full_name) "org does not have name"))) (outln (bullet) " " n (if (blank? f) "" (str " " (dash) " \"" f "\"")))))
                   (list-sort (lambda (a b) (string<? (@s a 'name) (@s b 'name))) l))

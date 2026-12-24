@@ -175,6 +175,8 @@
           (and (not (string=? (config-ref settings "extensions.refstorage" "files") "files"))
                "repositories that keep their refs in tables (reftable) are not supported:")))))
 
+;; The object folders to look in: the repository's own, and those it borrows from.
+;; Like git, this leaves out one that isn't there: what is missing shows when it's needed.
 (def (object-stores dir)
   (let loop ((todo [dir]) (seen []))
     (cond
@@ -188,6 +190,7 @@
                         (filter-map (lambda (line)
                                       (and (not (string-empty? line))
                                            (not (string-prefix? "#" line))
+                                           (directory? (if (string-prefix? "/" line) line (in dir line)))
                                            (absolute line dir)))
                                     (lines more))
                         []))

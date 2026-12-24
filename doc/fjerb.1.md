@@ -265,6 +265,8 @@ It shows the pull requests that wait for your review, repositories whose main br
 
 Of each kind it shows the 20 that changed last, and says how many more there are. For failing checks it looks at the 20 repositories of yours, or that you work on, that changed last. In a clone it asks the server that the clone came from. Elsewhere, name it with `-H`.
 
+What your token may not read is left out, and the reason is said. For everything it needs `read:issue`, `read:repository`, `read:user` and `read:notification`.
+
 ## NOTIFICATIONS
 
 *Not in fj.* What happened in the issues, pull requests and repositories that you follow:
@@ -5648,6 +5650,8 @@ Better, on purpose:
 - When SSH of a forge is on another port, as in `ssh://git@example.com:2222/drew/one.git`, it still finds the web address by itself. fj takes the port for the web's, and needs `-H` or an alias.
 - `org visibility --set public` shows your membership. fj hides it, whatever you ask for, and says that it's public.
 - `issue create --milestone` works without a template, too. fj drops the milestone and says nothing.
+- `user orgs` says that you're in no organisation. fj prints the name of the message.
+- When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
 - To servers it calls itself `fjerb/0.17.0`, also under the name `fj`.

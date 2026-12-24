@@ -433,6 +433,11 @@ For failing checks it looks at the 20 repositories of yours, or that you
 work on, that changed last.
 In a clone it asks the server that the clone came from.
 Elsewhere, name it with \f[CR]\-H\f[R].
+.PP
+What your token may not read is left out, and the reason is said.
+For everything it needs \f[CR]read:issue\f[R],
+\f[CR]read:repository\f[R], \f[CR]read:user\f[R] and
+\f[CR]read:notification\f[R].
 .SH NOTIFICATIONS
 \f[I]Not in fj.\f[R] What happened in the issues, pull requests and
 repositories that you follow:
@@ -5680,6 +5685,13 @@ fj hides it, whatever you ask for, and says that it\(aqs public.
 .IP \(bu 2
 \f[CR]issue create \-\-milestone\f[R] works without a template, too.
 fj drops the milestone and says nothing.
+.IP \(bu 2
+\f[CR]user orgs\f[R] says that you\(aqre in no organisation.
+fj prints the name of the message.
+.IP \(bu 2
+When a server refuses something, as with a token that may not do it, you
+see the server\(aqs reason.
+fj often says only \f[CR]unexpected status code 403\f[R].
 .IP \(bu 2
 The editor always gets the text.
 fj now and then opens it on an empty file, before the text is written.

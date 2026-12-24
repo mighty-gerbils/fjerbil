@@ -1878,6 +1878,7 @@ msg-dashboard-notifications = {$count ->
     [one] 1 new notification: see `fj notifications list`
    *[other] {$count} new notifications: see `fj notifications list`
 }
+msg-dashboard-refused = Left out: {$reason}
 msg-dashboard-nothing = Nothing waits for you
 
 ## notifications

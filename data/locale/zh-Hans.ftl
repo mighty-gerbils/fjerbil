@@ -1601,6 +1601,7 @@ msg-dashboard-issues = 指派给您的工单
 msg-dashboard-more = … 还有 {$count} 个
 msg-dashboard-due = 截止 {DATETIME($at, dateStyle: "medium")}
 msg-dashboard-notifications = {$count} 条新通知：参见 `fj notifications list`
+msg-dashboard-refused = 已略过：{$reason}
 msg-dashboard-nothing = 没有等待您处理的事项
 
 ## notifications
