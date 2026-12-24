@@ -47,7 +47,7 @@
        (if q (a-page api 'admin_search_emails "admin-emails-none" show query: `(("q" . ,q))) (a-page api 'admin_get_all_emails "admin-emails-none" show))))
     ((cron-list) (for-each (lambda (x) (outln (style 'bold) (@s x 'name) (style 'reset) " (" (@s x 'schedule) "): " (T "admin-cron-times" 'last (when-of x 'prev) 'next (when-of x 'next)))) (give (hit-all api 'admin_cron_list))))
     ((cron-run) (hit api 'admin_cron_run (opt "task")) (say "admin-cron-started" 'task (opt "task")))
-    ((unadopted-list) (a-page api 'admin_unadopted_list "admin-unadopted-none" outln query: `(("pattern" . ,(opt "query")))))
+    ((unadopted-list) (a-page api 'admin_unadopted_list "admin-unadopted-none" outln query: `(("query" . ,(opt "query")))))   ; the API's description calls it pattern
     ((unadopted-adopt) (let-values (((owner name) (halves (opt "name")))) (hit api 'admin_adopt_repository owner name) (say "admin-unadopted-adopted" 'repo (opt "name"))))
     ((unadopted-delete) (let-values (((owner name) (halves (opt "name")))) (sure! "admin-unadopted-delete-confirm" 'repo (opt "name")) (hit api 'admin_delete_unadopted_repository owner name) (say "org-deleted" 'org (opt "name"))))))
 (def (halves s) (let-values (((a b) (cut s #\/))) (if (and b (not (blank? a)) (not (blank? b))) (values a b) (bail "admin-unadopted-name" 'name s))))

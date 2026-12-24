@@ -46,4 +46,12 @@ for _ in range(40):
 true('it ran', k() > was); ok('no such task', run('cron', 'run', 'none'), 1, err='not found')
 r = run('runners', 'add', f'r{K}', '-d', 'For all'); true('runner', re.fullmatch(r'uuid: \S+\ntoken: \S+\n', r.stdout), r); m = re.search(rf'^(\d+) r{K} \(offline\).* For all$', run('runners', 'list').stdout, re.M); true('is listed', m); true('for the whole forge', m and api('GET', f'/admin/actions/runners/{m[1]}')['owner_id'] == 0); ok('delete the runner', run('runners', 'delete', m[1] if m else '0'), out=None); true('no more', f'r{K}' not in run('runners', 'list').stdout)
 ok('unadopted', run('unadopted', 'list'), err='No such folders'); ok('adopt', run('unadopted', 'adopt', 'drew/none'), 1, err='not found'); ok('what', run('unadopted', 'adopt', 'none'), 1, err="isn't an owner and a name")
+# the API's description calls the filter `pattern`, but Forgejo reads `query`. Its folders can't be made from here, so a made-up server says what it's asked
+import http.server, threading
+asked = []
+class Made(http.server.BaseHTTPRequestHandler):
+    def do_GET(self): asked.append(self.path); b = b'["drew/old"]'; self.send_response(200); self.send_header('Content-Length', str(len(b))); self.send_header('X-Total-Count', '1'); self.end_headers(); self.wfile.write(b)
+    def log_message(self, *a): pass
+s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Made); threading.Thread(target=s.serve_forever, daemon=True).start()
+ok('folders', run('unadopted', 'list', 'drew/*', '-H', f'http://127.0.0.1:{s.server_port}'), out='drew/old\n'); true('the filter', asked and 'query=drew%2F' in asked[0], asked)
 print(f'admin: {n - bad} of {n} right'); sys.exit(bool(bad))
