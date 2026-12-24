@@ -388,6 +388,30 @@ For organisations there are \f[CR]org rename\f[R],
 \f[CR]org delete\f[R], \f[CR]org remove\-member\f[R] and
 \f[CR]org avatar\f[R], and for yourself \f[CR]user avatar\f[R] and
 \f[CR]user blocked\f[R].
+.SH ADMINISTRATION
+\f[I]Not in fj.\f[R] For administrators of a forge; from elsewhere, name
+it with \f[CR]\-H\f[R]:
+.IP
+.EX
+fjerb admin users create ann \-\-email ann\(atexample.com
+fjerb admin users edit ann \-\-lock
+fjerb admin tokens create ann backup \-\-scope read:repository
+fjerb admin cron run update_mirrors
+.EE
+.PP
+A new account gets a random password, which is printed, and has to be
+changed at the first sign\-in.
+With \f[CR]\-\-password\-stdin\f[R] you give one yourself.
+A password is never an option, since others can see the options of a
+running program.
+.PP
+\f[CR]admin users delete\f[R] refuses while the account has repositories
+or organisations; \f[CR]\-\-purge\f[R] deletes those too.
+\f[CR]admin runners\f[R] has the runners that work for every repository,
+\f[CR]actions runners\f[R] those of one repository, of an organisation
+or your own.
+\f[CR]admin unadopted\f[R] has folders that lie among the repositories
+on the server without being one.
 .SH DASHBOARD
 \f[I]Not in fj.\f[R] What waits for you, in all repositories of a server
 at once:
@@ -5085,6 +5109,326 @@ The user or organisation it belongs to.
 Without it, you
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SH admin
+\f[I]Not in fj.\f[R] For administrators: accounts, tokens, runners and
+tasks of the whole forge.
+.PP
+\f[CR]fjerb admin [OPTIONS] <COMMAND>\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin users
+\f[I]Not in fj.\f[R] The accounts.
+.PP
+\f[CR]fjerb admin users [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]create\f[R], \f[CR]edit\f[R],
+\f[CR]rename\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin users list
+\f[I]Not in fj.\f[R] List them, 50 at a time.
+.PP
+\f[CR]fjerb admin users list [OPTIONS]\f[R]
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin users create
+\f[I]Not in fj.\f[R] Make an account.
+Without \-\-password\-stdin its password is random, printed, and to be
+changed at the first sign\-in.
+.PP
+\f[CR]fjerb admin users create [OPTIONS] \-\-email <EMAIL> <USER>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.TP
+\f[CR]\-e, \-\-email <EMAIL>\f[R]
+The address for mail
+.TP
+\f[CR]\-n, \-\-full\-name <FULL_NAME>\f[R]
+The full name
+.TP
+\f[CR]\-\-password\-stdin\f[R]
+Read the password from standard input
+.TP
+\f[CR]\-\-keep\-password\f[R]
+The random password needn\(aqt be changed at the first sign\-in
+.TP
+\f[CR]\-\-admin\f[R]
+Make it an administrator
+.TP
+\f[CR]\-\-restricted\f[R]
+It sees only what it is a member of
+.TP
+\f[CR]\-\-notify\f[R]
+Send a mail that says so
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin users edit
+\f[I]Not in fj.\f[R] Change an account.
+.PP
+\f[CR]fjerb admin users edit [OPTIONS] <USER>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.TP
+\f[CR]\-e, \-\-email <EMAIL>\f[R]
+The address for mail
+.TP
+\f[CR]\-n, \-\-full\-name <FULL_NAME>\f[R]
+The full name
+.TP
+\f[CR]\-\-password\-stdin\f[R]
+Read the password from standard input
+.TP
+\f[CR]\-\-new\-password\f[R]
+Give it a new random password, print it, and have it changed at the next
+sign\-in
+.TP
+\f[CR]\-\-admin\f[R]
+Make it an administrator
+.TP
+\f[CR]\-\-no\-admin\f[R]
+Make it an administrator no longer
+.TP
+\f[CR]\-\-lock\f[R]
+Don\(aqt let it sign in
+.TP
+\f[CR]\-\-unlock\f[R]
+Let it sign in again
+.TP
+\f[CR]\-\-restricted\f[R]
+It sees only what it is a member of
+.TP
+\f[CR]\-\-unrestricted\f[R]
+Take away that restriction
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin users rename
+\f[I]Not in fj.\f[R] Give an account another name.
+.PP
+\f[CR]fjerb admin users rename [OPTIONS] <USER> <NEW_NAME>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.TP
+\f[CR]<NEW_NAME>\f[R]
+Its new name
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin users delete
+\f[I]Not in fj.\f[R] Delete an account.
+.PP
+\f[CR]fjerb admin users delete [OPTIONS] <USER>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.TP
+\f[CR]\-\-purge\f[R]
+With its repositories, organisations and comments
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin tokens
+\f[I]Not in fj.\f[R] Access tokens of an account.
+.PP
+\f[CR]fjerb admin tokens [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]create\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin tokens list
+\f[I]Not in fj.\f[R] List them.
+What they are isn\(aqt shown.
+.PP
+\f[CR]fjerb admin tokens list [OPTIONS] <USER>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin tokens create
+\f[I]Not in fj.\f[R] Make one, and print it.
+It isn\(aqt shown again.
+.PP
+\f[CR]fjerb admin tokens create [OPTIONS] \-\-scope <SCOPE> <USER> <NAME>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.TP
+\f[CR]<NAME>\f[R]
+The name of the token
+.TP
+\f[CR]\-s, \-\-scope <SCOPE>\f[R]
+What it may do, such as read:repository or write:issue; all is
+everything.
+Can be given several times
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin tokens delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb admin tokens delete [OPTIONS] <USER> <NAME>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the user
+.TP
+\f[CR]<NAME>\f[R]
+The name of the token
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin orgs
+\f[I]Not in fj.\f[R] List all organisations.
+.PP
+\f[CR]fjerb admin orgs [OPTIONS]\f[R]
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin emails
+\f[I]Not in fj.\f[R] List all addresses for mail, or find whose one is.
+.PP
+\f[CR]fjerb admin emails [OPTIONS] [QUERY]\f[R]
+.TP
+\f[CR][QUERY]\f[R]
+A part of the address or name
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin runners
+\f[I]Not in fj.\f[R] The runners of Actions for the whole forge.
+.PP
+\f[CR]fjerb admin runners [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin runners list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb admin runners list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin runners add
+\f[I]Not in fj.\f[R] Make a new one, and print what it needs to sign in.
+.PP
+\f[CR]fjerb admin runners add [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+Its name
+.TP
+\f[CR]\-d, \-\-description <DESCRIPTION>\f[R]
+What it is for
+.TP
+\f[CR]\-\-ephemeral\f[R]
+It does one job only, and is gone then
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin runners delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb admin runners delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before its name in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin cron
+\f[I]Not in fj.\f[R] The tasks that Forgejo does by the clock.
+.PP
+\f[CR]fjerb admin cron [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]run\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin cron list
+\f[I]Not in fj.\f[R] List them, and when they run.
+.PP
+\f[CR]fjerb admin cron list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin cron run
+\f[I]Not in fj.\f[R] Start one now.
+.PP
+\f[CR]fjerb admin cron run [OPTIONS] <TASK>\f[R]
+.TP
+\f[CR]<TASK>\f[R]
+Its name
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin unadopted
+\f[I]Not in fj.\f[R] Folders on the server that are no repository yet.
+.PP
+\f[CR]fjerb admin unadopted [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]adopt\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin unadopted list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb admin unadopted list [OPTIONS] [QUERY]\f[R]
+.TP
+\f[CR][QUERY]\f[R]
+Only those that fit, such as drew/*
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin unadopted adopt
+\f[I]Not in fj.\f[R] Make a repository of one.
+.PP
+\f[CR]fjerb admin unadopted adopt [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+Owner and name, such as drew/old
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin unadopted delete
+\f[I]Not in fj.\f[R] Delete the files of one.
+.PP
+\f[CR]fjerb admin unadopted delete [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+Owner and name, such as drew/old
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SH dashboard
 \f[I]Not in fj.\f[R] Show what waits for you in all repositories:
 reviews, your pull requests, failing checks, issues.
@@ -5324,6 +5668,18 @@ fj stops with a 409 both times.
 .IP \(bu 2
 \f[CR]repo create \-\-push \-\-ssh\f[R] pushes.
 fj creates the repository, then fails to push.
+.IP \(bu 2
+When SSH of a forge is on another port, as in
+\f[CR]ssh://git\(atexample.com:2222/drew/one.git\f[R], it still finds
+the web address by itself.
+fj takes the port for the web\(aqs, and needs \f[CR]\-H\f[R] or an
+alias.
+.IP \(bu 2
+\f[CR]org visibility \-\-set public\f[R] shows your membership.
+fj hides it, whatever you ask for, and says that it\(aqs public.
+.IP \(bu 2
+\f[CR]issue create \-\-milestone\f[R] works without a template, too.
+fj drops the milestone and says nothing.
 .IP \(bu 2
 The editor always gets the text.
 fj now and then opens it on an empty file, before the text is written.

@@ -48,7 +48,7 @@
                            (let* ((m (and (opt "milestone") (milestone-id r (opt "milestone")))) (file (or (template-file r (map (lambda (d) (str d "/" name)) template-dirs)) (fail! (str "Could not find template '" name "'")))))
                              (let-values (((body labels ref) (from-template body file))) (obj 'body body 'title (opt "title") 'labels (label-ids r labels) 'milestone m 'ref ref))))
                     (begin (unless blank-ok? (stop "issue-create-templates_required")) (when (and templates? (not (opt "no_template"))) (stop "issue-create-templates_enabled"))
-                           (obj 'body (or body (editor "" "md")) 'title (opt "title")))))
+                           (let* ((m (and (opt "milestone") (milestone-id r (opt "milestone")))) (body (or body (editor "" "md")))) (obj 'body body 'title (opt "title") 'milestone m)))))
                (x (give (ask r 'issue_create_issue body: o))))
           (say-err "issue-create-success" 'number (need (@ x 'number) "issue does not have number") 'title (title-of x "issue"))))))
 (def (templates r)

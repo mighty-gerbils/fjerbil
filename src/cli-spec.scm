@@ -997,6 +997,76 @@
                 ("unlink" own: #t own-about: "own-help-cmd-package-unlink"
                  args: (("type" required: #t own-help: "own-help-package-type")
                         ("name" required: #t own-help: "own-help-package-name")))))
+        ("admin" own: #t own-about: "own-help-cmd-admin"
+         args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote"))
+         subs: (("users" own: #t own-about: "own-help-cmd-admin-users"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-users-list"
+                         args: (("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                        ("create" own: #t json: #t own-about: "own-help-cmd-admin-users-create"
+                         args: (("user" required: #t own-help: "own-help-admin-user")
+                                ("email" long: "email" short: #\e required: #t own-help: "own-help-admin-email")
+                                ("full_name" long: "full-name" short: #\n own-help: "own-help-admin-full_name")
+                                ("password_stdin" long: "password-stdin" kind: flag own-help: "own-help-admin-password_stdin")
+                                ("keep_password" long: "keep-password" kind: flag own-help: "own-help-admin-keep_password")
+                                ("admin" long: "admin" kind: flag own-help: "own-help-admin-admin")
+                                ("restricted" long: "restricted" kind: flag own-help: "own-help-admin-restricted")
+                                ("notify" long: "notify" kind: flag own-help: "own-help-admin-notify")))
+                        ("edit" own: #t json: #t own-about: "own-help-cmd-admin-users-edit"
+                         args: (("user" required: #t own-help: "own-help-admin-user")
+                                ("email" long: "email" short: #\e own-help: "own-help-admin-email")
+                                ("full_name" long: "full-name" short: #\n own-help: "own-help-admin-full_name")
+                                ("password_stdin" long: "password-stdin" kind: flag own-help: "own-help-admin-password_stdin")
+                                ("new_password" long: "new-password" kind: flag conflicts: ("password_stdin") own-help: "own-help-admin-new_password")
+                                ("admin" long: "admin" kind: flag own-help: "own-help-admin-admin")
+                                ("no_admin" long: "no-admin" kind: flag conflicts: ("admin") own-help: "own-help-admin-no_admin")
+                                ("lock" long: "lock" kind: flag own-help: "own-help-admin-lock")
+                                ("unlock" long: "unlock" kind: flag conflicts: ("lock") own-help: "own-help-admin-unlock")
+                                ("restricted" long: "restricted" kind: flag own-help: "own-help-admin-restricted")
+                                ("unrestricted" long: "unrestricted" kind: flag conflicts: ("restricted") own-help: "own-help-admin-unrestricted")))
+                        ("rename" own: #t own-about: "own-help-cmd-admin-users-rename"
+                         args: (("user" required: #t own-help: "own-help-admin-user")
+                                ("new_name" required: #t own-help: "own-help-admin-new_name")))
+                        ("delete" own: #t own-about: "own-help-cmd-admin-users-delete"
+                         args: (("user" required: #t own-help: "own-help-admin-user")
+                                ("purge" long: "purge" kind: flag own-help: "own-help-admin-purge")
+                                ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))))
+                ("tokens" own: #t own-about: "own-help-cmd-admin-tokens"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-tokens-list"
+                         args: (("user" required: #t own-help: "own-help-admin-user")))
+                        ("create" own: #t json: #t own-about: "own-help-cmd-admin-tokens-create"
+                         args: (("user" required: #t own-help: "own-help-admin-user")
+                                ("name" required: #t own-help: "own-help-admin-token_name")
+                                ("scope" long: "scope" short: #\s required: #t kind: many own-help: "own-help-admin-scope")))
+                        ("delete" own: #t own-about: "own-help-cmd-admin-tokens-delete"
+                         args: (("user" required: #t own-help: "own-help-admin-user")
+                                ("name" required: #t own-help: "own-help-admin-token_name")
+                                ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))))
+                ("orgs" own: #t json: #t own-about: "own-help-cmd-admin-orgs"
+                 args: (("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                ("emails" own: #t json: #t own-about: "own-help-cmd-admin-emails"
+                 args: (("query" own-help: "own-help-admin-email_query")
+                        ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                ("runners" own: #t own-about: "own-help-cmd-admin-runners"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-runners-list")
+                        ("add" own: #t json: #t own-about: "own-help-cmd-admin-runners-add"
+                         args: (("name" required: #t own-help: "own-help-admin-runner_name")
+                                ("description" long: "description" short: #\d own-help: "own-help-admin-description")
+                                ("ephemeral" long: "ephemeral" kind: flag own-help: "own-help-admin-ephemeral")))
+                        ("delete" own: #t own-about: "own-help-cmd-admin-runners-delete"
+                         args: (("id" required: #t type: usize own-help: "own-help-admin-id")))))
+                ("cron" own: #t own-about: "own-help-cmd-admin-cron"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-cron-list")
+                        ("run" own: #t own-about: "own-help-cmd-admin-cron-run"
+                         args: (("task" required: #t own-help: "own-help-admin-task")))))
+                ("unadopted" own: #t own-about: "own-help-cmd-admin-unadopted"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-unadopted-list"
+                         args: (("query" own-help: "own-help-admin-query")
+                                ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
+                        ("adopt" own: #t own-about: "own-help-cmd-admin-unadopted-adopt"
+                         args: (("name" required: #t own-help: "own-help-admin-name")))
+                        ("delete" own: #t own-about: "own-help-cmd-admin-unadopted-delete"
+                         args: (("name" required: #t own-help: "own-help-admin-name")
+                                ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))))))
         ("dashboard" own: #t json: #t own-about: "own-help-cmd-dashboard"
          args: (("owner" long: "owner" short: #\o own-help: "own-help-dashboard-owner")))
         ("notifications" own: #t own-about: "own-help-cmd-notifications"

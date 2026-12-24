@@ -2330,3 +2330,101 @@ msg-package-delete-confirm = Delete {$package} {$version}? (y/N)
         yes
         Y
         y
+
+## fjerb admin
+own-help-admin-user = The name of the user
+own-help-admin-new_name = Its new name
+own-help-admin-email = The address for mail
+own-help-admin-full_name = The full name
+own-help-cmd-admin-users-list = List them, 50 at a time
+own-help-admin-password_stdin = Read the password from standard input
+own-help-admin-keep_password = The random password needn't be changed at the first sign-in
+own-help-admin-admin = Make it an administrator
+own-help-admin-restricted = It sees only what it is a member of
+own-help-admin-notify = Send a mail that says so
+own-help-cmd-admin-users-create = Make an account. Without --password-stdin its password is random, printed, and to be changed at the first sign-in
+own-help-admin-new_password = Give it a new random password, print it, and have it changed at the next sign-in
+own-help-admin-no_admin = Make it an administrator no longer
+own-help-admin-lock = Don't let it sign in
+own-help-admin-unlock = Let it sign in again
+own-help-admin-unrestricted = Take away that restriction
+own-help-cmd-admin-users-edit = Change an account
+own-help-cmd-admin-users-rename = Give an account another name
+own-help-admin-purge = With its repositories, organisations and comments
+own-help-cmd-admin-users-delete = Delete an account
+own-help-admin-token_name = The name of the token
+own-help-cmd-admin-tokens-list = List them. What they are isn't shown
+own-help-admin-scope = What it may do, such as read:repository or write:issue; all is everything. Can be given several times
+own-help-cmd-admin-tokens-create = Make one, and print it. It isn't shown again
+own-help-cmd-admin-tokens-delete = Delete one
+own-help-admin-id = The number before its name in the list
+own-help-cmd-admin-runners-list = List them
+own-help-admin-runner_name = Its name
+own-help-admin-description = What it is for
+own-help-admin-ephemeral = It does one job only, and is gone then
+own-help-cmd-admin-runners-add = Make a new one, and print what it needs to sign in
+own-help-cmd-admin-runners-delete = Delete one
+own-help-cmd-admin-cron-list = List them, and when they run
+own-help-admin-task = Its name
+own-help-cmd-admin-cron-run = Start one now
+own-help-admin-name = Owner and name, such as drew/old
+own-help-admin-query = Only those that fit, such as drew/*
+own-help-cmd-admin-unadopted-list = List them
+own-help-cmd-admin-unadopted-adopt = Make a repository of one
+own-help-cmd-admin-unadopted-delete = Delete the files of one
+own-help-cmd-admin-users = The accounts
+own-help-cmd-admin-tokens = Access tokens of an account
+own-help-cmd-admin-orgs = List all organisations
+own-help-admin-email_query = A part of the address or name
+own-help-cmd-admin-emails = List all addresses for mail, or find whose one is
+own-help-cmd-admin-runners = The runners of Actions for the whole forge
+own-help-cmd-admin-cron = The tasks that Forgejo does by the clock
+own-help-cmd-admin-unadopted = Folders on the server that are no repository yet
+own-help-cmd-admin = For administrators: accounts, tokens, runners and tasks of the whole forge
+msg-admin-never = never
+msg-admin-users-none = No accounts here
+msg-admin-user-admin = administrator
+msg-admin-user-locked = locked
+msg-admin-user-inactive = not activated
+msg-admin-user-restricted = restricted
+msg-admin-user-last_login = last here {$when}
+msg-admin-user-created = Made the account {$user}
+msg-admin-user-edited = Changed the account {$user}
+msg-admin-user-password = Its password: {$password}
+msg-admin-user-nothing = Nothing to change: give at least one option
+msg-admin-tokens-none = {$user} has no access tokens
+msg-admin-token-created = Made the token {$name} of {$user}. It isn't shown again:
+msg-admin-token-deleted = Deleted the token {$name} of {$user}
+msg-admin-orgs-none = No organisations here
+msg-admin-emails-none = No addresses like that
+msg-admin-cron-times = last {$last}, next {$next}
+msg-admin-cron-started = Started {$task}
+msg-admin-unadopted-none = No such folders
+msg-admin-unadopted-adopted = {$repo} is a repository now
+msg-admin-unadopted-name = {$name} isn't an owner and a name, such as drew/old
+msg-admin-email-second = {", not the main one"}
+msg-admin-email-unverified = {", not verified"}
+msg-admin-user-delete-confirm = Delete the account {$user}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-admin-user-purge-confirm = Delete the account {$user} with its repositories, organisations and comments, for good? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-admin-token-delete-confirm = Delete the token {$name} of {$user}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-admin-unadopted-delete-confirm = Delete the files of {$repo} on the server, for good? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y

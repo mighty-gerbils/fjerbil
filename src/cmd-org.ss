@@ -38,8 +38,8 @@
         ((visibility) (let (my (me))
                         (if (not (ok? (lambda () (go 'org_is_member org my)))) (say "org-visibility-not_member" 'org_name org)
                             (let (to (opt "set"))
-                              ;; fj conceals whatever is asked for
-                              (cond (to (go 'org_conceal_member org my) (say (if (equal? to "private") "org-visibility-set_private" "org-visibility-set_public") 'org_name org))
+                              (cond ((equal? to "public") (go 'org_publicize_member org my) (say "org-visibility-set_public" 'org_name org))   ; fj conceals here, too
+                                    (to (go 'org_conceal_member org my) (say "org-visibility-set_private" 'org_name org))
                                     ((ok? (lambda () (go 'org_is_public_member org my))) (say "org-visibility-public" 'org_name org))
                                     (else (say "org-visibility-private" 'org_name org)))))))
         ;; labels, repositories

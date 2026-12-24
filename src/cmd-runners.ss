@@ -1,6 +1,7 @@
 ;;; cmd-runners.ss: fjerb actions runners …, and the variables and secrets of an organisation or of yourself.
 (import ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui (only-in ./cmd-small rust-date) ./cmd-runs)
-(export run-actions-more)
+(export run-actions-more whole-forge?)
+(def whole-forge? (make-parameter #f))   ; #t: for fjerb admin runners
 
 (def (run-actions-more cmd)
   (let ((elsewhere? (or (opt "org") (opt "mine"))) (name (opt "name")))
@@ -22,10 +23,11 @@
       ((secrets-create) (if (not elsewhere?) (run-all-actions cmd) (scoped 'secret_put name body: (obj 'data (opt "data")))))
       ((secrets-delete) (if (not elsewhere?) (run-all-actions cmd) (scoped 'secret_delete name)))
       (else (run-all-actions cmd)))))
-;; An address there is of three kinds: of a repository, an organisation (org_…) and the one who asks (my_…)
+;; An address there is of four kinds: of a repository, an organisation (org_…), the one who asks (my_…), and the whole forge (admin_…)
 (def (scoped endpoint . args)
   (def (named prefix) (string->symbol (str prefix endpoint)))
-  (cond ((or (opt "org") (opt "mine")) (let-values (((api _) (open-host (opt "remote")))) (if (opt "org") (apply hit api (named "org_") (opt "org") args) (apply hit api (named "my_") args))))
+  (cond ((whole-forge?) (let-values (((api _) (open-host (opt "remote")))) (apply hit api (named "admin_") args)))
+        ((or (opt "org") (opt "mine")) (let-values (((api _) (open-host (opt "remote")))) (if (opt "org") (apply hit api (named "org_") (opt "org") args) (apply hit api (named "my_") args))))
         (else (apply ask (open-repo (opt "repo") (opt "remote") (lambda () (fail! "can't figure what repo to access, try specifying with `--repo`"))) (named "repo_") args))))
 (def (every-page endpoint)
   (let loop ((page 1) (acc [])) (let (l (or (scoped endpoint page: page limit: 50) [])) (if (< (length l) 50) (append acc l) (loop (+ page 1) (append acc l))))))

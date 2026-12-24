@@ -1,13 +1,14 @@
 ;;; sys.ss: what needs C: is this a terminal, how wide is it, die quietly when the reader of a pipe goes away.
 (export #t)
-(extern %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc %put)
+(extern %tty? %columns %on-sigpipe! %chmod %mkfile %umask %getc %put)
 (begin-foreign
-  (namespace ("fjerbil/src/sys#" %tty? %columns %default-sigpipe! %chmod %mkfile %umask %getc %put))
+  (namespace ("fjerbil/src/sys#" %tty? %columns %on-sigpipe! %chmod %mkfile %umask %getc %put))
   (define-macro (define-c-lambda id args ret name) `(define ,id (c-lambda ,args ,ret ,name)))
-  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_put(unsigned char*p,int n){int k; while(n>0){k=write(1,p,n); if(k>=0){p+=k; n-=k; continue;} if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd q={1,POLLOUT,0}; poll(&q,1,-1); continue;} return -1;} return 0;}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
+  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_put(unsigned char*p,int n){int k; while(n>0){k=write(1,p,n); if(k>=0){p+=k; n-=k; continue;} if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd q={1,POLLOUT,0}; poll(&q,1,-1); continue;} return -1;} return 0;}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic void fj_pipe(int s){struct pollfd p[2]={{1,POLLOUT,0},{2,POLLOUT,0}}; int e=errno; if(poll(p,2,0)>0&&((p[0].revents|p[1].revents)&POLLERR)){signal(SIGPIPE,SIG_DFL); raise(SIGPIPE);} errno=e;}\nstatic void fj_on_pipe(void){struct sigaction a; a.sa_handler=fj_pipe; sigemptyset(&a.sa_mask); a.sa_flags=SA_RESTART; sigaction(SIGPIPE,&a,0);}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
   (define-c-lambda %tty? (int) bool "isatty")
   (define-c-lambda %columns () int "fj_cols")
-  (define-c-lambda %default-sigpipe! () void "signal(SIGPIPE, SIG_DFL);")
+  ;; a reader of our output that has gone ends us quietly; a server that hangs up is an error like others
+  (define-c-lambda %on-sigpipe! () void "fj_on_pipe")
   (define-c-lambda %chmod (UTF-8-string int) int "chmod")
   (define-c-lambda %getc () int "fj_getc")
   (define-c-lambda %put (scheme-object int) int "___return(fj_put(___CAST(unsigned char*,___BODY(___arg1)),___arg2));")

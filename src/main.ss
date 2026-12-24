@@ -1,10 +1,10 @@
 ;;; main.ss: fj, in Gerbil.
-(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-repo-more ./cmd-extras ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
+(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-repo-more ./cmd-extras ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
 (export main)
 
 (def groups
   [["repo" run-repos] ["issue" run-issues] ["pr" run-pr] ["milestone" run-milestone] ["wiki" run-wikis] ["actions" run-actions-more] ["whoami" run-whoami] ["auth" run-auth]
-   ["release" run-release] ["tag" run-tags] ["branch" run-branch] ["user" run-users] ["package" run-package] ["org" run-orgs] ["version" run-version] ["notifications" run-notifications] ["dashboard" run-dashboard] ["api" run-api] ["completion" run-completion]])
+   ["release" run-release] ["tag" run-tags] ["branch" run-branch] ["user" run-users] ["package" run-package] ["admin" run-admin] ["org" run-orgs] ["version" run-version] ["notifications" run-notifications] ["dashboard" run-dashboard] ["api" run-api] ["completion" run-completion]])
 (def (run path table)
   (set-options! table)
   (let (d (opt "cwd")) (when d (with-catch (lambda (e) (fail! "No such file or directory (os error 2)")) (lambda () (current-directory d)))))
@@ -13,7 +13,7 @@
   (set-keys! (load-keys))
   ((cadr (assoc (car path) groups)) (string->symbol (join (cdr path) "-"))))
 (def (main . argv)
-  (%default-sigpipe!)
+  (%on-sigpipe!)
   (for-each (lambda (p) (port-settings-set! p '(char-encoding: UTF-8))) (list (current-output-port) (current-error-port)))
   (let-values (((path table) (parse-command-line (arguments argv))))
     (let (failed? (with-catch (lambda (e) (force-output)

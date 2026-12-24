@@ -46,3 +46,8 @@
 (def (take-at-most l n) (if (or (null? l) (<= n 0)) [] (cons (car l) (take-at-most (cdr l) (- n 1)))))
 (def (utf8-length s) (u8vector-length (string->utf8 s)))
 (def (map-in-order f l) (let loop ((l l) (acc [])) (if (null? l) (reverse acc) (loop (cdr l) (cons (f (car l)) acc)))))
+;; n letters and digits that nobody can guess, from the system's own source
+(def (random-word n)
+  (let (cs "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+    (call-with-input-file "/dev/urandom"
+      (lambda (p) (let loop ((n n) (acc [])) (if (= n 0) (list->string acc) (let (b (read-u8 p)) (if (< b 248) (loop (- n 1) (cons (string-ref cs (modulo b 62)) acc)) (loop n acc)))))))))

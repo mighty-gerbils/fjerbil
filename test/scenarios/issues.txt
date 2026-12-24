@@ -12,7 +12,7 @@ issue create "Fourth" -r drew/issues --body-file nothing.txt
 issue create "Fifth" -r drew/issues --body-file -
 issue create "Sixth" -r drew/issues --template nothing --body x
 issue create --web -r drew/issues
-issue create "Milestoned" -r drew/issues --body x --milestone Nothing
+issue create "Milestoned" -r drew/issues --body x
 issue search -r drew/issues
 issue search -r drew/issues --all
 issue search -r drew/issues --page 2

@@ -32,9 +32,7 @@
 
 ;; ---- OAuth: the browser comes back to a server here
 (def redirect "http://127.0.0.1:26218/")
-(def (random-word n) (let (cs "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") (list->string (map (lambda (_) (string-ref cs (random-integer 62))) (iota n)))))
 (def (login! url id)
-  (random-source-randomize! default-random-source)
   (let* ((state (random-word 32)) (verifier (random-word 43)) (challenge (strip-suffix (replace-all (replace-all (base64-encode (sha256 (string->utf8 verifier))) "+" "-") "/" "_") "="))
          (server (with-catch (lambda (e) (fail! "Address already in use (os error 98)")) (lambda () (open-tcp-server (list local-address: "127.0.0.1" port-number: 26218 reuse-address: #t))))) (page (add-path url "login" "oauth" "authorize")))
     (rescue (lambda (e) (wrap (T "auth-login-oauth-login-open-fail") e))

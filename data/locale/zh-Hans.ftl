@@ -2046,3 +2046,101 @@ msg-package-delete-confirm = 删除 {$package} {$version}？(y/N)
         yes
         Y
         y
+
+## fjerb admin
+own-help-admin-user = 用户名
+own-help-admin-new_name = 新名称
+own-help-admin-email = 电子邮件地址
+own-help-admin-full_name = 全名
+own-help-cmd-admin-users-list = 列出用户，每页 50 个
+own-help-admin-password_stdin = 从标准输入读取密码
+own-help-admin-keep_password = 首次登录时无需更改随机密码
+own-help-admin-admin = 设为管理员
+own-help-admin-restricted = 仅可访问其所属的内容
+own-help-admin-notify = 发送通知邮件
+own-help-cmd-admin-users-create = 创建账户。未给出 --password-stdin 时，密码随机生成并输出，首次登录时须更改
+own-help-admin-new_password = 设置并输出新的随机密码，下次登录时须更改
+own-help-admin-no_admin = 取消管理员身份
+own-help-admin-lock = 禁止登录
+own-help-admin-unlock = 允许再次登录
+own-help-admin-unrestricted = 取消该限制
+own-help-cmd-admin-users-edit = 更改账户
+own-help-cmd-admin-users-rename = 重命名账户
+own-help-admin-purge = 连同其仓库、组织和评论
+own-help-cmd-admin-users-delete = 删除账户
+own-help-admin-token_name = 令牌名称
+own-help-cmd-admin-tokens-list = 列出令牌（不显示内容）
+own-help-admin-scope = 权限，例如 read:repository 或 write:issue；all 表示全部。可多次给出
+own-help-cmd-admin-tokens-create = 创建并输出令牌，之后不再显示
+own-help-cmd-admin-tokens-delete = 删除令牌
+own-help-admin-id = 列表中名称前的编号
+own-help-cmd-admin-runners-list = 列出运行器
+own-help-admin-runner_name = 名称
+own-help-admin-description = 用途
+own-help-admin-ephemeral = 仅执行一个作业，之后移除
+own-help-cmd-admin-runners-add = 新建运行器，并输出其登录所需信息
+own-help-cmd-admin-runners-delete = 删除运行器
+own-help-cmd-admin-cron-list = 列出任务及其运行时间
+own-help-admin-task = 名称
+own-help-cmd-admin-cron-run = 立即启动任务
+own-help-admin-name = 所有者和名称，例如 drew/old
+own-help-admin-query = 仅匹配的，例如 drew/*
+own-help-cmd-admin-unadopted-list = 列出这些文件夹
+own-help-cmd-admin-unadopted-adopt = 将其纳为仓库
+own-help-cmd-admin-unadopted-delete = 删除其文件
+own-help-cmd-admin-users = 账户
+own-help-cmd-admin-tokens = 账户的访问令牌
+own-help-cmd-admin-orgs = 列出所有组织
+own-help-admin-email_query = 地址或名称的一部分
+own-help-cmd-admin-emails = 列出所有电子邮件地址，或查找其所属用户
+own-help-cmd-admin-runners = 整个站点的 Actions 运行器
+own-help-cmd-admin-cron = Forgejo 的定时任务
+own-help-cmd-admin-unadopted = 服务器上尚未纳为仓库的文件夹
+own-help-cmd-admin = 管理员命令：整个站点的账户、令牌、运行器和任务
+msg-admin-never = 从未
+msg-admin-users-none = 此处没有账户
+msg-admin-user-admin = 管理员
+msg-admin-user-locked = 已锁定
+msg-admin-user-inactive = 未激活
+msg-admin-user-restricted = 受限
+msg-admin-user-last_login = 上次登录：{$when}
+msg-admin-user-created = 已创建账户 {$user}
+msg-admin-user-edited = 已更改账户 {$user}
+msg-admin-user-password = 密码：{$password}
+msg-admin-user-nothing = 没有要更改的内容：请至少给出一个选项
+msg-admin-tokens-none = {$user} 没有访问令牌
+msg-admin-token-created = 已为 {$user} 创建令牌 {$name}。令牌不会再次显示：
+msg-admin-token-deleted = 已删除 {$user} 的令牌 {$name}
+msg-admin-orgs-none = 此处没有组织
+msg-admin-emails-none = 没有匹配的地址
+msg-admin-cron-times = 上次 {$last}，下次 {$next}
+msg-admin-cron-started = 已启动 {$task}
+msg-admin-unadopted-none = 没有这样的文件夹
+msg-admin-unadopted-adopted = {$repo} 现在是仓库
+msg-admin-unadopted-name = {$name} 不是“所有者/名称”的形式，例如 drew/old
+msg-admin-email-second = ，非主要地址
+msg-admin-email-unverified = ，未验证
+msg-admin-user-delete-confirm = 删除账户 {$user}？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-admin-user-purge-confirm = 永久删除账户 {$user} 及其仓库、组织和评论？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-admin-token-delete-confirm = 删除 {$user} 的令牌 {$name}？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-admin-unadopted-delete-confirm = 永久删除服务器上 {$repo} 的文件？(y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y

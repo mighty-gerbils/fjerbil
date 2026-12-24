@@ -241,6 +241,19 @@ Packages are in no repository but belong to a user or an organisation, you if yo
 
 For organisations there are `org rename`, `org delete`, `org remove-member` and `org avatar`, and for yourself `user avatar` and `user blocked`.
 
+## ADMINISTRATION
+
+*Not in fj.* For administrators of a forge; from elsewhere, name it with `-H`:
+
+    fjerb admin users create ann --email ann@example.com
+    fjerb admin users edit ann --lock
+    fjerb admin tokens create ann backup --scope read:repository
+    fjerb admin cron run update_mirrors
+
+A new account gets a random password, which is printed, and has to be changed at the first sign-in. With `--password-stdin` you give one yourself. A password is never an option, since others can see the options of a running program.
+
+`admin users delete` refuses while the account has repositories or organisations; `--purge` deletes those too. `admin runners` has the runners that work for every repository, `actions runners` those of one repository, of an organisation or your own. `admin unadopted` has folders that lie among the repositories on the server without being one.
+
 ## DASHBOARD
 
 *Not in fj.* What waits for you, in all repositories of a server at once:
@@ -5050,6 +5063,365 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+## admin
+
+*Not in fj.* For administrators: accounts, tokens, runners and tasks of the whole forge.
+
+`fjerb admin [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin users
+
+*Not in fj.* The accounts.
+
+`fjerb admin users [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`, `edit`, `rename`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin users list
+
+*Not in fj.* List them, 50 at a time.
+
+`fjerb admin users list [OPTIONS]`
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin users create
+
+*Not in fj.* Make an account. Without --password-stdin its password is random, printed, and to be changed at the first sign-in.
+
+`fjerb admin users create [OPTIONS] --email <EMAIL> <USER>`
+
+`<USER>`
+:   The name of the user
+
+`-e, --email <EMAIL>`
+:   The address for mail
+
+`-n, --full-name <FULL_NAME>`
+:   The full name
+
+`--password-stdin`
+:   Read the password from standard input
+
+`--keep-password`
+:   The random password needn't be changed at the first sign-in
+
+`--admin`
+:   Make it an administrator
+
+`--restricted`
+:   It sees only what it is a member of
+
+`--notify`
+:   Send a mail that says so
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin users edit
+
+*Not in fj.* Change an account.
+
+`fjerb admin users edit [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user
+
+`-e, --email <EMAIL>`
+:   The address for mail
+
+`-n, --full-name <FULL_NAME>`
+:   The full name
+
+`--password-stdin`
+:   Read the password from standard input
+
+`--new-password`
+:   Give it a new random password, print it, and have it changed at the next sign-in
+
+`--admin`
+:   Make it an administrator
+
+`--no-admin`
+:   Make it an administrator no longer
+
+`--lock`
+:   Don't let it sign in
+
+`--unlock`
+:   Let it sign in again
+
+`--restricted`
+:   It sees only what it is a member of
+
+`--unrestricted`
+:   Take away that restriction
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin users rename
+
+*Not in fj.* Give an account another name.
+
+`fjerb admin users rename [OPTIONS] <USER> <NEW_NAME>`
+
+`<USER>`
+:   The name of the user
+
+`<NEW_NAME>`
+:   Its new name
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin users delete
+
+*Not in fj.* Delete an account.
+
+`fjerb admin users delete [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user
+
+`--purge`
+:   With its repositories, organisations and comments
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin tokens
+
+*Not in fj.* Access tokens of an account.
+
+`fjerb admin tokens [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin tokens list
+
+*Not in fj.* List them. What they are isn't shown.
+
+`fjerb admin tokens list [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin tokens create
+
+*Not in fj.* Make one, and print it. It isn't shown again.
+
+`fjerb admin tokens create [OPTIONS] --scope <SCOPE> <USER> <NAME>`
+
+`<USER>`
+:   The name of the user
+
+`<NAME>`
+:   The name of the token
+
+`-s, --scope <SCOPE>`
+:   What it may do, such as read:repository or write:issue; all is everything. Can be given several times
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin tokens delete
+
+*Not in fj.* Delete one.
+
+`fjerb admin tokens delete [OPTIONS] <USER> <NAME>`
+
+`<USER>`
+:   The name of the user
+
+`<NAME>`
+:   The name of the token
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin orgs
+
+*Not in fj.* List all organisations.
+
+`fjerb admin orgs [OPTIONS]`
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin emails
+
+*Not in fj.* List all addresses for mail, or find whose one is.
+
+`fjerb admin emails [OPTIONS] [QUERY]`
+
+`[QUERY]`
+:   A part of the address or name
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin runners
+
+*Not in fj.* The runners of Actions for the whole forge.
+
+`fjerb admin runners [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin runners list
+
+*Not in fj.* List them.
+
+`fjerb admin runners list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin runners add
+
+*Not in fj.* Make a new one, and print what it needs to sign in.
+
+`fjerb admin runners add [OPTIONS] <NAME>`
+
+`<NAME>`
+:   Its name
+
+`-d, --description <DESCRIPTION>`
+:   What it is for
+
+`--ephemeral`
+:   It does one job only, and is gone then
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin runners delete
+
+*Not in fj.* Delete one.
+
+`fjerb admin runners delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before its name in the list
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin cron
+
+*Not in fj.* The tasks that Forgejo does by the clock.
+
+`fjerb admin cron [OPTIONS] <COMMAND>`
+
+Commands: `list`, `run`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin cron list
+
+*Not in fj.* List them, and when they run.
+
+`fjerb admin cron list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin cron run
+
+*Not in fj.* Start one now.
+
+`fjerb admin cron run [OPTIONS] <TASK>`
+
+`<TASK>`
+:   Its name
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin unadopted
+
+*Not in fj.* Folders on the server that are no repository yet.
+
+`fjerb admin unadopted [OPTIONS] <COMMAND>`
+
+Commands: `list`, `adopt`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin unadopted list
+
+*Not in fj.* List them.
+
+`fjerb admin unadopted list [OPTIONS] [QUERY]`
+
+`[QUERY]`
+:   Only those that fit, such as drew/\*
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin unadopted adopt
+
+*Not in fj.* Make a repository of one.
+
+`fjerb admin unadopted adopt [OPTIONS] <NAME>`
+
+`<NAME>`
+:   Owner and name, such as drew/old
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin unadopted delete
+
+*Not in fj.* Delete the files of one.
+
+`fjerb admin unadopted delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   Owner and name, such as drew/old
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
 ## dashboard
 
 *Not in fj.* Show what waits for you in all repositories: reviews, your pull requests, failing checks, issues.
@@ -5273,6 +5645,9 @@ Better, on purpose:
 - Where fj crashes, this doesn't: `user following`, `user followers` and `user repos` of somebody else, a missing file for `repo edit --avatar`, some lines of `user activity`, issue forms with fields that only show in the result, `issue block` and `issue depend` in Chinese when it can't tell the repository.
 - `actions variables create` says that a variable exists, and `--force` replaces it. fj stops with a 409 both times.
 - `repo create --push --ssh` pushes. fj creates the repository, then fails to push.
+- When SSH of a forge is on another port, as in `ssh://git@example.com:2222/drew/one.git`, it still finds the web address by itself. fj takes the port for the web's, and needs `-H` or an alias.
+- `org visibility --set public` shows your membership. fj hides it, whatever you ask for, and says that it's public.
+- `issue create --milestone` works without a template, too. fj drops the milestone and says nothing.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
 - To servers it calls itself `fjerb/0.16.0`, also under the name `fj`.

@@ -23,7 +23,11 @@
 (def (login k url) (hash-get (Keys-hosts k) (string->symbol (host-name url))))
 (def (ssh-by-default? k url) (and (member (host-name url) (Keys-default-ssh k)) #t))
 (def (wants-ssh? k url given) (case given ((#f) (ssh-by-default? k url)) ((empty) #t) ((false) #f) (else #t)))
-(def (deref-alias k u) (let (r (hash-get (Keys-aliases k) (string->symbol (host-name u)))) (if r (need (parse-url (str (Url-scheme u) "://" (let (a (authority u)) (upto a (- (string-length a) (string-length (host-port u))))) r (Url-path u) (Url-rest u))) "bad alias") u)))
+(def (web-host k u)   ; an address for SSH with a port: that one is never the web's. The host as it's signed in, or without a port
+  (and (equal? (Url-scheme u) "ssh") (Url-port u)
+       (let ((h (Url-host u)) (there (map (lambda (p) (str (car p))) (hash->list (Keys-hosts k)))))
+         (or (and (member h there) h) (let (l (keep (lambda (x) (starts? x (str h ":"))) there)) (and (= (length l) 1) (car l))) h))))
+(def (deref-alias k u) (let (r (or (hash-get (Keys-aliases k) (string->symbol (host-name u))) (web-host k u))) (if r (need (parse-url (str (Url-scheme u) "://" (let (a (authority u)) (upto a (- (string-length a) (string-length (host-port u))))) r (Url-path u) (Url-rest u))) "bad alias") u)))
 
 ;; ---- the time a token ends is written as [year, day of the year, hour, minute, second, nanosecond, offset in 3 parts]
 (def (now) (inexact->exact (floor (time->seconds (current-time)))))

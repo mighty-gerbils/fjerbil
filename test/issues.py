@@ -63,4 +63,6 @@ r = run('search', '-r', D, '--unassigned', '--json'); true('unassigned in one', 
 ok('not deleted', run('delete', D + '#3', say='n\n'), 1, out=None, err='Not deleted'); ok('nobody to ask', run('delete', D + '#3'), 1, out=None, err='Not deleted'); true('still there', issue(3)['number'] == 3)
 ok('delete a comment', run('delete', I, '--comment', '0', '--yes'), out=f'Deleted comment 0 of {I}\n'); true('the other is left', comments() == ['second']); r = run('delete', D + '#3', say='y\n'); true('delete', r.returncode == 0 and r.stdout.endswith(f'Deleted {D}#3\n'), r)
 r = run('timeline', D + '#3'); true('is gone', r.returncode == 1 and 'not found' in r.stderr, r)
+# with fj the milestone is forgotten when there is no template
+api('POST', f'/repos/{D}/milestones', {'title': 'Soon'}); r = run('create', 'With a milestone', '--body', 'x', '--milestone', 'Soon', '-r', D); x = api('GET', f'/repos/{D}/issues?limit=1')[0]; true('milestone', r.returncode == 0 and x['title'] == 'With a milestone' and x['milestone']['title'] == 'Soon', (r, x)); r = run('create', 'With none', '--body', 'x', '--milestone', 'Never', '-r', D); true('no such milestone', r.returncode == 1 and api('GET', f'/repos/{D}/issues?limit=1')[0]['title'] == 'With a milestone', r)
 print(f'issues: {n - bad} of {n} right'); sys.exit(bool(bad))
