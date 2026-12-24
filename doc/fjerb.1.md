@@ -117,6 +117,10 @@ With `view --wait` and `logs --follow` the exit status is 1 when the run didn't 
 
     fjerb actions runs view --wait && fjerb pr merge
 
+`actions dispatch` can wait for the run that it starts, too:
+
+    fjerb actions dispatch deploy.yml main --wait
+
 Logs come without the time in front of each line; `--time` keeps it. Jobs that run at the same time are followed one after the other.
 
 Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs Forgejo 17.
@@ -224,6 +228,18 @@ Without a clone at hand, `repo files` prints a file or lists a folder, and `repo
     fjerb repo files README.md -r drew/one --ref topic > README.md
     fjerb repo commits -r drew/one --path src
 
+`repo write-file` changes a file there, or adds it, and `repo delete-file` deletes one. Each makes a commit:
+
+    fjerb repo write-file README.md -r drew/one
+    fjerb repo write-file data/list.txt --from list.txt --message "New list"
+    fjerb repo delete-file old.txt --new-branch tidy
+
+Without `--from` your editor opens with what the file says now. When somebody else changes the file in the meantime, the server refuses yours.
+
+`repo hooks edit` changes a webhook and leaves the rest of it as it was. `--event` names all the events that it shall have, not only new ones.
+
+`repo times` lists the time that was recorded on all issues and pull requests, with the sum. `--user`, `--since` and `--before` choose from it.
+
 ## WIKIS, PACKAGES, ORGANISATIONS
 
 *Not in fj.* Pages of a wiki, without cloning it:
@@ -240,6 +256,10 @@ Packages are in no repository but belong to a user or an organisation, you if yo
     fjerb package view generic program 1.0 -o mighty-gerbils
 
 For organisations there are `org rename`, `org delete`, `org remove-member` and `org avatar`, and for yourself `user avatar` and `user blocked`.
+
+`user quota` and `org quota` show how much space is used, and the limits if the server has any. A full one refuses files of releases and pushes, too. `--files attachments`, `packages` or `artifacts` lists what takes up the space, the largest first:
+
+    fjerb org quota mighty-gerbils --files attachments
 
 ## ADMINISTRATION
 
@@ -307,7 +327,7 @@ What your token may not read is left out, and the reason is said. For everything
     fjerb notifications read 42 43
     fjerb notifications read --all --repo drew/fjerbil
 
-`list` shows what is new and what you have pinned, with `--all` also what you have read. The number before a title is what the other commands want. It's not the number of the issue, and it stays the same when more happens there.
+`list` shows what is new and what you have pinned, with `--all` also what you have read. `--since` and `--before` take a day, such as 2026-12-31. The number before a title is what the other commands want. It's not the number of the issue, and it stays the same when more happens there.
 
 `view` shows the newest comment, or what the issue or pull request began with when there is none. It doesn't mark anything as read. `browse` opens the same place in your browser, and without a number the page with all notifications.
 
@@ -943,7 +963,7 @@ Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#wh
 
 `fjerb repo hooks [OPTIONS] <COMMAND>`
 
-Commands: `list`, `add`, `delete`, `test`.
+Commands: `list`, `add`, `edit`, `delete`, `test`.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
@@ -983,6 +1003,37 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `--form`
 :   Send a form instead of JSON
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo hooks edit
+
+*Not in fj.* Change a webhook. What you leave out stays.
+
+`fjerb repo hooks edit [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
+`-u, --url <URL>`
+:   The new address
+
+`-e, --event <EVENT>`
+:   What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`--on`
+:   Switch it on
+
+`--off`
+:   Switch it off
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
@@ -1261,6 +1312,72 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `-b, --ref <REF>`
 :   The branch, tag or commit. Without it, the main branch
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo write-file
+
+*Not in fj.* Add or change a file, without a clone.
+
+`fjerb repo write-file [OPTIONS] <PATH>`
+
+`<PATH>`
+:   The path of the file in the repository
+
+`-f, --from <FROM>`
+:   A file with the content, or - for standard input. Without it, your editor opens
+
+`-b, --branch <BRANCH>`
+:   The branch. Without it, the main one
+
+`-B, --new-branch <NEW_BRANCH>`
+:   Put the commit on a new branch with this name
+
+`-m, --message <MESSAGE>`
+:   The message of the commit
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo delete-file
+
+*Not in fj.* Delete a file, without a clone.
+
+`fjerb repo delete-file [OPTIONS] <PATH>`
+
+`<PATH>`
+:   The path of the file in the repository
+
+`-b, --branch <BRANCH>`
+:   The branch. Without it, the main one
+
+`-B, --new-branch <NEW_BRANCH>`
+:   Put the commit on a new branch with this name
+
+`-m, --message <MESSAGE>`
+:   The message of the commit
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo times
+
+*Not in fj.* List the time spent on all issues and pull requests.
+
+`fjerb repo times [OPTIONS]`
+
+`-u, --user <USER>`
+:   Only that of this user
+
+`--since <SINCE>`
+:   From this day on, such as 2026-12-31
+
+`--before <BEFORE>`
+:   Before this day
 
 Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
@@ -3397,6 +3514,11 @@ Dispatch a workflow.
 `-I, --inputs <INPUTS>`
 :   Values to give as inputs to the run
 
+`-w, --wait`
+:   Wait until the run has finished, and show it. Fails when the run did
+
+    Not in fj.
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
@@ -4410,6 +4532,17 @@ Verifies a GPG key You need to have the to-be-verified key installed locally in 
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
+### user quota
+
+*Not in fj.* Show how much space you use, and the limits.
+
+`fjerb user quota [OPTIONS]`
+
+`-f, --files <FILES>`
+:   List what takes up space, the largest first [possible values: attachments, packages, artifacts]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### user avatar
 
 *Not in fj.* Set or remove your picture.
@@ -5045,6 +5178,20 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 `<USER>`
 :   The user
 
+### org quota
+
+*Not in fj.* Show how much space is used, and the limits.
+
+`fjerb org quota [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The organisation
+
+`-f, --files <FILES>`
+:   List what takes up space, the largest first [possible values: attachments, packages, artifacts]
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
 ### org avatar
 
 *Not in fj.* Set or remove the picture of the organisation.
@@ -5615,6 +5762,12 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `-t, --type <TYPE>`
 :   Only those about this [possible values: issue, pull, commit, repository]
+
+`--since <SINCE>`
+:   From this day on, such as 2026-12-31
+
+`--before <BEFORE>`
+:   Before this day
 
 `-p, --page <PAGE>`
 :   Which page of the results [default: 1]

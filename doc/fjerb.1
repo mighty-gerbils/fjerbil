@@ -183,6 +183,12 @@ there:
 fjerb actions runs view \-\-wait && fjerb pr merge
 .EE
 .PP
+\f[CR]actions dispatch\f[R] can wait for the run that it starts, too:
+.IP
+.EX
+fjerb actions dispatch deploy.yml main \-\-wait
+.EE
+.PP
 Logs come without the time in front of each line; \f[CR]\-\-time\f[R]
 keeps it.
 Jobs that run at the same time are followed one after the other.
@@ -364,6 +370,31 @@ folder, and \f[CR]repo commits\f[R] lists commits:
 fjerb repo files README.md \-r drew/one \-\-ref topic > README.md
 fjerb repo commits \-r drew/one \-\-path src
 .EE
+.PP
+\f[CR]repo write\-file\f[R] changes a file there, or adds it, and
+\f[CR]repo delete\-file\f[R] deletes one.
+Each makes a commit:
+.IP
+.EX
+fjerb repo write\-file README.md \-r drew/one
+fjerb repo write\-file data/list.txt \-\-from list.txt \-\-message \(dqNew list\(dq
+fjerb repo delete\-file old.txt \-\-new\-branch tidy
+.EE
+.PP
+Without \f[CR]\-\-from\f[R] your editor opens with what the file says
+now.
+When somebody else changes the file in the meantime, the server refuses
+yours.
+.PP
+\f[CR]repo hooks edit\f[R] changes a webhook and leaves the rest of it
+as it was.
+\f[CR]\-\-event\f[R] names all the events that it shall have, not only
+new ones.
+.PP
+\f[CR]repo times\f[R] lists the time that was recorded on all issues and
+pull requests, with the sum.
+\f[CR]\-\-user\f[R], \f[CR]\-\-since\f[R] and \f[CR]\-\-before\f[R]
+choose from it.
 .SH WIKIS, PACKAGES, ORGANISATIONS
 \f[I]Not in fj.\f[R] Pages of a wiki, without cloning it:
 .IP
@@ -388,6 +419,16 @@ For organisations there are \f[CR]org rename\f[R],
 \f[CR]org delete\f[R], \f[CR]org remove\-member\f[R] and
 \f[CR]org avatar\f[R], and for yourself \f[CR]user avatar\f[R] and
 \f[CR]user blocked\f[R].
+.PP
+\f[CR]user quota\f[R] and \f[CR]org quota\f[R] show how much space is
+used, and the limits if the server has any.
+A full one refuses files of releases and pushes, too.
+\f[CR]\-\-files attachments\f[R], \f[CR]packages\f[R] or
+\f[CR]artifacts\f[R] lists what takes up the space, the largest first:
+.IP
+.EX
+fjerb org quota mighty\-gerbils \-\-files attachments
+.EE
 .SH ADMINISTRATION
 \f[I]Not in fj.\f[R] For administrators of a forge; from elsewhere, name
 it with \f[CR]\-H\f[R]:
@@ -525,6 +566,8 @@ fjerb notifications read \-\-all \-\-repo drew/fjerbil
 .PP
 \f[CR]list\f[R] shows what is new and what you have pinned, with
 \f[CR]\-\-all\f[R] also what you have read.
+\f[CR]\-\-since\f[R] and \f[CR]\-\-before\f[R] take a day, such as
+2026\-12\-31.
 The number before a title is what the other commands want.
 It\(aqs not the number of the issue, and it stays the same when more
 happens there.
@@ -1138,8 +1181,8 @@ happens.
 .PP
 \f[CR]fjerb repo hooks [OPTIONS] <COMMAND>\f[R]
 .PP
-Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R],
-\f[CR]test\f[R].
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]edit\f[R],
+\f[CR]delete\f[R], \f[CR]test\f[R].
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -1181,6 +1224,39 @@ Only for branches that fit this pattern
 .TP
 \f[CR]\-\-form\f[R]
 Send a form instead of JSON
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo hooks edit
+\f[I]Not in fj.\f[R] Change a webhook.
+What you leave out stays.
+.PP
+\f[CR]fjerb repo hooks edit [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.TP
+\f[CR]\-u, \-\-url <URL>\f[R]
+The new address
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told, such as push, create, issues, pull_request or release.
+Can be given several times.
+Without it, push
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-\-on\f[R]
+Switch it on
+.TP
+\f[CR]\-\-off\f[R]
+Switch it off
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -1444,6 +1520,73 @@ Without it, the topmost folder
 \f[CR]\-b, \-\-ref <REF>\f[R]
 The branch, tag or commit.
 Without it, the main branch
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo write\-file
+\f[I]Not in fj.\f[R] Add or change a file, without a clone.
+.PP
+\f[CR]fjerb repo write\-file [OPTIONS] <PATH>\f[R]
+.TP
+\f[CR]<PATH>\f[R]
+The path of the file in the repository
+.TP
+\f[CR]\-f, \-\-from <FROM>\f[R]
+A file with the content, or \- for standard input.
+Without it, your editor opens
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+The branch.
+Without it, the main one
+.TP
+\f[CR]\-B, \-\-new\-branch <NEW_BRANCH>\f[R]
+Put the commit on a new branch with this name
+.TP
+\f[CR]\-m, \-\-message <MESSAGE>\f[R]
+The message of the commit
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo delete\-file
+\f[I]Not in fj.\f[R] Delete a file, without a clone.
+.PP
+\f[CR]fjerb repo delete\-file [OPTIONS] <PATH>\f[R]
+.TP
+\f[CR]<PATH>\f[R]
+The path of the file in the repository
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+The branch.
+Without it, the main one
+.TP
+\f[CR]\-B, \-\-new\-branch <NEW_BRANCH>\f[R]
+Put the commit on a new branch with this name
+.TP
+\f[CR]\-m, \-\-message <MESSAGE>\f[R]
+The message of the commit
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo times
+\f[I]Not in fj.\f[R] List the time spent on all issues and pull
+requests.
+.PP
+\f[CR]fjerb repo times [OPTIONS]\f[R]
+.TP
+\f[CR]\-u, \-\-user <USER>\f[R]
+Only that of this user
+.TP
+\f[CR]\-\-since <SINCE>\f[R]
+From this day on, such as 2026\-12\-31
+.TP
+\f[CR]\-\-before <BEFORE>\f[R]
+Before this day
 .PP
 Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
 \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
@@ -3518,6 +3661,14 @@ Git revision to dispatch the workflow on
 .TP
 \f[CR]\-I, \-\-inputs <INPUTS>\f[R]
 Values to give as inputs to the run
+.TP
+\f[CR]\-w, \-\-wait\f[R]
+Wait until the run has finished, and show it.
+Fails when the run did
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
@@ -4497,6 +4648,16 @@ The ID of the GPG key to verify as shown in \f[CR]user gpg list\f[R]
 \f[CR]fjerb user blocked [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user quota
+\f[I]Not in fj.\f[R] Show how much space you use, and the limits.
+.PP
+\f[CR]fjerb user quota [OPTIONS]\f[R]
+.TP
+\f[CR]\-f, \-\-files <FILES>\f[R]
+List what takes up space, the largest first [possible values:
+attachments, packages, artifacts]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user avatar
 \f[I]Not in fj.\f[R] Set or remove your picture.
 .PP
@@ -5149,6 +5310,19 @@ The organisation
 .TP
 \f[CR]<USER>\f[R]
 The user
+.SS org quota
+\f[I]Not in fj.\f[R] Show how much space is used, and the limits.
+.PP
+\f[CR]fjerb org quota [OPTIONS] <ORG>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]\-f, \-\-files <FILES>\f[R]
+List what takes up space, the largest first [possible values:
+attachments, packages, artifacts]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org avatar
 \f[I]Not in fj.\f[R] Set or remove the picture of the organisation.
 .PP
@@ -5663,6 +5837,12 @@ Also those that were read
 .TP
 \f[CR]\-t, \-\-type <TYPE>\f[R]
 Only those about this [possible values: issue, pull, commit, repository]
+.TP
+\f[CR]\-\-since <SINCE>\f[R]
+From this day on, such as 2026\-12\-31
+.TP
+\f[CR]\-\-before <BEFORE>\f[R]
+Before this day
 .TP
 \f[CR]\-p, \-\-page <PAGE>\f[R]
 Which page of the results [default: 1]

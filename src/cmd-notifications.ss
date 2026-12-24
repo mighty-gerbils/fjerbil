@@ -12,7 +12,7 @@
         (give l) (for-each (lambda (x) (say id-of-text 'id (id-text x) 'title (title-of x))) l)))
     (case cmd
       ((list)
-       (let-values (((l total) (ask/n 'notify_get_repo_list 'notify_get_list page: (opt "page") limit: page-size query: `(("all" . ,(and (opt "all") "true")) ("subject-type" . ,(opt "type"))))))
+       (let-values (((l total) (ask/n 'notify_get_repo_list 'notify_get_list page: (opt "page") limit: page-size query: `(("all" . ,(and (opt "all") "true")) ("subject-type" . ,(opt "type")) ("since" . ,(day (opt "since"))) ("before" . ,(day (opt "before")))))))
          (give l)
          (if (null? l) (say-err (if (opt "all") "notifications-none" "notifications-none_new"))
              (begin (for-each show l) (when (> (or total 0) page-size) (say-err "runs-page_number" 'page (opt "page") 'total (quotient (+ total page-size -1) page-size)))))))
@@ -30,6 +30,7 @@
              (else (let (l (or (if r (ask r 'notify_read_repo_list) (hit api 'notify_read_list)) [])) (give l) (say "notifications-read_all" 'count (length l))))))
       ((unread) (mark "unread" "notifications-unread"))
       ((pin) (mark "pinned" "notifications-pinned")))))
+(def (day d) (and d (str d "T00:00:00Z")))
 (def page-size 50)
 (def (id-text x) (number->string (@n x 'id)))   ; a text: Fluent would write 1,234
 (def (title-of x) (let-values (((a _) (cut (@s (@ x 'subject) 'title) #\newline))) a))

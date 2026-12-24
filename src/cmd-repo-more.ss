@@ -1,6 +1,6 @@
 ;;; cmd-repo-more.ss: what fj lacks for repositories: fjerb branch …, tag protect …, and repo collaborators, teams, keys, hooks, topics,
 ;;; mirrors, sync, transfer, generate, commits, files, stargazers and forks.
-(import ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui (only-in ./cmd-small run-tag status-mark) (only-in ./cmd-repo run-repo))
+(import :std/encoding/base64 ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui (only-in ./cmd-small run-tag status-mark rust-duration) (only-in ./cmd-repo run-repo))
 (export run-branch run-tags run-repos)
 
 (def (here) (open-repo (opt "repo") (opt "remote") (lambda () (fail! "couldn't get repo name, try specifying with --repo"))))
@@ -84,6 +84,8 @@
             (lost (keep (lambda (e) (not (member e (@l x 'events)))) events)))
        (when (and (pair? lost) (null? (@l x 'events))) (ask (here) 'repo_delete_hook (@n x 'id)) (bail "hooks-unknown_event" 'event (names lost)))   ; Forgejo leaves out what it doesn't know, and says nothing
        (give x) (show-hook x)))
+    ((hooks-edit) (edit-hook (here) (opt "id")))
+    ((write-file) (write-file)) ((delete-file) (delete-file!)) ((times) (show-times (here)))
     ((hooks-delete) (ask (here) 'repo_delete_hook (opt "id")) (say "hooks-deleted" 'id (number->string (opt "id"))))
     ((hooks-test) (ask (here) 'repo_test_hook (opt "id")) (say "hooks-tested" 'id (number->string (opt "id"))))
     ((topics-list) (show-list (@l (ask (here) 'repo_list_topics) 'topics) "topics-none" outln))
@@ -125,6 +127,43 @@
     (else (run-repo cmd))))
 (def (norm-url x) (@s x 'html_url))
 (def (each option endpoint done) (let (r (here)) (for-each (lambda (x) (ask r endpoint x) (say done 'name x 'repo (repo-name r))) (opt-many option))))
+;; ---- files, changed on the server: each time that's a commit
+(def (file-there r path)   ; its data, or #f. A missing branch looks the same; the server says so when we write
+  (let (x (rescue (lambda (e) (if (not-found? e) #f (raise e))) (lambda () (ask r 'repo_get_contents path query: `(("ref" . ,(opt "branch")))))))
+    (when (and x (not (and (hash-table? x) (equal? (@ x 'type) "file")))) (bail "repo-file-not_a_file" 'path path)) x))
+(def (file-path) (let (p (opt "path")) (let loop ((p p)) (if (starts? p "/") (loop (from p 1)) p))))
+(def (write-file)
+  (let* ((r (here)) (path (file-path)) (old (file-there r path)) (was (and old (ask r 'repo_get_raw_file path query: `(("ref" . ,(opt "branch"))))))
+         (new (let (f (opt "from"))
+                (cond ((equal? f "-") (read-stdin #f)) (f (read-bytes f))
+                      (else (let ((text (if was (with-catch (lambda (e) (bail "repo-file-binary" 'path path)) (lambda () (utf8->string was))) "")) (i (last-index-of path #\.))) (string->utf8 (editor text (if i (from path (+ i 1)) "txt")))))))))
+    (if (and was (equal? was new)) (say-err "repo-file-unchanged" 'path path)
+        (let (x (give (ask r (if old 'repo_update_file 'repo_create_file) path body: (commit-fields 'content (base64-encode new) 'sha (and old (@s old 'sha))))))
+          (say (if old "repo-file-changed" "repo-file-added") 'path path 'commit (short (@s x 'commit 'sha)))))))
+(def (delete-file!)
+  (let* ((r (here)) (path (file-path)) (old (or (file-there r path) (bail "repo-file-none" 'path path))))
+    (say "repo-file-deleted" 'path path 'commit (short (@s (give (ask r 'repo_delete_file path body: (commit-fields 'sha (@s old 'sha)))) 'commit 'sha)))))
+(def (commit-fields . more) (apply obj 'message (opt "message") 'branch (opt "branch") 'new_branch (opt "new_branch") more))
+
+;; ---- webhooks. What isn't sent, Forgejo resets: the events to push, the branches to all
+(def (edit-hook r id)
+  (let* ((x (ask r 'repo_get_hook id)) (events (@l x 'events)) (new (opt "event")) (has? (lambda (e) (member e events)))
+         (same (append (keep identity (list (and (or (has? "pull_request_review_approved") (has? "pull_request_review_rejected")) "pull_request_review")))   ; and it has other names for what it takes than for what it gives
+                       (map (lambda (e) (cond ((equal? e "issues") "issues_only") ((equal? e "pull_request") "pull_request_only") (else e))) events)))
+         (y (ask r 'repo_edit_hook id body: (let (o (obj 'active (cond ((opt "on") #t) ((opt "off") 'false) (else (bool (@ x 'active)))) 'events (or new same) 'authorization_header (or (opt "authorization") (@ x 'authorization_header)) 'config (and (opt "url") (obj 'url (opt "url")))))
+                                                  (hash-put! o 'branch_filter (or (opt "branch") (@s x 'branch_filter))) o)))
+         (lost (keep (lambda (e) (not (member e (@l y 'events)))) (or new events))))
+    (unless (null? lost) (say-err "hooks-not_taken" 'event (names lost)))
+    (give y) (show-hook y)))
+
+;; ---- time, of the whole repository
+(def (show-times r)
+  (def (day d) (and d (str d "T00:00:00Z")))
+  (let (l (ask-all r 'repo_tracked_times query: `(("user" . ,(opt "user")) ("since" . ,(day (opt "since"))) ("before" . ,(day (opt "before"))))))
+    (give l)
+    (if (null? l) (say-err "repo-times-none")
+        (begin (for-each (lambda (x) (outln "#" (bold (@n x 'issue 'number)) " " (@s x 'user_name) " " (style 'bright-green) (rust-duration (@n x 'time)) (style 'reset) ", " (when-of x 'created) ": " (first-line (@s x 'issue 'title)))) l)
+               (say "issue-time-total" 'time (rust-duration (apply + (map (lambda (x) (@n x 'time)) l))))))))
 (def (show-key k) (outln (bold (@n k 'id)) " " (@s k 'title) " " (@s k 'fingerprint) " (" (T (if (@ k 'read_only) "deploy-keys-read" "deploy-keys-write")) ")"))
 (def (show-hook h) (outln (bold (@n h 'id)) " " (@s h 'config 'url) " (" (@s h 'type) "): " (names (@l h 'events)) (if (blank? (@s h 'branch_filter)) "" (str " (" (@s h 'branch_filter) ")")) (if (@ h 'active) "" (str ", " (T "hooks-off")))))
 (def (show-mirror m)

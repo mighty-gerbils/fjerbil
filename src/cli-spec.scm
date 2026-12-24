@@ -163,6 +163,14 @@
                                 ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
                                 ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
                                 ("form" long: "form" kind: flag own-help: "own-help-repo-hooks-form")))
+                        ("edit" own: #t json: #t own-about: "own-help-cmd-repo-hooks-edit"
+                         args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")
+                                ("url" long: "url" short: #\u own-help: "own-help-more-hook_url")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-repo-hooks-event")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
+                                ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
+                                ("on" long: "on" kind: flag own-help: "own-help-more-on")
+                                ("off" long: "off" kind: flag conflicts: ("on") own-help: "own-help-more-off")))
                         ("delete" own: #t own-about: "own-help-cmd-repo-hooks-delete"
                          args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")))
                         ("test" own: #t own-about: "own-help-cmd-repo-hooks-test"
@@ -232,6 +240,27 @@
                 ("files" own: #t json: #t own-about: "own-help-cmd-repo-files"
                  args: (("path" own-help: "own-help-repo-path")
                         ("ref" long: "ref" short: #\b own-help: "own-help-repo-ref")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("write-file" own: #t json: #t own-about: "own-help-cmd-repo-write-file"
+                 args: (("path" required: #t own-help: "own-help-more-path")
+                        ("from" long: "from" short: #\f type: path own-help: "own-help-more-from")
+                        ("branch" long: "branch" short: #\b own-help: "own-help-more-branch")
+                        ("new_branch" long: "new-branch" short: #\B own-help: "own-help-more-new_branch")
+                        ("message" long: "message" short: #\m own-help: "own-help-more-message")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("delete-file" own: #t json: #t own-about: "own-help-cmd-repo-delete-file"
+                 args: (("path" required: #t own-help: "own-help-more-path")
+                        ("branch" long: "branch" short: #\b own-help: "own-help-more-branch")
+                        ("new_branch" long: "new-branch" short: #\B own-help: "own-help-more-new_branch")
+                        ("message" long: "message" short: #\m own-help: "own-help-more-message")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("times" own: #t json: #t own-about: "own-help-cmd-repo-times"
+                 args: (("user" long: "user" short: #\u own-help: "own-help-more-user")
+                        ("since" long: "since" type: date own-help: "own-help-more-since")
+                        ("before" long: "before" type: date own-help: "own-help-more-before")
                         ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
                         ("remote" long: "remote" short: #\R help: "help-arg-remote")))
                 ("stargazers" own: #t json: #t own-about: "own-help-cmd-repo-stargazers"
@@ -646,7 +675,8 @@
                 ("dispatch" json: #t about: "help-cmd-actions-dispatch"
                  args: (("name" required: #t help: "help-arg-actions-dispatch-name")
                         ("ref" required: #t help: "help-arg-actions-dispatch-ref")
-                        ("inputs" long: "inputs" short: #\I kind: many type: pair help: "help-arg-actions-dispatch-inputs")))))
+                        ("inputs" long: "inputs" short: #\I kind: many type: pair help: "help-arg-actions-dispatch-inputs")
+                        ("wait" own: #t long: "wait" short: #\w kind: flag own-help: "own-help-more-wait")))))
         ("whoami" json: #t own-about: "own-help-cmd-whoami"
          args: (("remote" long: "remote" short: #\r own-help: "help-arg-remote")))
         ("auth" own-about: "own-help-cmd-auth"
@@ -856,6 +886,8 @@
                         ("verify" about: "help-cmd-user-gpg-verify" long-about: "help-cmd-user-gpg-verify-long"
                          args: (("id" required: #t type: i64 help: "help-arg-user-gpg-verify-id")))))
                 ("blocked" own: #t json: #t own-about: "own-help-cmd-user-blocked")
+                ("quota" own: #t json: #t own-about: "own-help-cmd-user-quota"
+                 args: (("files" long: "files" short: #\f type: (("attachments") ("packages") ("artifacts")) own-help: "own-help-more-files")))
                 ("avatar" own: #t own-about: "own-help-cmd-user-avatar"
                  args: (("file" type: path own-help: "own-help-org-more-file")
                         ("unset" long: "unset" short: #\u kind: flag conflicts: ("file") own-help: "own-help-unset")))))
@@ -988,6 +1020,9 @@
                 ("remove-member" own: #t own-about: "own-help-cmd-org-remove-member"
                  args: (("org" required: #t own-help: "own-help-org-more-org")
                         ("user" required: #t own-help: "own-help-org-more-user")))
+                ("quota" own: #t json: #t own-about: "own-help-cmd-org-quota"
+                 args: (("org" required: #t own-help: "own-help-more-org")
+                        ("files" long: "files" short: #\f type: (("attachments") ("packages") ("artifacts")) own-help: "own-help-more-files")))
                 ("avatar" own: #t own-about: "own-help-cmd-org-avatar"
                  args: (("org" required: #t own-help: "own-help-org-more-org")
                         ("file" type: path own-help: "own-help-org-more-file")
@@ -1103,6 +1138,8 @@
                  args: (("repo" long: "repo" short: #\r type: repo own-help: "own-help-notifications-repo")
                         ("all" long: "all" short: #\a kind: flag own-help: "own-help-notifications-list-all")
                         ("type" long: "type" short: #\t type: (("issue") ("pull") ("commit") ("repository")) own-help: "own-help-notifications-list-type")
+                        ("since" long: "since" type: date own-help: "own-help-more-since")
+                        ("before" long: "before" type: date own-help: "own-help-more-before")
                         ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
                 ("count" json: #t own-about: "own-help-cmd-notifications-count"
                  args: (("repo" long: "repo" short: #\r type: repo own-help: "own-help-notifications-repo")))

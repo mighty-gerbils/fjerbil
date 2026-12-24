@@ -41,6 +41,7 @@
     ((remove-member) (hit (api-here) 'org_delete_member org (opt "user")) (say "org-member-removed" 'org org 'user (opt "user")))
     ((avatar) (if (opt "unset") (begin (hit (api-here) 'org_delete_avatar org) (say "avatar-unset"))
                   (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'org_update_avatar org body: (obj 'image i)) (say "avatar-set"))))
+    ((quota) (quota (api-here) "org" (list org)))
     (else (run-org cmd))))
 
 ;; ---- user blocked, avatar
@@ -52,7 +53,33 @@
        (give l) (if (null? l) (say-err "user-blocked-none") (for-each (lambda (x) (outln (bullet) " " (if (blank? (@s x 'login)) (str "#" (@n x 'block_id)) (@s x 'login)) ", " (when-of x 'created_at))) l))))
     ((avatar) (if (opt "unset") (begin (hit (api-here) 'user_delete_avatar) (say "avatar-unset"))
                   (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'user_update_avatar body: (obj 'image i)) (say "avatar-set"))))
+    ((quota) (quota (api-here) "user" []))
     (else (run-user cmd))))
+
+;; ---- org quota, user quota
+(def (quota api whose who)
+  (def (at what . args) (rescue (lambda (e) (if (and (not-found? e) (= 0 (length who))) (bail "quota-none") (raise e))) (lambda () (apply (if (eq? what 'quota) hit hit-all) api (string->symbol (str whose (if (eq? what 'quota) "_get_" "_quota_") what)) (append who args)))))
+  (let (kind (opt "files"))
+    (if kind
+      (let (l (give (list-sort (lambda (a b) (> (@n a 'size) (@n b 'size))) (at kind))))
+        (if (null? l) (say-err "quota-no_files") (for-each (lambda (x) (outln (size (@n x 'size)) "  " (@s x 'name) (if (blank? (@s x 'version)) "" (str " " (@s x 'version))) (let (u (or (@ x 'contained_in 'html_url) (@ x 'html_url))) (if u (str ", " u) "")))) l)))
+      (let* ((x (give (at 'quota))) (u (@ x 'used 'size)) (n (lambda path (let loop ((o u) (p path)) (if (null? (cdr p)) (@n o (car p)) (loop (@ o (car p)) (cdr p))))))
+             (public (n 'repos 'public)) (private (n 'repos 'private)) (lfs (n 'git 'LFS)) (issues (n 'assets 'attachments 'issues)) (releases (n 'assets 'attachments 'releases)) (artifacts (n 'assets 'artifacts)) (packages (n 'assets 'packages 'all))
+             (used `(("repos:public" . ,public) ("repos:private" . ,private) ("repos:all" . ,(+ public private)) ("git:lfs" . ,lfs) ("git:all" . ,(+ public private lfs)) ("assets:attachments:issues" . ,issues) ("assets:attachments:releases" . ,releases) ("assets:attachments:all" . ,(+ issues releases))
+                     ("assets:artifacts" . ,artifacts) ("assets:packages:all" . ,packages) ("assets:all" . ,(+ issues releases artifacts packages)) ("all" . ,(+ public private lfs issues releases artifacts packages))))
+             (rules (apply append (map (lambda (g) (@l g 'rules)) (@l x 'groups)))))
+        (for-each (lambda (p) (outln (T (car p)) " " (size (cdr p)))) `(("quota-repos" . ,(+ public private)) ("quota-lfs" . ,lfs) ("quota-releases" . ,releases) ("quota-issues" . ,issues) ("quota-artifacts" . ,artifacts) ("quota-packages" . ,packages) ("quota-all" . ,(cdr (assoc "all" used)))))
+        (newline)
+        (if (null? rules) (say "quota-no_limit")
+            (for-each (lambda (r)
+                        (let* ((what (map (lambda (s) (strip-prefix* s "size:")) (@l r 'subjects))) (known (map (lambda (s) (assoc s used)) what)) (sum (and (andmap identity known) (apply + (map cdr known)))) (limit (@n r 'limit)))
+                          (outln (T "quota-limit" 'what (join what ", ")) " " (if (< limit 0) (T "quota-unlimited") (T "quota-of" 'used (if sum (size sum) "?") 'limit (size limit)))
+                                 (if (and sum (>= limit 0) (>= sum limit)) (str " " (style 'bright-red) (T "quota-full") (style 'reset)) ""))))
+                      rules))))))
+(def (strip-prefix* s p) (if (starts? s p) (from s (string-length p)) s))
+(def (size n)   ; 1.5 MB, in thousands
+  (let loop ((n n) (l '("B" "kB" "MB" "GB" "TB")))
+    (if (or (< n 1000) (null? (cdr l))) (let (t (inexact->exact (round (* 10 n)))) (if (or (integer? n) (= 0 (modulo t 10))) (str (quotient t 10) " " (car l)) (str (quotient t 10) "." (modulo t 10) " " (car l)))) (loop (/ n 1000.) (cdr l)))))
 
 ;; ---- package
 (def (run-package cmd)

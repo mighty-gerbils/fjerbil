@@ -85,5 +85,7 @@ r = runs('rerun', '1'); ok('rerun what runs', r.returncode == 1 and 'version 17'
 r = runs('delete', '1'); ok('delete what runs', r.returncode == 1, r)
 r = runs('cancel', '1'); ok('cancel', r.stdout == 'Run 1 cancelled\n', r)
 r = runs('view', '1', '--wait'); ok('cancelled', r.returncode == 1 and r.stdout.startswith('#1 cancelled'), r)
+d = lambda *a: run('actions', 'dispatch', *a, '-r', D); r = d('ci.yml', 'main', '--wait'); ok('dispatch and wait', r.returncode == 0 and r.stdout.startswith('#3 success ') and 'success good' in r.stdout, r)
+r = d('ci.yml', 'there', '-w', '--json'); ok('a failed one, json', r.returncode == 1 and json.loads(r.stdout)['status'] == 'failure', r); r = d('none.yml', 'main', '-w'); ok('no such workflow', r.returncode == 1 and r.stdout == '', r)
 r = runs('delete', '1'); ok('delete', r.stdout == 'Run 1 deleted\n' and 'no run number 1' in runs('view', '1').stderr, r)
 print(f'runs: {n - bad} of {n} right'); sys.exit(bool(bad))
