@@ -3626,7 +3626,7 @@ fjerb needs no other programs, not even git. It uses `ssh` for SSH addresses, `g
 
 fjerb keeps fj's commands and adds its own. When it's started under the name `fj`, through a link, it calls itself that.
 
-`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.11.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does.
+`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.12.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does.
 
 Better, on purpose:
 
@@ -3636,7 +3636,7 @@ Better, on purpose:
 - `repo create --push --ssh` pushes. fj creates the repository, then fails to push.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
-- To servers it calls itself `fjerb/0.11.0`, also under the name `fj`.
+- To servers it calls itself `fjerb/0.12.0`, also under the name `fj`.
 - No `Location: src/….rs` under errors.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.
 - `pr review list --comments` says `a.txt:^20` for a comment on line 20 that was removed. fj says `a.txt:0`.
