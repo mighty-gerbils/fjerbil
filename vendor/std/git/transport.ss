@@ -13,7 +13,8 @@
         ./object
         ./address
         ./credentials)
-(export (struct-out Session)
+(export current-ssl-context
+        (struct-out Session)
         open-session
         session-request
         close-session!
@@ -258,6 +259,17 @@
 (def (header headers name)
   (ormap (lambda (h) (and (string-ci=? (car h) name) (cdr h))) headers))
 
+;; A program's own certificates and authorities: takes an address, gives an SSL context or #f
+(def current-ssl-context (make-parameter #f))
+
+(def (ssl-context-for settings url)
+  (cond
+   ((and (string-prefix? "https:" url) (current-ssl-context)) => (lambda (choose) (or (choose url) (usual-ssl-context settings))))
+   (else (usual-ssl-context settings))))
+
+(def (usual-ssl-context settings)
+  (if (verify? settings) (default-client-ssl-context) (insecure-client-ssl-context)))
+
 (def (verify? settings)
   (and (not (getenv "GIT_SSL_NO_VERIFY" #f))
        (config-true? settings "http.sslverify" #t)))
@@ -285,7 +297,7 @@
                 follow-redirects: #f
                 redirect-history: []
                 max-redirects: 0
-                ssl-context: (if (verify? s.settings) (default-client-ssl-context) (insecure-client-ssl-context))))
+                ssl-context: (ssl-context-for s.settings (address-without-user (URL-string (as-url url))))))
 
 (def (string-trim-start str)
   (let loop ((i 0))

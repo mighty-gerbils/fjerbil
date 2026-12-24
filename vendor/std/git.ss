@@ -9,7 +9,8 @@
         ./git/worktree
         ./git/address
         ./git/credentials
-        ./git/remote)
+        ./git/remote
+        (only-in ./git/transport current-ssl-context))
 (export GitError
         GitError?
         git-error?
@@ -94,4 +95,5 @@
         RefUpdate-status
         RefUpdate-reason
         rewrite-address
-        current-credentials)
+        current-credentials
+        current-ssl-context)

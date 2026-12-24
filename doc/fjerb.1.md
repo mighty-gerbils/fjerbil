@@ -295,7 +295,7 @@ A new account gets a random password, which is printed, and has to be changed at
 
 For scripts and CI there is the environment: `FJERB_HOST` goes before the setting `host`, and before `FJ_FALLBACK_HOST`. `FJERB_TOKEN` is the token for the server in `FJERB_HOST`, and is sent to no other. `FJERB_ACCOUNT` chooses an account.
 
-A server that wants a certificate from you gets the one of git's settings `http.sslCert` and `http.sslKey`, and `http.sslCAInfo` names authorities to trust. All three can be for one address, as in `http.https://git.example.com.sslCert`. This is for what fjerb asks the server itself, not yet for its own cloning, fetching and pushing over https.
+A server that wants a certificate from you gets the one of git's settings `http.sslCert` and `http.sslKey`, and `http.sslCAInfo` names authorities to trust. All three can be for one address, as in `http.https://git.example.com.sslCert`. They count for cloning, fetching and pushing over https, too.
 
 ## SIGNING IN
 

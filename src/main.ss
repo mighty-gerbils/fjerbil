@@ -1,5 +1,5 @@
 ;;; main.ss: fj, in Gerbil.
-(import ./sys ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-setup ./cmd-repo-more ./cmd-extras ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
+(import ./sys ./tls ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-setup ./cmd-repo-more ./cmd-extras ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
 (export main)
 
 (def groups
@@ -10,7 +10,7 @@
   (let (d (opt "cwd")) (when d (with-catch (lambda (e) (fail! "No such file or directory (os error 2)")) (lambda () (current-directory d)))))
   (set-fancy! (not (or (opt "json") (equal? (opt "style") "minimal"))))
   (when (opt "json") (json-only!))
-  (set-keys! (load-keys))
+  (set-keys! (load-keys)) (git-uses-ours!)
   ((cadr (assoc (car path) groups)) (string->symbol (join (cdr path) "-"))))
 (def (main . argv)
   (%on-sigpipe!)

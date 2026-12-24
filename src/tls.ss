@@ -1,6 +1,6 @@
 ;;; tls.ss: certificates of our own, and authorities, for servers that want them: git's settings http.sslCert, sslKey and sslCAInfo, also for one address.
 (import :std/net/ssl (prefix-in :std/git git/) ./text ./fail ./url ./git ./settings)
-(export tls-context)
+(export tls-context git-uses-ours!)
 (extern %tls-files)
 (begin-foreign
   (namespace ("fjerbil/src/tls#" %tls-files))
@@ -22,9 +22,12 @@
                 (if (and (>= n 0) (>= n size)) (loop (cdr l) (cdar l) n) (loop (cdr l) best size))))))))
 (def contexts (make-hash-table))   ; one for each set of files
 (def (tls-context url)
-  (if (starts? url "http://") (default-client-ssl-context)
+  (or (own-context url) (default-client-ssl-context)))
+(def (git-uses-ours!) (git/current-ssl-context own-context))   ; for cloning, fetching and pushing
+(def (own-context url)   ; or #f
+  (if (starts? url "http://") #f
   (let* ((cert (http-setting "sslcert" "GIT_SSL_CERT" url)) (key (http-setting "sslkey" "GIT_SSL_KEY" url)) (ca (http-setting "sslcainfo" "GIT_SSL_CAINFO" url)) (id (list cert key ca)))
-    (cond ((and (blank? cert) (blank? ca)) (default-client-ssl-context))
+    (cond ((and (blank? cert) (blank? ca)) #f)
           ((hash-get contexts id))
           (else
            (let* ((c (make-client-ssl-context)) (r (%tls-files c cert key ca)))

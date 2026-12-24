@@ -30,7 +30,7 @@ class Made(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get('Content-Length') or 0)); asked.append((self.command, self.path, self.headers.get('Authorization'), self.headers.get('X-Forgejo-OTP'), body)); extra = {}
         if self.path.startswith('/forge/'):
             q = urllib.request.Request(H + self.path[6:], body or None, {k: v for k, v in self.headers.items() if k.lower() in ('authorization', 'content-type')}, method=self.command)
-            try: r = urllib.request.urlopen(q); s, b = r.status, r.read(); extra = {'X-Total-Count': r.headers['X-Total-Count']} if r.headers['X-Total-Count'] else {}
+            try: r = urllib.request.urlopen(q); s, b = r.status, r.read(); extra = {k: r.headers[k] for k in ('X-Total-Count', 'Content-Type') if r.headers[k]}
             except urllib.error.HTTPError as e: s, b = e.code, e.read()
         elif self.path.endswith('/access_token'):
             time.sleep(0.3); old = json.loads(body)['refresh_token']; good = old in valid; valid.discard(old); k = f'r{len(asked)}-{time.time_ns()}'; valid.add(k)
@@ -38,6 +38,7 @@ class Made(http.server.BaseHTTPRequestHandler):
         elif self.path.endswith('/tokens') and self.headers.get('X-Forgejo-OTP') != '123456': s, b, extra = 401, b'{"message": "second factor"}', {'X-Forgejo-OTP': 'required; app'}
         elif self.path.endswith('/tokens'): s, b = 201, b'{"sha1": "made", "name": "x"}'
         else: s, b = 200, b'{"login": "somebody", "id": 1}'
+        if isinstance(self.connection, ssl.SSLSocket) and 'json' in extra.get('Content-Type', ''): b = b.replace(H.encode() + b'/', b'https://' + self.headers['Host'].encode() + b'/forge/')   # clone from here, too
         self.send_response(s); self.send_header('Content-Length', str(len(b)))
         for k, v in extra.items(): self.send_header(k, v)
         self.end_headers(); self.wfile.write(b)
@@ -141,4 +142,12 @@ for w, x in (('server', 'subjectAltName=IP:127.0.0.1'), ('me', 'extendedKeyUsage
     open(f'{T}/{w}.ext', 'w').write(x); o('req', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', f'{w}.key', '-out', f'{w}.csr', '-subj', f'/CN={w}'); o('x509', '-req', '-in', f'{w}.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key', '-CAcreateserial', '-out', f'{w}.pem', '-days', '2', '-extfile', f'{w}.ext')
 c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(f'{T}/server.pem', f'{T}/server.key'); c.load_verify_locations(f'{T}/ca.pem'); c.verify_mode = ssl.CERT_REQUIRED; S = 'https://' + serve(c); h = home(); G = lambda *a: subprocess.run(['git', 'config', '--global', *a], check=True, env={'HOME': h, 'PATH': '/bin:/usr/bin'})
 ok('unknown authority', run(h, 'api', '/user', '-H', S), 1, err='SSL handshake failed'); G(f'http.{S}.sslCAInfo', f'{T}/ca.pem'); r = run(h, 'api', '/user', '-H', S); true('wants a certificate', r.returncode == 1, r); shutil.copy(f'{T}/me.pem', f'{h}/me.pem'); G(f'http.{S}.sslCert', '~/me.pem'); ok('without its key', run(h, 'api', '/user', '-H', S), 1, err='cannot use the key'); G(f'http.{S}/.sslKey', f'{T}/me.key'); r = run(h, 'api', '/user', '-H', S); true('certificate', r.returncode == 0 and 'somebody' in r.stdout, r); ok('from the environment', run(home(), 'api', '/user', '-H', S, GIT_SSL_CERT=f'{T}/me.pem', GIT_SSL_KEY=f'{T}/me.key', GIT_SSL_CAINFO=f'{T}/ca.pem'), out=None); ok('no such file', run(home(), 'api', '/user', '-H', S, GIT_SSL_CERT='/none'), 1, err='cannot use the certificate /none')
+# git's own connections
+V = dict(GIT_SSL_CERT=f'{T}/me.pem', GIT_SSL_KEY=f'{T}/me.key', GIT_SSL_CAINFO=f'{T}/ca.pem'); D = S[8:] + '/forge'; h = home({D: tokens['drew']}); asked.clear(); r = run(h, 'repo', 'clone', f'{D}/drew/one', 'c', **V); true('clone', r.returncode == 0 and os.path.exists(f'{h}/p/c/.git/refs') and any('git-upload-pack' in q[1] for q in asked), (r, asked))
+g = lambda *a: subprocess.run(['git', '-C', f'{h}/p', *a], check=True, capture_output=True, env={'HOME': h, 'PATH': '/bin:/usr/bin'}); g('init', '-q', '-b', 'main'); g('-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-q', '--allow-empty', '-m', 'x'); open(f'{h}/.gitconfig', 'w').write('[credential]\n\thelper = store\n'); open(f'{h}/.git-credentials', 'w').write(f'https://drew:{tokens["drew"]}@{S[8:]}\n'); asked.clear()
+def pushed():   # the server lists a branch a moment later
+    for _ in range(40):
+        if [b['name'] for b in api('GET', f'/repos/drew/tls{K}/branches')] == ['main']: return True
+        time.sleep(0.25)
+r = run(h, 'repo', 'create', f'tls{K}', '-H', 'https://' + D, '--push', '--remote', 'made', **V); true('push', r.returncode == 0 and any('git-receive-pack' in q[1] for q in asked) and pushed(), (r, asked)); r = run(h, 'repo', 'clone', f'{D}/drew/one', 'c2', GIT_SSL_CAINFO=f'{T}/ca.pem'); true('not without it', r.returncode == 1 and not os.path.exists(f'{h}/p/c2'), r)
 shutil.rmtree(top, ignore_errors=True); print(f'setup: {n - bad} of {n} right'); sys.exit(bool(bad))
