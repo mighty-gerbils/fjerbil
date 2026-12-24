@@ -135,14 +135,15 @@
          'reviewer (or (@ v 'user 'login) (@ v 'team 'name) "???") 'comments (@n v 'comments_count) 'timestamp (if at (parse-date at) 'none) 'state (cond ((@ v 'stale) "stale") ((@ v 'dismissed) "dismissed") (else "")))
     (unless (blank? (trim (@s v 'body))) (outln (markdown (@ v 'body))))))
 (def (print-review-comments l)
-  (def (key c) (if (@ c 'path) (cons (@ c 'path) (or (@ c 'position) (@n c 'original_position))) (cons "???" 0)))
-  (def (before? a b) (or (string<? (car a) (car b)) (and (string=? (car a) (car b)) (< (cdr a) (cdr b)))))
+  ;; (path line old?). A comment on a line that was removed has position 0, which fj prints
+  (def (key c) (let (new (@n c 'position)) (if (@ c 'path) (if (> new 0) (list (@ c 'path) new #f) (list (@ c 'path) (@n c 'original_position) #t)) (list "???" 0 #f))))
+  (def (before? a b) (or (string<? (car a) (car b)) (and (string=? (car a) (car b)) (or (< (cadr a) (cadr b)) (and (= (cadr a) (cadr b)) (caddr a) (not (caddr b)))))))
   (for-each
     (lambda (k)
       (let loop ((l (keep (lambda (c) (and (equal? (key c) k) (not (blank? (trim (@s c 'body)))))) l)) (first? #t))
         (when (pair? l)
           (let (c (car l))
-            (when first? (newline) (say "pr-review-list-comment_position" 'path (car k) 'position (cdr k)) (when (@ c 'diff_hunk) (outln (style 'dark-grey) (@ c 'diff_hunk) (style 'reset))))
+            (when first? (newline) (say "pr-review-list-comment_position" 'path (car k) 'position (if (caddr k) (str "^" (cadr k)) (cadr k))) (when (@ c 'diff_hunk) (outln (style 'dark-grey) (@ c 'diff_hunk) (style 'reset))))
             (say "pr-review-list-comment_header" 'commenter (or (@ c 'user 'login) "???") 'resolver (or (@ c 'resolver 'login) 'none))
             (outln (markdown (trim (@ c 'body)))) (loop (cdr l) #f)))))
     (list-sort before? (uniq (map key l)))))

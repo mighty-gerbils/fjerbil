@@ -39,6 +39,7 @@ v = reviews()[-1]; true('changes there', v['state'] == 'REQUEST_CHANGES' and v['
 c = {x['body']: x for x in comments(v['id'])}; last = lambda b: c[b]['diff_hunk'].split('\n')[-1]
 true('on the right lines', len(c) == 7 and [last('new five'), last('gone'), last('a range: with a colon'), last('odd name'), last('deleted'), last('first'), last('odd line')] == ['+five', '-line 20', '+more', '+two', '-y', '+n', '+++ b/zz'])
 true('range', c['a range: with a colon']['extra_lines_count'] == 3 and c['odd name']['path'] == 'dir:1/ü "x".txt' and c['deleted']['path'] == 'gone.txt')
+r = review('bob', 'list', '--comments'); true('lines in the list', all(x in r.stdout for x in ('In a.txt:5:', 'In a.txt:^20:', 'In gone.txt:^2:')) and ':0:' not in r.stdout)
 before = len(reviews())
 ok('no such line', review('ann', 'comment', '--line', 'a.txt:12:x'), 1, err="The diff doesn't show line 12 of a.txt. It shows: 2-8, 17-")
 ok('no such old line', review('ann', 'comment', '--line', 'a.txt:^12:x'), 1, err='line 12 of a.txt as it was before')

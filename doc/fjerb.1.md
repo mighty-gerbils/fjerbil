@@ -3530,6 +3530,7 @@ Better, on purpose:
 - To servers it calls itself `fjerb/0.10.0`, also under the name `fj`.
 - No `Location: src/….rs` under errors.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.
+- `pr review list --comments` says `a.txt:^20` for a comment on line 20 that was removed. fj says `a.txt:0`.
 - fj needs the program `git` for a password over HTTPS. This asks git's credential helpers itself.
 
 Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and git work that fails.
