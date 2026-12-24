@@ -26,12 +26,13 @@ HTTPS needs the system's list of certificates; `SSL_CERT_FILE` names another one
 
 Better, on purpose:
 
-- Where `fj` crashes, this doesn't: `user following`, `user followers` and `user repos` of somebody else, a missing file for `repo edit --avatar`, some lines of `user activity`, issue forms with fields that only show in the result.
+- Where `fj` crashes, this doesn't: `user following`, `user followers` and `user repos` of somebody else, a missing file for `repo edit --avatar`, some lines of `user activity`, issue forms with fields that only show in the result, `issue block` and `issue depend` in Chinese when it can't tell the repository.
 - `actions variables create` says that a variable exists, and `--force` replaces it. `fj` stops with a 409 both times.
 - `repo create --push --ssh` pushes. `fj` creates the repository, then fails to push.
 - The editor always gets the text. `fj` now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
 - No `Location: src/….rs` under errors.
+- `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. `fj` saves the page and says nothing.
 - `fj` needs the program `git` for a password over HTTPS. This asks git's credential helpers itself.
 
 Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and git work that fails (`fj` has libgit2, this has `:std/git`). For SSH addresses this runs `ssh`, so `~/.ssh/config` counts in full.

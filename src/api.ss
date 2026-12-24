@@ -1,6 +1,6 @@
 ;;; api.ss: asks Forgejo. (hit api 'issue_get_issue owner name 3) gives the answer, or fails with what fj would say.
 (import :std/net/http/client :std/net/ssl (only-in :std/net/url as-url) ./text ./fail ./url ./json)
-(export make-Api Api-url Api-token hit hit/total hit-all fetch user-agent query-string write-u8vector)
+(export make-Api Api-url Api-token hit hit/total hit-all fetch header user-agent query-string write-u8vector)
 
 (defsyntax (include-datum stx)
   (syntax-case stx ()

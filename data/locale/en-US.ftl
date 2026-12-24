@@ -1597,3 +1597,6 @@ msg-milestone-view =
     }
 msg-milestone-deleted = Milestone deleted
 msg-milestone-not_found = Could not find the specified milestone
+
+# Not in fj
+msg-release-asset-download-web_page = Warning: the server sent a web page instead of `{$asset}`, probably to check that you're not a bot. That page is what was saved. A browser can get the file:

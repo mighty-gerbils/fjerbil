@@ -874,3 +874,6 @@ help-arg-issue-create-body-long =
     Wenn du dies leer lässt, wird dein Textbearbeitungsprogramm geöffnet werden, es sei denn, --body-file ist angegeben.
 help-arg-issue-create-body_file = Die Datei, aus welcher der Textkörper des Issues gelesen werden soll
 help-arg-issue-create-template = Die beim Erstellen eines Issues zu verwendende Vorlage
+
+# Not in fj
+msg-release-asset-download-web_page = Warnung: Der Server hat statt `{ $asset }` eine Webseite geschickt, wahrscheinlich um Bots abzuwehren. Gespeichert wurde diese Seite. Mit einem Browser bekommst du die Datei:

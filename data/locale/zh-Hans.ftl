@@ -1285,7 +1285,7 @@ msg-issue-depend-remove-success = 已从 #{ $issue } 移除 { $count } 个依赖
 msg-issue-block-add-success = 已从 #{ $issue } 添加 { $count } 个阻止关系
 msg-issue-block-remove-success = 已从 #{ $issue } 移除 { $count } 个阻止关系
 msg-issue-dep-target-required = 至少需要一个目标议题
-msg-issue-depend-no_repo_info = 无法确定要访问哪个仓库，请尝试在议题或目标参数中通过 `{{ owner }}/{{ repo }}#{{ number }}` 指定
+msg-issue-depend-no_repo_info = 无法确定要访问哪个仓库，请尝试在议题或目标参数中通过 `{ "{" }owner{ "}" }/{ "{" }repo{ "}" }#{ "{" }number{ "}" }` 指定
 msg-pr-depend-no_repo_info = 无法确定要访问哪个仓库，请尝试使用 `--repo` 指定
 msg-issue-depend-list-empty = 没有依赖。
 msg-issue-block-list-empty = 没有阻止项。
@@ -1341,3 +1341,6 @@ msg-key-file-not-found = 找不到密钥文件。正在创建新文件。
 msg-save-migrated-key-file-fail =
     { STYLE("bold", "yellow") }无法将密钥文件迁移到新位置！
     请确保 fj 可以写入 { $path }。旧文件未被修改。{ STYLE("reset") }
+
+# Not in fj
+msg-release-asset-download-web_page = 警告：服务器返回的是网页而不是“{ $asset }”，可能是为了验证你不是机器人。保存的是该网页。请用浏览器下载该文件：

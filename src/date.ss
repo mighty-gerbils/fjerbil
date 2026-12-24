@@ -37,7 +37,7 @@
 (def (zone o) (let (a (abs o)) (str "GMT" (if (< o 0) "-" "+") (quotient a 60) (if (= 0 (modulo a 60)) "" (str ":" (p2 (modulo a 60)))))))
 (def (show-time d lang how)
   (let ((h (DT-hour d)) (rest (str ":" (p2 (DT-minute d)) (if (equal? how "short") "" (str ":" (p2 (DT-second d)))))))
-    (str (if (and (eq? lang 'zh) (equal? how "long")) (str (zone (DT-offset d)) " ") "")
+    (str (if (and (eq? lang 'zh) (equal? how "long")) (zone (DT-offset d)) "")
          (if (eq? lang 'en) (str (let (x (modulo h 12)) (if (= x 0) 12 x)) rest "\x202f;" (if (< h 12) "AM" "PM")) (str (p2 h) rest))
          (if (and (equal? how "long") (not (eq? lang 'zh))) (str " " (zone (DT-offset d))) ""))))
 (def (show-date d lang date-style time-style)
