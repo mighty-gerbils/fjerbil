@@ -61,7 +61,8 @@
     (let*-values (((status h b) (try (opt "otp")))
                   ((status h b) (if (and (= status 401) (not (opt "otp")) (not (opt "password_stdin")) (or (header h "x-forgejo-otp") (header h "x-gitea-otp"))) (try (ask-line "token-otp")) (values status h b)))
                   ((x) (with-catch (lambda (e) #f) (lambda () (parse-json (utf8->string b))))))
-      (unless (and (= status 201) x) (fail! (str "status code " status " " (reason status)) (let (m (and x (@ x 'message))) (if (string? m) m "?"))))
+      ;; Forgejo repeats a wrong password in its answer, having tried it as a token
+      (unless (and (= status 201) x) (fail! (str "status code " status " " (reason status)) (let (m (and x (@ x 'message))) (if (string? m) (if (blank? password) m (replace-all m password "***")) "?"))))
       (cond ((opt "print") (outln (@s x 'sha1)))
             (else (let (l (obj 'type "Application" 'token (@ x 'sha1))) (say "token-made" 'name name)
                     (if (opt "add") (settle url l) (begin (add-login! url l) (save-keys! keys) (say "token-signed_in" 'host (host-name url))))))))))

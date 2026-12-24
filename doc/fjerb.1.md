@@ -257,7 +257,7 @@ Packages are in no repository but belong to a user or an organisation, you if yo
 
 For organisations there are `org rename`, `org delete`, `org remove-member` and `org avatar`, and for yourself `user avatar` and `user blocked`.
 
-`user quota` and `org quota` show how much space is used, and the limits if the server has any. A full one refuses files of releases and pushes, too. `--files attachments`, `packages` or `artifacts` lists what takes up the space, the largest first:
+`user quota` and `org quota` show how much space is used, and the limits if the server names them: it can have one that it doesn't show. A full one refuses files of releases and pushes, too. `--files attachments`, `packages` or `artifacts` lists what takes up the space, the largest first:
 
     fjerb org quota mighty-gerbils --files attachments
 
