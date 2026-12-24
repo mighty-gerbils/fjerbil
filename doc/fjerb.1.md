@@ -1,0 +1,2961 @@
+# fjerb
+
+## NAME
+
+fjerb - work with a Forgejo from the command line
+
+## SYNOPSIS
+
+`fjerb [--host HOST] [--cwd DIR] [--style fancy|minimal] COMMAND [ARGUMENTS]`
+
+`fjerb COMMAND --help`
+
+## DESCRIPTION
+
+**fjerb** does on the command line what you would otherwise do on the web pages of a [Forgejo](https://forgejo.org), such as Codeberg: repositories, issues, pull requests, releases, wikis, organizations and more.
+
+It is a child of **fj**, the program of [forgejo-cli](https://codeberg.org/forgejo-contrib/forgejo-cli). It has every command and option of fj 0.7.0, with the same meaning, and shares its files, so who knows fj knows fjerb. What fj lacks is added here. In this manual such additions say *Not in fj*.
+
+Most commands are about a repository. Inside a clone fjerb finds out which one by itself; see [Which repository](#which-repository).
+
+## GETTING STARTED
+
+Sign in, with your browser:
+
+    fjerb --host codeberg.org auth login
+
+If the Forgejo doesn't know fjerb, make a token in its settings, under Applications, and type it when asked:
+
+    fjerb --host forge.example.org auth add-token
+
+Then, inside a clone:
+
+    fjerb repo view
+    fjerb issue search
+    fjerb issue create "It doesn't start" --body "Since yesterday."
+    fjerb pr checkout 12
+
+A branch of yours becomes a pull request, with its title and text from the commits:
+
+    git push -u origin my-branch
+    fjerb pr create --autofill
+
+And anywhere, by name:
+
+    fjerb repo clone codeberg.org/forgejo-contrib/forgejo-cli
+
+## OPTIONS
+
+These are for every command, except that `--style` comes before it.
+
+`-H, --host <HOST>`
+:   The Forgejo to talk to: `codeberg.org`, or an address such as `http://localhost:3000`.
+
+`-C, --cwd <CWD>`
+:   Run as if started in this directory.
+
+`--style <STYLE>`
+:   `fancy`, with colors and special characters, or `minimal`, without. When the output isn't a terminal it's always minimal.
+
+`-h, --help`
+:   Print help about the command. `--help` often says more than `-h`.
+
+## WHICH REPOSITORY
+
+A repository is written `OWNER/NAME`, or `HOST/OWNER/NAME` when the host isn't clear. An issue is a number, or `OWNER/NAME#NUMBER`. A pull request is a number too; `^NUMBER` is one of the repository that this one was forked from.
+
+Without a name, it's the repository of the git remote that belongs to the clone you are in:
+
+1. the one given with `--remote`;
+2. the only one, if there is one;
+3. the one that the checked-out branch follows;
+4. the first one on the host given with `--host`.
+
+The host is, in turn: the one in the repository's name, `--host`, that of the remote, and `FJ_FALLBACK_HOST`.
+
+Many commands for pull requests need no number: they take the pull request of the branch that is checked out.
+
+## TEXT AND THE EDITOR
+
+Where a command needs a text and none is given, your editor opens: that of git's setting `core.editor`, or `EDITOR`. A text can also come from a file, with `--body-file`; `-` is standard input.
+
+## COMMANDS
+
+What `[OPTIONS]` stands for is listed with each command, without those for all of them.
+
+<!-- commands: made by tools/manual.py from the program's help; changes here are lost -->
+
+## repo
+
+Repositories: make, look at, clone, change and delete them.
+
+`fjerb repo [OPTIONS] <COMMAND>`
+
+### repo create
+
+Create a new repository.
+
+`fjerb repo create [OPTIONS] <REPO>`
+
+`<REPO>`
+:   The name of the new repository, without an owner: it's yours. `org repo create` makes one for an organization
+
+`-d, --description <DESCRIPTION>`
+:   What the repository is about, in a line
+
+`-P, --private`
+:   Only those who are given access can see it
+
+`-r, --remote <REMOTE>`
+:   Creates a new remote with the given name for the new repo
+
+`-p, --push`
+:   Pushes the current branch to the default branch on the new repo
+
+    Implies `--remote=origin` (setting remote manually overrides this)
+
+`-S, --ssh [<SSH>]`
+:   Use SSH for the new remote instead of HTTP(S)
+
+    [possible values: true, false]
+
+### repo fork
+
+Fork a repository onto your account.
+
+`fjerb repo fork [OPTIONS] <REPO>`
+
+`<REPO>`
+:   The repository, as [HOST/]OWNER/NAME
+
+`--name <NAME>`
+:   A name for the fork, instead of the same one
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo migrate
+
+Migrate or mirror an existing repository.
+
+`fjerb repo migrate [OPTIONS] <REPO> <[OWNER]/NAME>`
+
+`<REPO>`
+:   URL of the repo to migrate
+
+`<[OWNER]/NAME>`
+:   The name of the new repository, with its owner in front when that isn't you
+
+`-m, --mirror`
+:   Whether to mirror the repo instead of migrating it
+
+`-p, --private`
+:   Whether the new migration should be private
+
+`-i, --include <INCLUDE>`
+:   Comma-separated list of items to include. Defaults to nothing but git data
+
+    These are `lfs`, `wiki`, `issues`, `prs`, `milestones`, `labels`, and `releases`. You can use `all` to include everything.
+
+`-L, --lfs-endpoint <LFS_ENDPOINT>`
+:   The URL to fetch LFS files from
+
+`-s, --service <SERVICE>`
+:   The type of Git service the original repo is on. Defaults to `git`
+
+    [possible values: git, github, gitlab, forgejo, gitea, gogs, onedev, gitbucket, codebase, pagure, bitbucket-dc]
+
+`-t, --token`
+:   If enabled, will read an access token in from stdin to use for fetching
+
+    Mutually exclusive with `--login`
+
+`-l, --login`
+:   If enabled, will read a username and password from stdin to use for fetching
+
+    Mutually exclusive with `--token`.
+
+    This is not recommended, `--token` should be used instead whenever possible.
+
+### repo view
+
+View a repo's info.
+
+`fjerb repo view [OPTIONS] [NAME]`
+
+`[NAME]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo readme
+
+View a repo's README.
+
+`fjerb repo readme [OPTIONS] [NAME]`
+
+`[NAME]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo clone
+
+Clone a repo's code locally.
+
+`fjerb repo clone [OPTIONS] <REPO> [PATH]`
+
+`<REPO>`
+:   The repository, as [HOST/]OWNER/NAME
+
+`[PATH]`
+:   The directory for it, instead of one with the repository's name
+
+`-S, --ssh [<SSH>]`
+:   Clone the repo over SSH instead of HTTP(S) [possible values: true, false]
+
+`-I, --identity-file <IDENTITY_FILE>`
+:   An SSH key file to use when cloning over SSH
+
+### repo star
+
+Add a star to a repo.
+
+`fjerb repo star [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo unstar
+
+Take away a star from a repo.
+
+`fjerb repo unstar [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo star-status
+
+Check your current starring status.
+
+`fjerb repo star-status [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+`--list`
+:   List all starred repos instead of checking status
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo watch
+
+Subscribe to a repo.
+
+`fjerb repo watch [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo unwatch
+
+Unsubscribe from a repo.
+
+`fjerb repo unwatch [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo watch-status
+
+Check your current watch status.
+
+`fjerb repo watch-status [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+`--list`
+:   List all watched repos instead of checking status
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo delete
+
+Delete a repository This cannot be undone!
+
+`fjerb repo delete [OPTIONS] <REPO>`
+
+`<REPO>`
+:   The repository, as [HOST/]OWNER/NAME
+
+### repo browse
+
+Open a repository's page in your browser.
+
+`fjerb repo browse [OPTIONS] [NAME]`
+
+`[NAME]`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo labels
+
+Manage a repo's issue labels.
+
+`fjerb repo labels [OPTIONS] [REPO] <COMMAND>`
+
+Commands: `view`, `create`, `delete`, `edit`.
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+### repo labels view
+
+Show a repo's labels.
+
+`fjerb repo labels view [OPTIONS]`
+
+`-a, --archived`
+:   Show archived labels
+
+### repo labels create
+
+Create a new label.
+
+`fjerb repo labels create [OPTIONS] <NAME> <COLOR>`
+
+`<NAME>`
+:   Name of the new label. You may include a '/' here to namespace the label
+
+`<COLOR>`
+:   Color of the new label in hexadecimal format
+
+`-d, --description [<DESCRIPTION>]`
+:   A description for the new label. If no argument is given, open the editor
+
+`-e, --exclusive`
+:   Make this label exclusive with other labels in the same namespace
+
+`-a, --archived`
+:   Create an archived label
+
+### repo labels delete
+
+Delete a label.
+
+`fjerb repo labels delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID or name of the label to delete
+
+### repo labels edit
+
+Edit a label.
+
+`fjerb repo labels edit [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID or name of the label to edit
+
+`-n, --name <NAME>`
+:   New name for the label
+
+`-c, --color <COLOR>`
+:   New color for the label
+
+`-d, --description [<DESCRIPTION>]`
+:   New description for the label. If no argument is given, open the editor
+
+`-e, --exclusive <EXCLUSIVE>`
+:   New exclusive status [possible values: true, false]
+
+`-a, --archived <ARCHIVED>`
+:   New archived status [possible values: true, false]
+
+### repo edit
+
+Edit a repository's properties.
+
+`fjerb repo edit [OPTIONS] [REPO]`
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+`-a, --archived <ARCHIVED>`
+:   Archive or unarchive [possible values: true, false]
+
+`--default-branch <DEFAULT_BRANCH>`
+:   Set the default branch
+
+`-d, --description <DESCRIPTION>`
+:   Set the description
+
+`--enable-prune <ENABLE_PRUNE>`
+:   Remove obsolete remote-tracking references when mirroring [possible values: true, false]
+
+`--mirror-interval <MIRROR_INTERVAL>`
+:   Set the interval for push mirrors. Use a string like 8h30m0s
+
+`--name <NAME>`
+:   Set the repo's name
+
+`-p, --private <PRIVATE>`
+:   Set this repository's private status [possible values: true, false]
+
+`-t, --template <TEMPLATE>`
+:   Set if this repository should be a template repository [possible values: true, false]
+
+`-w, --website <WEBSITE>`
+:   Set a URL for this repository's website
+
+`-A, --avatar <AVATAR>`
+:   Path of the image to set the repository's avatar to
+
+`-u, --unset-avatar`
+:   Remove the repo's currently set avatar
+
+### repo units
+
+Manage a repo's units.
+
+`fjerb repo units [OPTIONS] [REPO] <COMMAND>`
+
+Commands: `issues`, `prs`, `actions`, `wiki`, `packages`, `projects`, `releases`.
+
+`[REPO]`
+:   The repository, as [HOST/]OWNER/NAME
+
+### repo units issues
+
+Manage the issues unit.
+
+`fjerb repo units issues [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable issues [possible values: true, false]
+
+### repo units prs
+
+Manage the pull requests unit.
+
+`fjerb repo units prs [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable pull requests [possible values: true, false]
+
+`--allow-fast-forward-only-merge <ALLOW_FAST_FORWARD_ONLY_MERGE>`
+:   Allow fast-forward only merging [possible values: true, false]
+
+`--allow-manual-merge <ALLOW_MANUAL_MERGE>`
+:   Allow manual merging [possible values: true, false]
+
+`--allow-merge-commits <ALLOW_MERGE_COMMITS>`
+:   Allow merge commits [possible values: true, false]
+
+`--allow-rebase <ALLOW_REBASE>`
+:   Allow rebase merging [possible values: true, false]
+
+`--allow-rebase-explicit <ALLOW_REBASE_EXPLICIT>`
+:   Allow rebase merging with explicit merge commits [possible values: true, false]
+
+`--allow-rebase-update <ALLOW_REBASE_UPDATE>`
+:   Allow updating PR branches by rebase [possible values: true, false]
+
+`--allow-squash-merge <ALLOW_SQUASH_MERGE>`
+:   Allow squash merging [possible values: true, false]
+
+`--autodetect-manual-merge <AUTODETECT_MANUAL_MERGE>`
+:   Automatically detect manual merges [possible values: true, false]
+
+`--default-allow-maintainer-edit <DEFAULT_ALLOW_MAINTAINER_EDIT>`
+:   Allow maintainer edits by default [possible values: true, false]
+
+`--default-delete-branch-after-merge <DEFAULT_DELETE_BRANCH_AFTER_MERGE>`
+:   Delete branch after merge by default [possible values: true, false]
+
+`--default-merge-style <DEFAULT_MERGE_STYLE>`
+:   Default merge style [possible values: merge, rebase, rebase-merge, squash, fast-forward-only]
+
+`--default-update-style <DEFAULT_UPDATE_STYLE>`
+:   Default update style [possible values: rebase, merge]
+
+`--ignore-whitespace-conflicts <IGNORE_WHITESPACE_CONFLICTS>`
+:   Ignore whitespace merge conflicts [possible values: true, false]
+
+### repo units actions
+
+Manage the actions unit.
+
+`fjerb repo units actions [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable actions [possible values: true, false]
+
+### repo units wiki
+
+Manage the wiki unit.
+
+`fjerb repo units wiki [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable the wiki
+
+    [possible values: true, false]
+
+`--branch <BRANCH>`
+:   Set the branch used for the wiki
+
+`--external-url <EXTERNAL_URL>`
+:   Set the URL for an external wiki
+
+    If no URL is given, the external wiki is instead disabled.
+
+`--globally-editable <GLOBALLY_EDITABLE>`
+:   Set the globally editable state of the wiki
+
+    [possible values: true, false]
+
+### repo units packages
+
+Manage the packages unit.
+
+`fjerb repo units packages [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable the package registry [possible values: true, false]
+
+### repo units projects
+
+Manage the projects unit.
+
+`fjerb repo units projects [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable the project board [possible values: true, false]
+
+### repo units releases
+
+Manage the releases unit.
+
+`fjerb repo units releases [OPTIONS]`
+
+`-e, --enable <ENABLE>`
+:   Enable or disable releases [possible values: true, false]
+
+## issue
+
+Issues.
+
+`fjerb issue [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue create
+
+Create a new issue on a repo.
+
+`fjerb issue create [OPTIONS] <TITLE>`
+
+`<TITLE>`
+:   Title of the issue
+
+`--body <BODY>`
+:   The text body of the issue
+
+    Leaving this out will open your editor, unless --body-file is specified.
+
+`--body-file <BODY_FILE>`
+:   The file to read the text body of the issue from
+
+`--template <TEMPLATE>`
+:   The template to use when creating an issue
+
+    If the repo has disabled blank issues, this flag is required.
+
+`--no-template`
+:   Don't use a template for this issue
+
+    If the repo has disabled blank issues, this will fail.
+
+`--milestone <MILESTONE>`
+:   Add this issue to the given milestone
+
+`-r, --repo <REPO>`
+:   The repo to create this issue on
+
+`--web`
+:   Open the issue creation page in your web browser
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue edit
+
+Edit an issue.
+
+`fjerb issue edit [OPTIONS] <ISSUE> <COMMAND>`
+
+Commands: `title`, `body`, `comment`, `labels`, `milestone`.
+
+`<ISSUE>`
+:   The issue to edit
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue edit title
+
+Edit an issue's title.
+
+`fjerb issue edit <ISSUE> title [OPTIONS] [NEW_TITLE]`
+
+`[NEW_TITLE]`
+:   The new title. Without it, your editor opens
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue edit body
+
+Edit an issue's text content.
+
+`fjerb issue edit <ISSUE> body [OPTIONS] [NEW_BODY]`
+
+`[NEW_BODY]`
+:   The new text. Without it, your editor opens
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue edit comment
+
+Edit a comment on an issue.
+
+`fjerb issue edit <ISSUE> comment [OPTIONS] <IDX> [NEW_BODY]`
+
+`<IDX>`
+:   Which comment, counted from 0
+
+`[NEW_BODY]`
+:   The new text. Without it, your editor opens
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue edit labels
+
+Edit an issue's labels.
+
+`fjerb issue edit <ISSUE> labels [OPTIONS]`
+
+`-a, --add <ADD>`
+:   The labels to add
+
+`-r, --rm <RM>`
+:   The labels to remove
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue edit milestone
+
+Edit an issue's milestone.
+
+`fjerb issue edit <ISSUE> milestone [OPTIONS] <NEW_MILESTONE|--unset>`
+
+`[NEW_MILESTONE]`
+:   The milestone, by its title or number
+
+`-u, --unset`
+:   Take it out of its milestone
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue comment
+
+Add a comment on an issue.
+
+`fjerb issue comment [OPTIONS] <ISSUE> [BODY]`
+
+`<ISSUE>`
+:   The issue to comment on
+
+`[BODY]`
+:   The text content of the comment
+
+    Leaving this out will open your editor, unless --body-file is specified.
+
+`--body-file <BODY_FILE>`
+:   The file to read the text content of the comment from
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue assign
+
+Assign users to an issue.
+
+`fjerb issue assign [OPTIONS] <ISSUE> [USERS]...`
+
+`<ISSUE>`
+:   The issue to assign users to
+
+`[USERS]...`
+:   The usernames of the users to assign to this issue
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue unassign
+
+Unassign users from an issue.
+
+`fjerb issue unassign [OPTIONS] <ISSUE> [USERS]...`
+
+`<ISSUE>`
+:   The issue to unassign users from
+
+`[USERS]...`
+:   The usernames of the users to unassign from this issue
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue close
+
+Close an issue.
+
+`fjerb issue close [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue to close
+
+`-w, --with-msg [<WITH_MSG>]`
+:   A comment to leave on the issue before closing it
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue search
+
+Search for an issue in a repo.
+
+`fjerb issue search [OPTIONS] [QUERY]`
+
+`[QUERY]`
+:   Words to search for
+
+`-r, --repo <REPO>`
+:   The repo to search in
+
+`-l, --labels <LABELS>`
+:   Only those with these labels, separated by commas
+
+`-c, --creator <CREATOR>`
+:   Only those that this user has made
+
+`-a, --assignee <ASSIGNEE>`
+:   Only those that this user is assigned to
+
+`-s, --state <STATE>`
+:   Filter issues by state. Default: open [possible values: open, closed, all]
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+`--all`
+:   Display all issues
+
+`-m, --milestones <MILESTONES>`
+:   Comma-separated list of milestones to filter by
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue view
+
+View an issue's info.
+
+`fjerb issue view [OPTIONS] <ID> [COMMAND]`
+
+Commands: `body`, `comment`, `comments`, `assignees`.
+
+`<ID>`
+:   The issue to view
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue view body
+
+View an issue's title and body. The default.
+
+`fjerb issue view <ID> body [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue view comment
+
+View a specific comment.
+
+`fjerb issue view <ID> comment [OPTIONS] <IDX>`
+
+`<IDX>`
+:   Which comment, counted from 0
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue view comments
+
+List every comment.
+
+`fjerb issue view <ID> comments [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue view assignees
+
+List the users assigned to this issue.
+
+`fjerb issue view <ID> assignees [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue templates
+
+List the issue templates in a repo.
+
+`fjerb issue templates [OPTIONS]`
+
+`-r, --repo <REPO>`
+:   The repo to view the templates of
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue browse
+
+Open an issue in your browser.
+
+`fjerb issue browse [OPTIONS] <ID>`
+
+`<ID>`
+:   The issue
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue depend
+
+Manage issues this issue depends on.
+
+`fjerb issue depend [OPTIONS] <COMMAND>`
+
+Commands: `add`, `remove`, `list`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue depend add
+
+Add one or more dependencies.
+
+`fjerb issue depend add [OPTIONS] <ISSUE> [TARGET]...`
+
+`<ISSUE>`
+:   The issue to operate on
+
+`[TARGET]...`
+:   One or more issues to add as dependencies
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue depend remove
+
+Remove one or more dependencies.
+
+`fjerb issue depend remove [OPTIONS] <ISSUE> [TARGET]...`
+
+`<ISSUE>`
+:   The issue to operate on
+
+`[TARGET]...`
+:   One or more issues to remove from dependencies
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue depend list
+
+List dependencies.
+
+`fjerb issue depend list [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue whose dependencies to list
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue block
+
+Manage issues this issue blocks.
+
+`fjerb issue block [OPTIONS] <COMMAND>`
+
+Commands: `add`, `remove`, `list`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue block add
+
+Add one or more blocking relationships.
+
+`fjerb issue block add [OPTIONS] <ISSUE> [TARGET]...`
+
+`<ISSUE>`
+:   The issue to operate on
+
+`[TARGET]...`
+:   One or more issues this issue should block
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue block remove
+
+Remove one or more blocking relationships.
+
+`fjerb issue block remove [OPTIONS] <ISSUE> [TARGET]...`
+
+`<ISSUE>`
+:   The issue to operate on
+
+`[TARGET]...`
+:   One or more issues to unblock
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue block list
+
+List blockers.
+
+`fjerb issue block list [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue whose blockers to list
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+## pr
+
+Pull requests.
+
+`fjerb pr [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### pr search
+
+Search a repository's pull requests.
+
+`fjerb pr search [OPTIONS] [QUERY]`
+
+`[QUERY]`
+:   Words to search for
+
+`-l, --labels <LABELS>`
+:   Only those with these labels, separated by commas
+
+`-c, --creator <CREATOR>`
+:   Only those that this user has made
+
+`-a, --assignee <ASSIGNEE>`
+:   Only those that this user is assigned to
+
+`-s, --state <STATE>`
+:   Filter PRs by state. Default: open [possible values: open, closed, all]
+
+`-r, --repo <REPO>`
+:   The repo to search in
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+`--all`
+:   Display all pull requests
+
+`-m, --milestones <MILESTONES>`
+:   Comma-separated list of milestones to filter by
+
+### pr create
+
+Create a new pull request.
+
+`fjerb pr create [OPTIONS] [TITLE]`
+
+`[TITLE]`
+:   What to name the new pull request
+
+    Prefix with "WIP: " to mark this PR as a draft.
+
+`--base <BASE>`
+:   The branch to merge onto
+
+`--head <HEAD>`
+:   The branch to pull changes from
+
+`--body <BODY>`
+:   The text body of the pull request
+
+    Leaving this out will open your editor, unless --body-file is specified.
+
+`--body-file <BODY_FILE>`
+:   The file to read the text from; `-` is standard input
+
+`-A, --autofill`
+:   Automatically populate the PR's title and body from its commits
+
+    If there's a single commit, the PR will match its title and contents. Otherwise the title will be the branch title, and the contents will include a list of every commit's message.
+
+`-r, --repo <REPO>`
+:   The repo to create this pull request on
+
+`-w, --web`
+:   Open the PR creation page in your web browser
+
+`-a, --agit`
+:   Open the PR using AGit workflow
+
+`--milestone <MILESTONE>`
+:   Add this PR to the given milestone
+
+### pr view
+
+View the contents of a pull request.
+
+`fjerb pr view [OPTIONS] [ID] [COMMAND]`
+
+Commands: `body`, `comment`, `comments`, `labels`, `assignees`, `diff`, `files`, `commits`.
+
+`[ID]`
+:   The pull request to view
+
+### pr view body
+
+View the title and body of a pull request.
+
+`fjerb pr view body [OPTIONS]`
+
+### pr view comment
+
+View a comment on a pull request.
+
+`fjerb pr view comment [OPTIONS] <IDX>`
+
+`<IDX>`
+:   The index of the comment to view, 0-indexed
+
+### pr view comments
+
+View all comments on a pull request.
+
+`fjerb pr view comments [OPTIONS]`
+
+### pr view labels
+
+View the labels applied to a pull request.
+
+`fjerb pr view labels [OPTIONS]`
+
+### pr view assignees
+
+List the users assigned to this pull request.
+
+`fjerb pr view assignees [OPTIONS]`
+
+### pr view diff
+
+View the diff between the base and head branches of a pull request.
+
+`fjerb pr view diff [OPTIONS]`
+
+`-p, --patch`
+:   Get the diff in patch format
+
+`-e, --editor`
+:   View the diff in your text editor
+
+### pr view files
+
+View the files changed in a pull request.
+
+`fjerb pr view files [OPTIONS]`
+
+### pr view commits
+
+View the commits in a pull request.
+
+`fjerb pr view commits [OPTIONS]`
+
+`-o, --oneline`
+:   View one commit per line
+
+### pr status
+
+View the mergability and CI status of a pull request.
+
+`fjerb pr status [OPTIONS] [ID]`
+
+`[ID]`
+:   The pull request to view
+
+`--wait`
+:   Wait for all checks to finish before exiting
+
+### pr checkout
+
+Checkout a pull request in a new branch.
+
+`fjerb pr checkout [OPTIONS] <ID>`
+
+`<ID>`
+:   The pull request to check out
+
+    Prefix with ^ to get a pull request from the parent repo.
+
+`--branch-name <NAME>`
+:   The name to give the newly created branch
+
+    Defaults to naming after the host url, repo owner, and PR number.
+
+`-S, --ssh [<SSH>]`
+:   Pull the commits using SSH instead of HTTP(S)
+
+    [possible values: true, false]
+
+`-I, --identity-file <IDENTITY_FILE>`
+:   An SSH key file to use when cloning over SSH
+
+### pr comment
+
+Add a comment on a pull request.
+
+`fjerb pr comment [OPTIONS] [PR] [BODY]`
+
+`[PR]`
+:   The pull request to comment on
+
+`[BODY]`
+:   The text content of the comment
+
+    Leaving this out will open your editor, unless --body-file is specified.
+
+`--body-file <BODY_FILE>`
+:   The file to read the text content of the comment from
+
+### pr assign
+
+Assign users to a pull request.
+
+`fjerb pr assign [OPTIONS] [USERS]...`
+
+`[USERS]...`
+:   The usernames of the users to assign to this PR
+
+`-p, --pr <PR>`
+:   The pull request, instead of the one of the branch that is checked out
+
+### pr unassign
+
+Unassign users from a pull request.
+
+`fjerb pr unassign [OPTIONS] [USERS]...`
+
+`[USERS]...`
+:   The usernames of the users to unassign from this PR
+
+`-p, --pr <PR>`
+:   The pull request, instead of the one of the branch that is checked out
+
+### pr depend
+
+Manage issues this pull request depends on.
+
+`fjerb pr depend [OPTIONS] <COMMAND>`
+
+Commands: `add`, `remove`, `list`.
+
+### pr depend add
+
+Add one or more dependencies.
+
+`fjerb pr depend add [OPTIONS] [TARGET]...`
+
+`[TARGET]...`
+:   One or more issues to add as dependencies
+
+`-p, --pr <PR>`
+:   The pull request to operate on
+
+### pr depend remove
+
+Remove one or more dependencies.
+
+`fjerb pr depend remove [OPTIONS] [TARGET]...`
+
+`[TARGET]...`
+:   One or more issues to remove from dependencies
+
+`-p, --pr <PR>`
+:   The pull request to operate on
+
+### pr depend list
+
+List dependencies.
+
+`fjerb pr depend list [OPTIONS]`
+
+`-p, --pr <PR>`
+:   The pull request whose dependencies to list
+
+### pr block
+
+Manage issues this pull request blocks.
+
+`fjerb pr block [OPTIONS] <COMMAND>`
+
+Commands: `add`, `remove`, `list`.
+
+### pr block add
+
+Add one or more blocking relationships.
+
+`fjerb pr block add [OPTIONS] [TARGET]...`
+
+`[TARGET]...`
+:   One or more issues this pull request should block
+
+`-p, --pr <PR>`
+:   The pull request to operate on
+
+### pr block remove
+
+Remove one or more blocking relationships.
+
+`fjerb pr block remove [OPTIONS] [TARGET]...`
+
+`[TARGET]...`
+:   One or more issues to unblock
+
+`-p, --pr <PR>`
+:   The pull request to operate on
+
+### pr block list
+
+List blockers.
+
+`fjerb pr block list [OPTIONS]`
+
+`-p, --pr <PR>`
+:   The pull request whose blockers to list
+
+### pr edit
+
+Edit the contents of a pull request.
+
+`fjerb pr edit [OPTIONS] [PR] <COMMAND>`
+
+Commands: `title`, `body`, `comment`, `labels`, `milestone`.
+
+`[PR]`
+:   The pull request to edit
+
+### pr edit title
+
+Edit the title.
+
+`fjerb pr edit title [OPTIONS] [NEW_TITLE]`
+
+`[NEW_TITLE]`
+:   New PR title
+
+    Leaving this out will open the current title in your editor.
+
+### pr edit body
+
+Edit the text body.
+
+`fjerb pr edit body [OPTIONS] [NEW_BODY]`
+
+`[NEW_BODY]`
+:   New PR body
+
+    Leaving this out will open the current body in your editor.
+
+### pr edit comment
+
+Edit a comment.
+
+`fjerb pr edit comment [OPTIONS] <IDX> [NEW_BODY]`
+
+`<IDX>`
+:   The index of the comment to edit, 0-indexed
+
+`[NEW_BODY]`
+:   New comment body
+
+    Leaving this out will open the current body in your editor.
+
+### pr edit labels
+
+Edit the applied labels.
+
+`fjerb pr edit labels [OPTIONS]`
+
+`-a, --add <ADD>`
+:   The labels to add
+
+`-r, --rm <RM>`
+:   The labels to remove
+
+### pr edit milestone
+
+Edit a PR's milestone.
+
+`fjerb pr edit milestone [OPTIONS] <NEW_MILESTONE|--unset>`
+
+`[NEW_MILESTONE]`
+:   The milestone, by its title or number
+
+`-u, --unset`
+:   Take it out of its milestone
+
+### pr close
+
+Close a pull request, without merging.
+
+`fjerb pr close [OPTIONS] [PR]`
+
+`[PR]`
+:   The pull request to close
+
+`-w, --with-msg [<WITH_MSG>]`
+:   A comment to add before closing
+
+    Adding without an argument will open your editor
+
+### pr merge
+
+Merge a pull request.
+
+`fjerb pr merge [OPTIONS] [PR]`
+
+`[PR]`
+:   The pull request to merge
+
+`-M, --method <METHOD>`
+:   The merge style to use [possible values: merge, rebase, rebase-merge, squash, manual, fast-forward-only]
+
+`-d, --delete`
+:   Option to delete the corresponding branch afterwards
+
+`-t, --title <TITLE>`
+:   The title of the merge or squash commit to be created
+
+`-m, --message [<MESSAGE>]`
+:   The body of the merge or squash commit to be created
+
+### pr browse
+
+Open a pull request in your browser.
+
+`fjerb pr browse [OPTIONS] [ID]`
+
+`[ID]`
+:   The pull request to open in your browser
+
+### pr review
+
+Manage reviews on a pull request.
+
+`fjerb pr review [OPTIONS] [ID] [COMMAND]`
+
+Commands: `list`, `request`.
+
+`[ID]`
+:   The pull request to act on
+
+### pr review list
+
+List reviews on a pull request.
+
+`fjerb pr review list [OPTIONS]`
+
+`-c, --comments`
+:   List inline comments in reviews on a pull request
+
+`-a, --all`
+:   Include all reviews, including stale and dismissed ones
+
+### pr review request
+
+Request reviewer on a pull request.
+
+`fjerb pr review request [OPTIONS] <REVIEWERS|--team <TEAM_REVIEWERS>>`
+
+`[REVIEWERS]...`
+:   The usernames of the users to request a review from
+
+`-t, --team <TEAM_REVIEWERS>`
+:   The team names to request a review from
+
+## milestone
+
+Milestones.
+
+`fjerb milestone [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### milestone search
+
+Search for milestones.
+
+`fjerb milestone search [OPTIONS]`
+
+`--state <STATE>`
+:   Filter milestones by state [default: open] [possible values: open, closed, all]
+
+`--title <TITLE>`
+:   Filter milestones by title
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### milestone create
+
+Create a new milestone.
+
+`fjerb milestone create [OPTIONS] --state <STATE> <TITLE>`
+
+`<TITLE>`
+:   Title of the milestone to create
+
+`--description [<DESCRIPTION>]`
+:   Description of the milestone to create. Omit to invoke editor
+
+`--state <STATE>`
+:   State of the milestone to create [possible values: open, closed]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### milestone view
+
+View a milestone.
+
+`fjerb milestone view [OPTIONS] <TITLE>`
+
+`<TITLE>`
+:   Title or ID of the milestone to view
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### milestone edit
+
+Edit a milestone.
+
+`fjerb milestone edit [OPTIONS] <TITLE>`
+
+`<TITLE>`
+:   Title of the milestone to edit
+
+`--description <DESCRIPTION>`
+:   New description for the milestone
+
+`--state <STATE>`
+:   New state for the milestone [possible values: open, closed]
+
+`--new-title <NEW_TITLE>`
+:   New title for the milestone
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### milestone delete
+
+Delete a milestone.
+
+`fjerb milestone delete [OPTIONS] <TITLE>`
+
+`<TITLE>`
+:   Title or ID of the milestone to delete
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+## wiki
+
+The wiki of a repository.
+
+`fjerb wiki [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### wiki contents
+
+List the pages.
+
+`fjerb wiki contents [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### wiki view
+
+Show a page.
+
+`fjerb wiki view [OPTIONS] <PAGE>`
+
+`<PAGE>`
+:   The name of the page
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### wiki clone
+
+Clone the wiki, which is a git repository of its own.
+
+`fjerb wiki clone [OPTIONS]`
+
+`-p, --path <PATH>`
+:   The directory for it, instead of one with the repository's name and `-wiki`
+
+`-S, --ssh [<SSH>]`
+:   Clone the repo over SSH instead of HTTP(S) [possible values: true, false]
+
+`-I, --identity-file <IDENTITY_FILE>`
+:   An SSH key file to use when cloning over SSH
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### wiki browse
+
+Open a page in your browser.
+
+`fjerb wiki browse [OPTIONS] <PAGE>`
+
+`<PAGE>`
+:   The name of the page
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+## actions
+
+Forgejo Actions: tasks, variables, secrets, and starting a workflow.
+
+`fjerb actions [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions tasks
+
+List the tasks on a repo.
+
+`fjerb actions tasks [OPTIONS]`
+
+`-p, --page <PAGE>`
+:   The page to show. One page always includes up to 20 tasks [default: 1]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions variables
+
+List and manage variables.
+
+`fjerb actions variables [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`, `delete`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions variables list
+
+List variables.
+
+`fjerb actions variables list [OPTIONS]`
+
+`-v, --verbose`
+:   Also print owner_id and repo_id
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions variables create
+
+Create a new variable.
+
+`fjerb actions variables create [OPTIONS] <NAME> [DATA]`
+
+`<NAME>`
+:   The name of the new variable
+
+`[DATA]`
+:   The data to save into the variable. Omit to invoke editor
+
+`-f, --force`
+:   Override existing variables
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions variables delete
+
+Delete a variable.
+
+`fjerb actions variables delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The variable to delete
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions secrets
+
+List and manage secrets.
+
+`fjerb actions secrets [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`, `delete`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions secrets list
+
+List secrets.
+
+`fjerb actions secrets list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions secrets create
+
+Create a new actions secret.
+
+`fjerb actions secrets create [OPTIONS] <NAME> <DATA>`
+
+`<NAME>`
+:   The name of the new secret
+
+`<DATA>`
+:   The data to save into the secret
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions secrets delete
+
+Delete an actions secret.
+
+`fjerb actions secrets delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The secret to delete
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### actions dispatch
+
+Dispatch a workflow.
+
+`fjerb actions dispatch [OPTIONS] <NAME> <REF>`
+
+`<NAME>`
+:   Name of the workflow to dispatch
+
+`<REF>`
+:   Git revision to dispatch the workflow on
+
+`-I, --inputs <INPUTS>`
+:   Values to give as inputs to the run
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+## whoami
+
+Say who is signed in, and where.
+
+`fjerb whoami [OPTIONS]`
+
+Also `-r, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+## auth
+
+Sign in and out.
+
+`fjerb auth [OPTIONS] <COMMAND>`
+
+### auth login
+
+Log in to an instance Opens an auth page in your browser.
+
+`fjerb auth login [OPTIONS]`
+
+### auth logout
+
+Deletes login info for an instance.
+
+`fjerb auth logout [OPTIONS] <HOST>`
+
+`<HOST>`
+:   The host to sign out from, as `auth list` writes it
+
+### auth add-token
+
+Add an application token for an instance Use this if `fjerb auth login` doesn't work.
+
+`fjerb auth add-token [OPTIONS] [TOKEN]`
+
+`[TOKEN]`
+:   The key to add. If not present, the key will be read in from stdin
+
+### auth use-ssh
+
+Enable or disable using SSH by default for certain instances.
+
+`fjerb auth use-ssh [OPTIONS] [USE_SSH]`
+
+`[USE_SSH]`
+:   Whether to use SSH for the instance; yes when left out [possible values: true, false]
+
+### auth list
+
+List all instances you're currently logged into.
+
+`fjerb auth list [OPTIONS]`
+
+## release
+
+Releases and their attached files.
+
+`fjerb release [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release create
+
+Create a new release.
+
+`fjerb release create [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the release, which can be another one than its tag
+
+`-T, --create-tag [<CREATE_TAG>]`
+:   Create a new corresponding tag for this release. Defaults to release's name
+
+`-t, --tag <TAG>`
+:   Pre-existing tag to use
+
+    If you need to create a new tag for this release, use `--create-tag`
+
+`-a, --attach <ATTACH>`
+:   Include a file as an attachment
+
+    `--attach=<FILE>` will set the attachment's name to the file name `--attach=<FILE>:<ASSET>` will use the provided name for the attachment
+
+`-b, --body [<BODY>]`
+:   Text of the release body
+
+    Using this flag without an argument will open your editor.
+
+`-B, --branch <BRANCH>`
+:   The branch or commit that `--create-tag` puts the tag on
+
+`-d, --draft`
+:   Don't publish it yet
+
+`-p, --prerelease`
+:   Mark it as not ready for production
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release edit
+
+Edit a release's info.
+
+`fjerb release edit [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the release, which can be another one than its tag
+
+`-n, --rename <RENAME>`
+:   A new name
+
+`-t, --tag <TAG>`
+:   Corresponding tag for this release
+
+`-b, --body [<BODY>]`
+:   Text of the release body
+
+    Using this flag without an argument will open your editor.
+
+`-d, --draft <DRAFT>`
+:   Whether it's a draft, which only those who can write to the repository see
+
+    [possible values: true, false]
+
+`-p, --prerelease <PRERELEASE>`
+:   Whether it's a prerelease, not ready for production
+
+    [possible values: true, false]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release delete
+
+Delete a release.
+
+`fjerb release delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the release, which can be another one than its tag
+
+`-t, --by-tag`
+:   The name is that of the tag
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release list
+
+List all the releases on a repo.
+
+`fjerb release list [OPTIONS]`
+
+`-p, --include-prerelease`
+:   Also prereleases
+
+`-d, --include-draft`
+:   Also drafts
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release view
+
+View a release's info.
+
+`fjerb release view [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the release, which can be another one than its tag
+
+`-t, --by-tag`
+:   The name is that of the tag
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release browse
+
+Open a release in your browser.
+
+`fjerb release browse [OPTIONS] [NAME]`
+
+`[NAME]`
+:   The name of the release. Without it, the page with all of them opens
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release asset
+
+Commands on a release's attached files.
+
+`fjerb release asset [OPTIONS] <COMMAND>`
+
+Commands: `create`, `delete`, `download`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release asset create
+
+Create a new attachment on a release.
+
+`fjerb release asset create [OPTIONS] <RELEASE> <PATH> [NAME]`
+
+`<RELEASE>`
+:   The name of the release
+
+`<PATH>`
+:   The file to attach
+
+`[NAME]`
+:   A name for it, instead of the file's own
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release asset delete
+
+Remove an attachment from a release.
+
+`fjerb release asset delete [OPTIONS] <RELEASE> <ASSET>`
+
+`<RELEASE>`
+:   The name of the release
+
+`<ASSET>`
+:   The name of the attached file
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### release asset download
+
+Download an attached file.
+
+`fjerb release asset download [OPTIONS] <RELEASE> <ASSET>`
+
+`<RELEASE>`
+:   The name of the release
+
+`<ASSET>`
+:   The name of the attached file
+
+`-o, --output <OUTPUT>`
+:   The file to write, instead of one with the same name here. It must not exist yet
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+## tag
+
+Tags.
+
+`fjerb tag [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### tag create
+
+Create a new tag.
+
+`fjerb tag create [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the tag
+
+`-b, --body [<BODY>]`
+:   Text of the tag's message
+
+    Using this flag without an argument will open your editor.
+
+`-B, --branch <BRANCH>`
+:   The branch or commit to put it on, instead of the default branch
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### tag delete
+
+Delete a tag.
+
+`fjerb tag delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the tag
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### tag list
+
+List all the tags on a repo.
+
+`fjerb tag list [OPTIONS]`
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### tag view
+
+View a tag's info.
+
+`fjerb tag view [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the tag
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+## user
+
+Users, and your own profile and keys.
+
+`fjerb user [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### user search
+
+Search for a user by username.
+
+`fjerb user search [OPTIONS] <QUERY>`
+
+`<QUERY>`
+:   The name to search for
+
+`-p, --page <PAGE>`
+:   Which page of the results
+
+### user view
+
+View a user's profile page.
+
+`fjerb user view [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user to view
+
+    Omit to view your own page.
+
+### user browse
+
+Open a user's profile page in your browser.
+
+`fjerb user browse [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user to open in your browser
+
+    Omit to view your own page.
+
+### user follow
+
+Follow a user.
+
+`fjerb user follow [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user to follow
+
+### user unfollow
+
+Unfollow a user.
+
+`fjerb user unfollow [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user to unfollow
+
+### user following
+
+List everyone a user's follows.
+
+`fjerb user following [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user whose follows to list
+
+    Omit to view your own follows.
+
+### user followers
+
+List a user's followers.
+
+`fjerb user followers [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user whose followers to list
+
+    Omit to view your own followers.
+
+### user block
+
+Block a user.
+
+`fjerb user block [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user to block
+
+### user unblock
+
+Unblock a user.
+
+`fjerb user unblock [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the user to unblock
+
+### user repos
+
+List a user's repositories.
+
+`fjerb user repos [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user whose repos to list
+
+    Omit to view your own repos.
+
+`--starred`
+:   List starred repos instead of owned repos
+
+`--sort <SORT>`
+:   Method by which to sort the list
+
+    [possible values: name, modified, created, stars, forks]
+
+`--page <PAGE>`
+:   Page of repos to get
+
+    [default: 1]
+
+### user orgs
+
+List the organizations a user is a member of.
+
+`fjerb user orgs [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user to view org membership of
+
+    Omit to view your own orgs.
+
+### user activity
+
+List a user's recent activity.
+
+`fjerb user activity [OPTIONS] [USER]`
+
+`[USER]`
+:   The name of the user to view org membership of
+
+    Omit to view your own orgs.
+
+### user edit
+
+Edit your user settings.
+
+`fjerb user edit [OPTIONS] <COMMAND>`
+
+Commands: `bio`, `name`, `pronouns`, `location`, `activity`, `email`, `website`.
+
+### user edit bio
+
+Set your bio.
+
+`fjerb user edit bio [OPTIONS] [CONTENT]`
+
+`[CONTENT]`
+:   The new description. Leave this out to open your editor
+
+### user edit name
+
+Set your full name.
+
+`fjerb user edit name [OPTIONS] [NAME]`
+
+`[NAME]`
+:   The new name
+
+`-u, --unset`
+:   Remove your name from your profile
+
+### user edit pronouns
+
+Set your pronouns.
+
+`fjerb user edit pronouns [OPTIONS] [PRONOUNS]`
+
+`[PRONOUNS]`
+:   The new pronouns
+
+`-u, --unset`
+:   Remove your pronouns from your profile
+
+### user edit location
+
+Set your location.
+
+`fjerb user edit location [OPTIONS] [LOCATION]`
+
+`[LOCATION]`
+:   The new location
+
+`-u, --unset`
+:   Remove your location from your profile
+
+### user edit activity
+
+Set your activity visibility.
+
+`fjerb user edit activity [OPTIONS] --visibility <VISIBILITY>`
+
+`-v, --visibility <VISIBILITY>`
+:   The visibility of your activity [possible values: hidden, public]
+
+### user edit email
+
+Manage the email addresses associated with your account.
+
+`fjerb user edit email [OPTIONS]`
+
+`-v, --visibility <VISIBILITY>`
+:   Set the visibility of your email address [possible values: hidden, public]
+
+`-a, --add <ADD>`
+:   Add a new email address
+
+`-r, --rm <RM>`
+:   Remove an email address
+
+### user edit website
+
+Set your linked website.
+
+`fjerb user edit website [OPTIONS] [URL]`
+
+`[URL]`
+:   Your website URL
+
+`-u, --unset`
+:   Remove your website from your profile
+
+### user key
+
+Manage SSH keys.
+
+`fjerb user key [OPTIONS] <COMMAND>`
+
+Commands: `list`, `view`, `delete`, `upload`.
+
+### user key list
+
+List your SSH keys.
+
+`fjerb user key list [OPTIONS]`
+
+`-v, --verbose`
+:   Show detailed information about every key
+
+### user key view
+
+View an SSH key.
+
+`fjerb user key view [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID of the key to view as shown in `user key list`
+
+### user key delete
+
+Delete an SSH key.
+
+`fjerb user key delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID of the key to delete as shown in `user key list`
+
+### user key upload
+
+Upload an SSH key.
+
+`fjerb user key upload [OPTIONS] [KEYFILE]`
+
+`[KEYFILE]`
+:   Path to the key file or '-' to read from stdin. If omitted, will try to guess
+
+`-t, --title <TITLE>`
+:   The title of the key. If omitted, will try to guess from the file content
+
+`-f, --force`
+:   If provided, will skip checks against accidentally uploading private keys
+
+`-r, --read-only`
+:   If provided, the new key will only have read access
+
+### user gpg
+
+Manage GPG keys.
+
+`fjerb user gpg [OPTIONS] <COMMAND>`
+
+Commands: `list`, `view`, `delete`, `upload`, `verify`.
+
+### user gpg list
+
+List your GPG keys.
+
+`fjerb user gpg list [OPTIONS]`
+
+`-v, --verbose`
+:   Show detailed information about every key
+
+### user gpg view
+
+View a GPG key.
+
+`fjerb user gpg view [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID of the GPG key to view as shown in `user gpg list`
+
+### user gpg delete
+
+Delete a GPG key. This will un-verify all commits signed with that key!
+
+`fjerb user gpg delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID of the GPG key to delete as shown in `user gpg list`
+
+`-f, --force`
+:   Don't ask for confirmation
+
+### user gpg upload
+
+Upload a GPG key.
+
+`fjerb user gpg upload [OPTIONS] <KEY>`
+
+`<KEY>`
+:   The key to add. This can be anything the GPG CLI recognizes such as an email associated with the key or the key ID
+
+`-n, --no-verify`
+:   Skip the verification step. With this disabled, you can only add keys with emails associated with your account
+
+### user gpg verify
+
+Verifies a GPG key You need to have the to-be-verified key installed locally in order to sign some data with it. This command requires `gpg` to be installed.
+
+`fjerb user gpg verify [OPTIONS] <ID>`
+
+`<ID>`
+:   The ID of the GPG key to verify as shown in `user gpg list`
+
+## org
+
+Organizations.
+
+`fjerb org [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### org list
+
+List all organizations.
+
+`fjerb org list [OPTIONS]`
+
+`-p, --page <PAGE>`
+:   Which page of the results to view [default: 1]
+
+`-o, --only-member-of`
+:   Only list organizations you are a member of
+
+### org view
+
+View info about an organization.
+
+`fjerb org view [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the organization to view
+
+### org create
+
+Create a new organization.
+
+`fjerb org create [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The username for the organization
+
+    It can only have alphanumeric characters, dash, underscore, or period. It must start and end with an alphanumeric character, and can't have consecutive dashes, underscores, or periods.
+
+    If you want a name that doesn't have these restrictions, see the `--full-name` option.
+
+`-f, --full-name <FULL_NAME>`
+:   The display name for the organization
+
+    This doesn't have the restrictions the `name` argument does, and can contain any UTF-8 text.
+
+`-d, --description <DESCRIPTION>`
+:   The organization's description
+
+`-e, --email <EMAIL>`
+:   Contact email for the organization
+
+`-l, --location <LOCATION>`
+:   The organizations's location
+
+`-w, --website <WEBSITE>`
+:   The organization's website
+
+`-v, --visibility <VISIBILITY>`
+:   The visibility of the organization
+
+    Public organizations can be viewed by anyone, limited orgs can only be viewed by logged-in users, and private orgs can only be viewed by members of that org.
+
+    [possible values: private, limited, public]
+
+`-a, --admin-can-change-team-access <ADMIN_CAN_CHANGE_TEAM_ACCESS>`
+:   Whether the admin of a repo can change org teams' access to it
+
+    [possible values: true, false]
+
+### org edit
+
+Edit an organization's information.
+
+`fjerb org edit [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the organization to edit
+
+    Note that this is the username, \*not\* the display name.
+
+`-f, --full-name <FULL_NAME>`
+:   The display name for the organization
+
+    This doesn't have the restrictions the `name` argument does, and can contain any UTF-8 text.
+
+`-d, --description <DESCRIPTION>`
+:   The organization's description
+
+`-e, --email <EMAIL>`
+:   Contact email for the organization
+
+`-l, --location <LOCATION>`
+:   The organizations's location
+
+`-w, --website <WEBSITE>`
+:   The organization's website
+
+`-v, --visibility <VISIBILITY>`
+:   The visibility of the organization
+
+    Public organizations can be viewed by anyone, limited orgs can only be viewed by logged-in users, and private orgs can only be viewed by members of that org.
+
+    [possible values: private, limited, public]
+
+`-a, --admin-can-change-team-access <ADMIN_CAN_CHANGE_TEAM_ACCESS>`
+:   Whether the admin of a repo can change org teams' access to it
+
+    [possible values: true, false]
+
+### org activity
+
+Edit an organization's information.
+
+`fjerb org activity [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the organization to edit
+
+### org members
+
+List the members of an organization.
+
+`fjerb org members [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The name of the organization to view the members of
+
+`-p, --page <PAGE>`
+:   Which page of the results to view [default: 1]
+
+### org visibility
+
+View and change the visibility of your membership in an organization.
+
+`fjerb org visibility [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The name of the organization to view your visibility in
+
+`-s, --set <SET>`
+:   Set a new visibility for yourself [possible values: private, public]
+
+### org team
+
+The teams of an organization.
+
+`fjerb org team [OPTIONS] <COMMAND>`
+
+Commands: `list`, `view`, `create`, `edit`, `delete`, `repo`, `member`.
+
+### org team list
+
+View all the teams in an organization.
+
+`fjerb org team list [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The name of the organization to list the teams in
+
+### org team view
+
+View info about a single team.
+
+`fjerb org team view [OPTIONS] <ORG> <NAME>`
+
+`<ORG>`
+:   The name of the organization the team is part of
+
+`<NAME>`
+:   The name of the team to view
+
+`-p, --list-permissions`
+:   Also what the team may do
+
+### org team create
+
+Create a new team.
+
+`fjerb org team create [OPTIONS] <ORG> <NAME>`
+
+`<ORG>`
+:   The name of the organization to create the team in
+
+`<NAME>`
+:   The name of the new team
+
+    This must only contain alphanumeric characters
+
+`-c, --can-create-repos`
+:   Allow members of this team to create repos in the organization
+
+`-i, --include-all-repos`
+:   Give this team access to every repo
+
+`-A, --admin`
+:   Give this team administrator abilities in the organization
+
+`-d, --description <DESCRIPTION>`
+:   A description of what the team does
+
+`-r, --read-permissions <READ_PERMISSIONS>`
+:   A comma-separated list of read permissions to give this team
+
+    List of permissions:
+
+    - wiki
+    - ext_wiki
+    - issues
+    - ext_issues
+    - pulls
+    - projects
+    - actions
+    - code
+    - releases
+    - packages
+
+    Alternatively, you can use `all` to allow every read permission.
+
+`-w, --write-permissions <WRITE_PERMISSIONS>`
+:   A comma-separated list of read+write permissions to give this team
+
+    List of permissions:
+
+    - wiki
+    - ext_wiki
+    - issues
+    - ext_issues
+    - pulls
+    - projects
+    - actions
+    - code
+    - releases
+    - packages
+
+    Alternatively, you can use `all` to allow every read+write permission
+
+### org team edit
+
+Edit a team's information and permissions.
+
+`fjerb org team edit [OPTIONS] <ORG> <NAME>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<NAME>`
+:   The name of the team to edit
+
+`-n, --new-name <NEW_NAME>`
+:   A new name
+
+`-c, --can-create-repos <CAN_CREATE_REPOS>`
+:   Allow members of this team to create repos in the organization
+
+    [possible values: true, false]
+
+`-i, --include-all-repos <INCLUDE_ALL_REPOS>`
+:   Give this team access to every repo
+
+    [possible values: true, false]
+
+`-A, --admin <ADMIN>`
+:   Give this team administrator abilities in the organization
+
+    [possible values: true, false]
+
+`-d, --description <DESCRIPTION>`
+:   A description of what the team does
+
+`-r, --read-permissions <READ_PERMISSIONS>`
+:   A comma-separated list of read permissions to give this team
+
+    List of permissions:
+
+    - wiki
+    - ext_wiki
+    - issues
+    - ext_issues
+    - pulls
+    - projects
+    - actions
+    - code
+    - releases
+    - packages
+
+    Alternatively, you can use `all` to allow every read permission.
+
+`-w, --write-permissions <WRITE_PERMISSIONS>`
+:   A comma-separated list of read+write permissions to give this team
+
+    List of permissions:
+
+    - wiki
+    - ext_wiki
+    - issues
+    - ext_issues
+    - pulls
+    - projects
+    - actions
+    - code
+    - releases
+    - packages
+
+    Alternatively, you can use `all` to allow every read+write permission
+
+### org team delete
+
+Delete a team from an organization Note that this does NOT delete the repos the team has!
+
+`fjerb org team delete [OPTIONS] <ORG> <NAME>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<NAME>`
+:   The name of the team to delete
+
+### org team repo
+
+What repositories a team can access.
+
+`fjerb org team repo [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `rm`.
+
+### org team repo list
+
+List all the repos this team can access.
+
+`fjerb org team repo list [OPTIONS] <ORG> <TEAM>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<TEAM>`
+:   The name of the team to view the repos of
+
+`-p, --page <PAGE>`
+:   Which page of the results to view [default: 1]
+
+### org team repo add
+
+Add access to an existing repo to a team.
+
+`fjerb org team repo add [OPTIONS] <ORG> <TEAM> <REPO>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<TEAM>`
+:   The name of the team to add a repo to
+
+`<REPO>`
+:   The name of the repo to add to the team
+
+### org team repo rm
+
+Remove access to a repo from a team Note that this does NOT delete the repository!
+
+`fjerb org team repo rm [OPTIONS] <ORG> <TEAM> <REPO>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<TEAM>`
+:   The name of the team to remove the repo from
+
+`<REPO>`
+:   The name of the repo to remove from the team
+
+### org team member
+
+Who is in a team.
+
+`fjerb org team member [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `rm`.
+
+### org team member list
+
+List all the members of a team.
+
+`fjerb org team member list [OPTIONS] <ORG> <TEAM>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<TEAM>`
+:   The name of the team to view the members of
+
+`-p, --page <PAGE>`
+:   Which page of the results to view [default: 1]
+
+### org team member add
+
+Add someone to a team.
+
+`fjerb org team member add [OPTIONS] <ORG> <TEAM> <USER>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<TEAM>`
+:   The name of the team to add a user to
+
+`<USER>`
+:   The name of the user to add to the team
+
+### org team member rm
+
+Remove someone from a team.
+
+`fjerb org team member rm [OPTIONS] <ORG> <TEAM> <USER>`
+
+`<ORG>`
+:   The name of the organization the team is in
+
+`<TEAM>`
+:   The name of the team to remove the user from
+
+`<USER>`
+:   The name of the user to remove from the team
+
+### org label
+
+The labels that all repositories of an organization share.
+
+`fjerb org label [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `edit`, `rm`.
+
+### org label list
+
+List all the issue labels an organization uses.
+
+`fjerb org label list [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The name of the organization to list the labels of
+
+### org label add
+
+Add a new issue label to an organization.
+
+`fjerb org label add [OPTIONS] <ORG> <NAME> <COLOR>`
+
+`<ORG>`
+:   The name of the organization the label should be added to
+
+`<NAME>`
+:   The name of the label to add
+
+`<COLOR>`
+:   The hexcode of the label to add
+
+`-d, --description <DESCRIPTION>`
+:   A description of what the label is for
+
+`-e, --exclusive`
+:   If this label is named `{scope}/{name}`, make it exclusive with other labels with the same scope
+
+### org label edit
+
+Edit an issue label an organization uses.
+
+`fjerb org label edit [OPTIONS] <ORG> <NAME>`
+
+`<ORG>`
+:   The name of the organization the label is in
+
+`<NAME>`
+:   The name of the label to edit
+
+`-n, --new-name <NEW_NAME>`
+:   Set a new name for the label
+
+`-c, --color <COLOR>`
+:   Set a new hexcode for the label
+
+`-d, --description <DESCRIPTION>`
+:   Set a description of what the label is for
+
+`-e, --exclusive`
+:   Set whether this label is exclusive with others of the same scope
+
+`-a, --archived <ARCHIVED>`
+:   Set whether this label is archived [possible values: true, false]
+
+### org label rm
+
+Remove an issue label from an organization.
+
+`fjerb org label rm [OPTIONS] <ORG> <LABEL>`
+
+`<ORG>`
+:   The name of the organization the label is in
+
+`<LABEL>`
+:   The name of the label to remove from the organization
+
+### org repo
+
+The repositories of an organization.
+
+`fjerb org repo [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`.
+
+### org repo list
+
+List all the repos owned by this organization.
+
+`fjerb org repo list [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The name of the organization to list the repos of
+
+`-p, --page <PAGE>`
+:   Which page of the results to view [default: 1]
+
+### org repo create
+
+Create a new repository in this organization.
+
+`fjerb org repo create [OPTIONS] <ORG> <REPO>`
+
+`<ORG>`
+:   The name of the organization to create the repo in
+
+`<REPO>`
+:   The name of the new repository
+
+`-d, --description <DESCRIPTION>`
+:   What the repository is about, in a line
+
+`-P, --private`
+:   Only those who are given access can see it
+
+`-r, --remote <REMOTE>`
+:   Creates a new remote with the given name for the new repo
+
+`-p, --push`
+:   Pushes the current branch to the default branch on the new repo
+
+    Implies `--remote=origin` (setting remote manually overrides this)
+
+`-S, --ssh [<SSH>]`
+:   Use SSH for the new remote instead of HTTP(S)
+
+    [possible values: true, false]
+
+## version
+
+Print the version.
+
+`fjerb version [OPTIONS]`
+
+`-v, --verbose`
+:   Also how it was built, and what it calls itself to servers
+
+## completion
+
+Print a script that lets a shell complete commands and options.
+
+`fjerb completion [OPTIONS] <SHELL>`
+
+`<SHELL>`
+:   The shell to make the script for [possible values: bash, elvish, fish, power-shell, zsh, nushell]
+
+`--bin-name <BIN_NAME>`
+:   The name the program is started by, when it's another one
+
+<!-- end -->
+
+## EXIT STATUS
+
+`0`
+:   It worked.
+
+`1`
+:   It didn't; standard error says why.
+
+`2`
+:   The command line isn't right.
+
+## ENVIRONMENT
+
+`FJ_FALLBACK_HOST`
+:   The address of the Forgejo to use when nothing else says which, such as `https://codeberg.org`.
+
+`EDITOR`
+:   The editor, when git's settings don't name one.
+
+`NO_COLOR`
+:   If it's set, help and errors about the command line have no colors. `--style minimal` is for the rest.
+
+`LC_MESSAGES`, `LANG`
+:   The language on a terminal: German for `de` or `de_DE`, Chinese for `zh` or `zh_CN`, otherwise English. As in fj, `de_DE.UTF-8` is not understood and gives English. Help is in English or Chinese.
+
+`SSL_CERT_FILE`
+:   A file with the certificates to trust, instead of the system's.
+
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME`
+:   Where the files below are, instead of `~/.config` and `~/.local/share`.
+
+`GIT_ASKPASS`, `GIT_SSH_COMMAND` and others of git
+:   Work as they do for git, for cloning, fetching and pushing.
+
+## FILES
+
+`~/.local/share/forgejo-cli/keys.json`
+:   Who is signed in where, with the tokens: keep it to yourself. It's the same file as fj's, so signing in with one is signing in with both.
+
+`~/.config/forgejo-cli/client_ids`, `/etc/fj/client_ids`
+:   For `auth login` on a Forgejo that fjerb doesn't know: a line for each, with the host and the client id of the OAuth application that was made for it. `#` begins a comment.
+
+`~/.ssh/config`
+:   `HostName` counts when finding out which host a remote is on, and `ssh` reads all of it when cloning over SSH.
+
+fjerb needs no other programs, not even git. It uses `ssh` for SSH addresses, `gpg` for `user gpg` and a browser for what opens one, if they are there.
+
+## DIFFERENCES FROM FJ
+
+fjerb keeps fj's commands and adds its own. When it's started under the name `fj`, through a link, it calls itself that.
+
+Better, on purpose:
+
+- Every command and option has help. In fj more than a hundred have none, and two have the wrong one.
+- Where fj crashes, this doesn't: `user following`, `user followers` and `user repos` of somebody else, a missing file for `repo edit --avatar`, some lines of `user activity`, issue forms with fields that only show in the result, `issue block` and `issue depend` in Chinese when it can't tell the repository.
+- `actions variables create` says that a variable exists, and `--force` replaces it. fj stops with a 409 both times.
+- `repo create --push --ssh` pushes. fj creates the repository, then fails to push.
+- The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
+- An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
+- No `Location: src/….rs` under errors.
+- `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.
+- fj needs the program `git` for a password over HTTPS. This asks git's credential helpers itself.
+
+Other words, same meaning: errors about the network, TLS, broken JSON or YAML, and git work that fails.
+
+## SEE ALSO
+
+**git**(1), **ssh**(1), [Forgejo's documentation](https://forgejo.org/docs/), and [Fjerbil](https://git.cons.io/mighty-gerbils/fjerbil), where fjerb is made and where to say what's wrong with it.

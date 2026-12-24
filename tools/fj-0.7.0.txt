@@ -1,0 +1,1335 @@
+--cwd
+--help
+--host
+--style
+actions
+actions --cwd
+actions --help
+actions --host
+actions --remote
+actions --repo
+actions dispatch
+actions dispatch --cwd
+actions dispatch --help
+actions dispatch --host
+actions dispatch --inputs
+actions dispatch --remote
+actions dispatch --repo
+actions dispatch <NAME>
+actions dispatch <REF>
+actions secrets
+actions secrets --cwd
+actions secrets --help
+actions secrets --host
+actions secrets --remote
+actions secrets --repo
+actions secrets create
+actions secrets create --cwd
+actions secrets create --help
+actions secrets create --host
+actions secrets create --remote
+actions secrets create --repo
+actions secrets create <DATA>
+actions secrets create <NAME>
+actions secrets delete
+actions secrets delete --cwd
+actions secrets delete --help
+actions secrets delete --host
+actions secrets delete --remote
+actions secrets delete --repo
+actions secrets delete <NAME>
+actions secrets list
+actions secrets list --cwd
+actions secrets list --help
+actions secrets list --host
+actions secrets list --remote
+actions secrets list --repo
+actions tasks
+actions tasks --cwd
+actions tasks --help
+actions tasks --host
+actions tasks --page
+actions tasks --remote
+actions tasks --repo
+actions variables
+actions variables --cwd
+actions variables --help
+actions variables --host
+actions variables --remote
+actions variables --repo
+actions variables create
+actions variables create --cwd
+actions variables create --force
+actions variables create --help
+actions variables create --host
+actions variables create --remote
+actions variables create --repo
+actions variables create <NAME>
+actions variables create [DATA]
+actions variables delete
+actions variables delete --cwd
+actions variables delete --help
+actions variables delete --host
+actions variables delete --remote
+actions variables delete --repo
+actions variables delete <NAME>
+actions variables list
+actions variables list --cwd
+actions variables list --help
+actions variables list --host
+actions variables list --remote
+actions variables list --repo
+actions variables list --verbose
+auth
+auth --cwd
+auth --help
+auth --host
+auth add-token
+auth add-token --cwd
+auth add-token --help
+auth add-token --host
+auth add-token [TOKEN]
+auth list
+auth list --cwd
+auth list --help
+auth list --host
+auth login
+auth login --cwd
+auth login --help
+auth login --host
+auth logout
+auth logout --cwd
+auth logout --help
+auth logout <HOST>
+auth use-ssh
+auth use-ssh --cwd
+auth use-ssh --help
+auth use-ssh --host
+auth use-ssh [USE_SSH]
+completion
+completion --bin-name
+completion --cwd
+completion --help
+completion --host
+completion <SHELL>
+issue
+issue --cwd
+issue --help
+issue --host
+issue --remote
+issue assign
+issue assign --cwd
+issue assign --help
+issue assign --host
+issue assign --remote
+issue assign <ISSUE>
+issue assign [USERS]...
+issue block
+issue block --cwd
+issue block --help
+issue block --host
+issue block --remote
+issue block add
+issue block add --cwd
+issue block add --help
+issue block add --host
+issue block add --remote
+issue block add <ISSUE>
+issue block add [TARGET]...
+issue block list
+issue block list --cwd
+issue block list --help
+issue block list --host
+issue block list --remote
+issue block list <ISSUE>
+issue block remove
+issue block remove --cwd
+issue block remove --help
+issue block remove --host
+issue block remove --remote
+issue block remove <ISSUE>
+issue block remove [TARGET]...
+issue browse
+issue browse --cwd
+issue browse --help
+issue browse --host
+issue browse --remote
+issue browse <ID>
+issue close
+issue close --cwd
+issue close --help
+issue close --host
+issue close --remote
+issue close --with-msg
+issue close <ISSUE>
+issue comment
+issue comment --body-file
+issue comment --cwd
+issue comment --help
+issue comment --host
+issue comment --remote
+issue comment <ISSUE>
+issue comment [BODY]
+issue create
+issue create --body
+issue create --body-file
+issue create --cwd
+issue create --help
+issue create --host
+issue create --milestone
+issue create --no-template
+issue create --remote
+issue create --repo
+issue create --template
+issue create --web
+issue create <TITLE>
+issue depend
+issue depend --cwd
+issue depend --help
+issue depend --host
+issue depend --remote
+issue depend add
+issue depend add --cwd
+issue depend add --help
+issue depend add --host
+issue depend add --remote
+issue depend add <ISSUE>
+issue depend add [TARGET]...
+issue depend list
+issue depend list --cwd
+issue depend list --help
+issue depend list --host
+issue depend list --remote
+issue depend list <ISSUE>
+issue depend remove
+issue depend remove --cwd
+issue depend remove --help
+issue depend remove --host
+issue depend remove --remote
+issue depend remove <ISSUE>
+issue depend remove [TARGET]...
+issue edit
+issue edit --cwd
+issue edit --help
+issue edit --host
+issue edit --remote
+issue edit <ISSUE>
+issue edit body
+issue edit body --cwd
+issue edit body --help
+issue edit body --host
+issue edit body --remote
+issue edit body [NEW_BODY]
+issue edit comment
+issue edit comment --cwd
+issue edit comment --help
+issue edit comment --host
+issue edit comment --remote
+issue edit comment <IDX>
+issue edit comment [NEW_BODY]
+issue edit labels
+issue edit labels --add
+issue edit labels --cwd
+issue edit labels --help
+issue edit labels --host
+issue edit labels --remote
+issue edit labels --rm
+issue edit milestone
+issue edit milestone --cwd
+issue edit milestone --help
+issue edit milestone --host
+issue edit milestone --remote
+issue edit milestone --unset
+issue edit milestone [NEW_MILESTONE]
+issue edit title
+issue edit title --cwd
+issue edit title --help
+issue edit title --host
+issue edit title --remote
+issue edit title [NEW_TITLE]
+issue search
+issue search --all
+issue search --assignee
+issue search --creator
+issue search --cwd
+issue search --help
+issue search --host
+issue search --labels
+issue search --milestones
+issue search --page
+issue search --remote
+issue search --repo
+issue search --state
+issue search [QUERY]
+issue templates
+issue templates --cwd
+issue templates --help
+issue templates --host
+issue templates --remote
+issue templates --repo
+issue unassign
+issue unassign --cwd
+issue unassign --help
+issue unassign --host
+issue unassign --remote
+issue unassign <ISSUE>
+issue unassign [USERS]...
+issue view
+issue view --cwd
+issue view --help
+issue view --host
+issue view --remote
+issue view <ID>
+issue view assignees
+issue view assignees --cwd
+issue view assignees --help
+issue view assignees --host
+issue view assignees --remote
+issue view body
+issue view body --cwd
+issue view body --help
+issue view body --host
+issue view body --remote
+issue view comment
+issue view comment --cwd
+issue view comment --help
+issue view comment --host
+issue view comment --remote
+issue view comment <IDX>
+issue view comments
+issue view comments --cwd
+issue view comments --help
+issue view comments --host
+issue view comments --remote
+milestone
+milestone --cwd
+milestone --help
+milestone --host
+milestone --remote
+milestone --repo
+milestone create
+milestone create --cwd
+milestone create --description
+milestone create --help
+milestone create --host
+milestone create --remote
+milestone create --repo
+milestone create --state
+milestone create <TITLE>
+milestone delete
+milestone delete --cwd
+milestone delete --help
+milestone delete --host
+milestone delete --remote
+milestone delete --repo
+milestone delete <TITLE>
+milestone edit
+milestone edit --cwd
+milestone edit --description
+milestone edit --help
+milestone edit --host
+milestone edit --new-title
+milestone edit --remote
+milestone edit --repo
+milestone edit --state
+milestone edit <TITLE>
+milestone search
+milestone search --cwd
+milestone search --help
+milestone search --host
+milestone search --remote
+milestone search --repo
+milestone search --state
+milestone search --title
+milestone view
+milestone view --cwd
+milestone view --help
+milestone view --host
+milestone view --remote
+milestone view --repo
+milestone view <TITLE>
+org
+org --cwd
+org --help
+org --host
+org --remote
+org activity
+org activity --cwd
+org activity --help
+org activity --host
+org activity <NAME>
+org create
+org create --admin-can-change-team-access
+org create --cwd
+org create --description
+org create --email
+org create --full-name
+org create --help
+org create --host
+org create --location
+org create --visibility
+org create --website
+org create <NAME>
+org edit
+org edit --admin-can-change-team-access
+org edit --cwd
+org edit --description
+org edit --email
+org edit --full-name
+org edit --help
+org edit --host
+org edit --location
+org edit --visibility
+org edit --website
+org edit <NAME>
+org label
+org label --cwd
+org label --help
+org label --host
+org label add
+org label add --cwd
+org label add --description
+org label add --exclusive
+org label add --help
+org label add --host
+org label add <COLOR>
+org label add <NAME>
+org label add <ORG>
+org label edit
+org label edit --archived
+org label edit --color
+org label edit --cwd
+org label edit --description
+org label edit --exclusive
+org label edit --help
+org label edit --host
+org label edit --new-name
+org label edit <NAME>
+org label edit <ORG>
+org label list
+org label list --cwd
+org label list --help
+org label list --host
+org label list <ORG>
+org label rm
+org label rm --cwd
+org label rm --help
+org label rm --host
+org label rm <LABEL>
+org label rm <ORG>
+org list
+org list --cwd
+org list --help
+org list --host
+org list --only-member-of
+org list --page
+org members
+org members --cwd
+org members --help
+org members --host
+org members --page
+org members <ORG>
+org repo
+org repo --cwd
+org repo --help
+org repo --host
+org repo create
+org repo create --cwd
+org repo create --description
+org repo create --help
+org repo create --host
+org repo create --private
+org repo create --push
+org repo create --remote
+org repo create --ssh
+org repo create <ORG>
+org repo create <REPO>
+org repo list
+org repo list --cwd
+org repo list --help
+org repo list --host
+org repo list --page
+org repo list <ORG>
+org team
+org team --cwd
+org team --help
+org team --host
+org team create
+org team create --admin
+org team create --can-create-repos
+org team create --cwd
+org team create --description
+org team create --help
+org team create --host
+org team create --include-all-repos
+org team create --read-permissions
+org team create --write-permissions
+org team create <NAME>
+org team create <ORG>
+org team delete
+org team delete --cwd
+org team delete --help
+org team delete --host
+org team delete <NAME>
+org team delete <ORG>
+org team edit
+org team edit --admin
+org team edit --can-create-repos
+org team edit --cwd
+org team edit --description
+org team edit --help
+org team edit --host
+org team edit --include-all-repos
+org team edit --new-name
+org team edit --read-permissions
+org team edit --write-permissions
+org team edit <NAME>
+org team edit <ORG>
+org team list
+org team list --cwd
+org team list --help
+org team list --host
+org team list <ORG>
+org team member
+org team member --cwd
+org team member --help
+org team member --host
+org team member add
+org team member add --cwd
+org team member add --help
+org team member add --host
+org team member add <ORG>
+org team member add <TEAM>
+org team member add <USER>
+org team member list
+org team member list --cwd
+org team member list --help
+org team member list --host
+org team member list --page
+org team member list <ORG>
+org team member list <TEAM>
+org team member rm
+org team member rm --cwd
+org team member rm --help
+org team member rm --host
+org team member rm <ORG>
+org team member rm <TEAM>
+org team member rm <USER>
+org team repo
+org team repo --cwd
+org team repo --help
+org team repo --host
+org team repo add
+org team repo add --cwd
+org team repo add --help
+org team repo add --host
+org team repo add <ORG>
+org team repo add <REPO>
+org team repo add <TEAM>
+org team repo list
+org team repo list --cwd
+org team repo list --help
+org team repo list --host
+org team repo list --page
+org team repo list <ORG>
+org team repo list <TEAM>
+org team repo rm
+org team repo rm --cwd
+org team repo rm --help
+org team repo rm --host
+org team repo rm <ORG>
+org team repo rm <REPO>
+org team repo rm <TEAM>
+org team view
+org team view --cwd
+org team view --help
+org team view --host
+org team view --list-permissions
+org team view <NAME>
+org team view <ORG>
+org view
+org view --cwd
+org view --help
+org view --host
+org view <NAME>
+org visibility
+org visibility --cwd
+org visibility --help
+org visibility --host
+org visibility --set
+org visibility <ORG>
+pr
+pr --cwd
+pr --help
+pr --host
+pr --remote
+pr assign
+pr assign --cwd
+pr assign --help
+pr assign --host
+pr assign --pr
+pr assign [USERS]...
+pr block
+pr block --cwd
+pr block --help
+pr block --host
+pr block add
+pr block add --cwd
+pr block add --help
+pr block add --host
+pr block add --pr
+pr block add [TARGET]...
+pr block list
+pr block list --cwd
+pr block list --help
+pr block list --host
+pr block list --pr
+pr block remove
+pr block remove --cwd
+pr block remove --help
+pr block remove --host
+pr block remove --pr
+pr block remove [TARGET]...
+pr browse
+pr browse --cwd
+pr browse --help
+pr browse --host
+pr browse [ID]
+pr checkout
+pr checkout --branch-name
+pr checkout --cwd
+pr checkout --help
+pr checkout --host
+pr checkout --identity-file
+pr checkout --ssh
+pr checkout <ID>
+pr close
+pr close --cwd
+pr close --help
+pr close --host
+pr close --with-msg
+pr close [PR]
+pr comment
+pr comment --body-file
+pr comment --cwd
+pr comment --help
+pr comment --host
+pr comment [BODY]
+pr comment [PR]
+pr create
+pr create --agit
+pr create --autofill
+pr create --base
+pr create --body
+pr create --body-file
+pr create --cwd
+pr create --head
+pr create --help
+pr create --host
+pr create --milestone
+pr create --repo
+pr create --web
+pr create [TITLE]
+pr depend
+pr depend --cwd
+pr depend --help
+pr depend --host
+pr depend add
+pr depend add --cwd
+pr depend add --help
+pr depend add --host
+pr depend add --pr
+pr depend add [TARGET]...
+pr depend list
+pr depend list --cwd
+pr depend list --help
+pr depend list --host
+pr depend list --pr
+pr depend remove
+pr depend remove --cwd
+pr depend remove --help
+pr depend remove --host
+pr depend remove --pr
+pr depend remove [TARGET]...
+pr edit
+pr edit --cwd
+pr edit --help
+pr edit --host
+pr edit [PR]
+pr edit body
+pr edit body --cwd
+pr edit body --help
+pr edit body --host
+pr edit body [NEW_BODY]
+pr edit comment
+pr edit comment --cwd
+pr edit comment --help
+pr edit comment --host
+pr edit comment <IDX>
+pr edit comment [NEW_BODY]
+pr edit labels
+pr edit labels --add
+pr edit labels --cwd
+pr edit labels --help
+pr edit labels --host
+pr edit labels --rm
+pr edit milestone
+pr edit milestone --cwd
+pr edit milestone --help
+pr edit milestone --host
+pr edit milestone --unset
+pr edit milestone [NEW_MILESTONE]
+pr edit title
+pr edit title --cwd
+pr edit title --help
+pr edit title --host
+pr edit title [NEW_TITLE]
+pr merge
+pr merge --cwd
+pr merge --delete
+pr merge --help
+pr merge --host
+pr merge --message
+pr merge --method
+pr merge --title
+pr merge [PR]
+pr review
+pr review --cwd
+pr review --help
+pr review --host
+pr review [ID]
+pr review list
+pr review list --all
+pr review list --comments
+pr review list --cwd
+pr review list --help
+pr review list --host
+pr review request
+pr review request --cwd
+pr review request --help
+pr review request --host
+pr review request --team
+pr review request [REVIEWERS]...
+pr search
+pr search --all
+pr search --assignee
+pr search --creator
+pr search --cwd
+pr search --help
+pr search --host
+pr search --labels
+pr search --milestones
+pr search --page
+pr search --repo
+pr search --state
+pr search [QUERY]
+pr status
+pr status --cwd
+pr status --help
+pr status --host
+pr status --wait
+pr status [ID]
+pr unassign
+pr unassign --cwd
+pr unassign --help
+pr unassign --host
+pr unassign --pr
+pr unassign [USERS]...
+pr view
+pr view --cwd
+pr view --help
+pr view --host
+pr view [ID]
+pr view assignees
+pr view assignees --cwd
+pr view assignees --help
+pr view assignees --host
+pr view body
+pr view body --cwd
+pr view body --help
+pr view body --host
+pr view comment
+pr view comment --cwd
+pr view comment --help
+pr view comment --host
+pr view comment <IDX>
+pr view comments
+pr view comments --cwd
+pr view comments --help
+pr view comments --host
+pr view commits
+pr view commits --cwd
+pr view commits --help
+pr view commits --host
+pr view commits --oneline
+pr view diff
+pr view diff --cwd
+pr view diff --editor
+pr view diff --help
+pr view diff --host
+pr view diff --patch
+pr view files
+pr view files --cwd
+pr view files --help
+pr view files --host
+pr view labels
+pr view labels --cwd
+pr view labels --help
+pr view labels --host
+release
+release --cwd
+release --help
+release --host
+release --remote
+release --repo
+release asset
+release asset --cwd
+release asset --help
+release asset --host
+release asset --remote
+release asset --repo
+release asset create
+release asset create --cwd
+release asset create --help
+release asset create --host
+release asset create --remote
+release asset create --repo
+release asset create <PATH>
+release asset create <RELEASE>
+release asset create [NAME]
+release asset delete
+release asset delete --cwd
+release asset delete --help
+release asset delete --host
+release asset delete --remote
+release asset delete --repo
+release asset delete <ASSET>
+release asset delete <RELEASE>
+release asset download
+release asset download --cwd
+release asset download --help
+release asset download --host
+release asset download --output
+release asset download --remote
+release asset download --repo
+release asset download <ASSET>
+release asset download <RELEASE>
+release browse
+release browse --cwd
+release browse --help
+release browse --host
+release browse --remote
+release browse --repo
+release browse [NAME]
+release create
+release create --attach
+release create --body
+release create --branch
+release create --create-tag
+release create --cwd
+release create --draft
+release create --help
+release create --host
+release create --prerelease
+release create --remote
+release create --repo
+release create --tag
+release create <NAME>
+release delete
+release delete --by-tag
+release delete --cwd
+release delete --help
+release delete --host
+release delete --remote
+release delete --repo
+release delete <NAME>
+release edit
+release edit --body
+release edit --cwd
+release edit --draft
+release edit --help
+release edit --host
+release edit --prerelease
+release edit --remote
+release edit --rename
+release edit --repo
+release edit --tag
+release edit <NAME>
+release list
+release list --cwd
+release list --help
+release list --host
+release list --include-draft
+release list --include-prerelease
+release list --remote
+release list --repo
+release view
+release view --by-tag
+release view --cwd
+release view --help
+release view --host
+release view --remote
+release view --repo
+release view <NAME>
+repo
+repo --cwd
+repo --help
+repo --host
+repo browse
+repo browse --cwd
+repo browse --help
+repo browse --host
+repo browse --remote
+repo browse [NAME]
+repo clone
+repo clone --cwd
+repo clone --help
+repo clone --host
+repo clone --identity-file
+repo clone --ssh
+repo clone <REPO>
+repo clone [PATH]
+repo create
+repo create --cwd
+repo create --description
+repo create --help
+repo create --host
+repo create --private
+repo create --push
+repo create --remote
+repo create --ssh
+repo create <REPO>
+repo delete
+repo delete --cwd
+repo delete --help
+repo delete --host
+repo delete <REPO>
+repo edit
+repo edit --archived
+repo edit --avatar
+repo edit --cwd
+repo edit --default-branch
+repo edit --description
+repo edit --enable-prune
+repo edit --help
+repo edit --host
+repo edit --mirror-interval
+repo edit --name
+repo edit --private
+repo edit --template
+repo edit --unset-avatar
+repo edit --website
+repo edit [REPO]
+repo fork
+repo fork --cwd
+repo fork --help
+repo fork --host
+repo fork --name
+repo fork --remote
+repo fork <REPO>
+repo labels
+repo labels --cwd
+repo labels --help
+repo labels --host
+repo labels [REPO]
+repo labels create
+repo labels create --archived
+repo labels create --cwd
+repo labels create --description
+repo labels create --exclusive
+repo labels create --help
+repo labels create --host
+repo labels create <COLOR>
+repo labels create <NAME>
+repo labels delete
+repo labels delete --cwd
+repo labels delete --help
+repo labels delete --host
+repo labels delete <ID>
+repo labels edit
+repo labels edit --archived
+repo labels edit --color
+repo labels edit --cwd
+repo labels edit --description
+repo labels edit --exclusive
+repo labels edit --help
+repo labels edit --host
+repo labels edit --name
+repo labels edit <ID>
+repo labels view
+repo labels view --archived
+repo labels view --cwd
+repo labels view --help
+repo labels view --host
+repo migrate
+repo migrate --cwd
+repo migrate --help
+repo migrate --host
+repo migrate --include
+repo migrate --lfs-endpoint
+repo migrate --login
+repo migrate --mirror
+repo migrate --private
+repo migrate --service
+repo migrate --token
+repo migrate <REPO>
+repo migrate <[OWNER]/NAME>
+repo readme
+repo readme --cwd
+repo readme --help
+repo readme --host
+repo readme --remote
+repo readme [NAME]
+repo star
+repo star --cwd
+repo star --help
+repo star --host
+repo star --remote
+repo star [REPO]
+repo star-status
+repo star-status --cwd
+repo star-status --help
+repo star-status --host
+repo star-status --list
+repo star-status --remote
+repo star-status [REPO]
+repo units
+repo units --cwd
+repo units --help
+repo units --host
+repo units [REPO]
+repo units actions
+repo units actions --cwd
+repo units actions --enable
+repo units actions --help
+repo units actions --host
+repo units issues
+repo units issues --cwd
+repo units issues --enable
+repo units issues --help
+repo units issues --host
+repo units packages
+repo units packages --cwd
+repo units packages --enable
+repo units packages --help
+repo units packages --host
+repo units projects
+repo units projects --cwd
+repo units projects --enable
+repo units projects --help
+repo units projects --host
+repo units prs
+repo units prs --allow-fast-forward-only-merge
+repo units prs --allow-manual-merge
+repo units prs --allow-merge-commits
+repo units prs --allow-rebase
+repo units prs --allow-rebase-explicit
+repo units prs --allow-rebase-update
+repo units prs --allow-squash-merge
+repo units prs --autodetect-manual-merge
+repo units prs --cwd
+repo units prs --default-allow-maintainer-edit
+repo units prs --default-delete-branch-after-merge
+repo units prs --default-merge-style
+repo units prs --default-update-style
+repo units prs --enable
+repo units prs --help
+repo units prs --host
+repo units prs --ignore-whitespace-conflicts
+repo units releases
+repo units releases --cwd
+repo units releases --enable
+repo units releases --help
+repo units releases --host
+repo units wiki
+repo units wiki --branch
+repo units wiki --cwd
+repo units wiki --enable
+repo units wiki --external-url
+repo units wiki --globally-editable
+repo units wiki --help
+repo units wiki --host
+repo unstar
+repo unstar --cwd
+repo unstar --help
+repo unstar --host
+repo unstar --remote
+repo unstar [REPO]
+repo unwatch
+repo unwatch --cwd
+repo unwatch --help
+repo unwatch --host
+repo unwatch --remote
+repo unwatch [REPO]
+repo view
+repo view --cwd
+repo view --help
+repo view --host
+repo view --remote
+repo view [NAME]
+repo watch
+repo watch --cwd
+repo watch --help
+repo watch --host
+repo watch --remote
+repo watch [REPO]
+repo watch-status
+repo watch-status --cwd
+repo watch-status --help
+repo watch-status --host
+repo watch-status --list
+repo watch-status --remote
+repo watch-status [REPO]
+tag
+tag --cwd
+tag --help
+tag --host
+tag --remote
+tag --repo
+tag create
+tag create --body
+tag create --branch
+tag create --cwd
+tag create --help
+tag create --host
+tag create --remote
+tag create --repo
+tag create <NAME>
+tag delete
+tag delete --cwd
+tag delete --help
+tag delete --host
+tag delete --remote
+tag delete --repo
+tag delete <NAME>
+tag list
+tag list --cwd
+tag list --help
+tag list --host
+tag list --page
+tag list --remote
+tag list --repo
+tag view
+tag view --cwd
+tag view --help
+tag view --host
+tag view --remote
+tag view --repo
+tag view <NAME>
+user
+user --cwd
+user --help
+user --host
+user --remote
+user activity
+user activity --cwd
+user activity --help
+user activity --host
+user activity [USER]
+user block
+user block --cwd
+user block --help
+user block --host
+user block <USER>
+user browse
+user browse --cwd
+user browse --help
+user browse --host
+user browse [USER]
+user edit
+user edit --cwd
+user edit --help
+user edit --host
+user edit activity
+user edit activity --cwd
+user edit activity --help
+user edit activity --host
+user edit activity --visibility
+user edit bio
+user edit bio --cwd
+user edit bio --help
+user edit bio --host
+user edit bio [CONTENT]
+user edit email
+user edit email --add
+user edit email --cwd
+user edit email --help
+user edit email --host
+user edit email --rm
+user edit email --visibility
+user edit location
+user edit location --cwd
+user edit location --help
+user edit location --host
+user edit location --unset
+user edit location [LOCATION]
+user edit name
+user edit name --cwd
+user edit name --help
+user edit name --host
+user edit name --unset
+user edit name [NAME]
+user edit pronouns
+user edit pronouns --cwd
+user edit pronouns --help
+user edit pronouns --host
+user edit pronouns --unset
+user edit pronouns [PRONOUNS]
+user edit website
+user edit website --cwd
+user edit website --help
+user edit website --host
+user edit website --unset
+user edit website [URL]
+user follow
+user follow --cwd
+user follow --help
+user follow --host
+user follow <USER>
+user followers
+user followers --cwd
+user followers --help
+user followers --host
+user followers [USER]
+user following
+user following --cwd
+user following --help
+user following --host
+user following [USER]
+user gpg
+user gpg --cwd
+user gpg --help
+user gpg --host
+user gpg delete
+user gpg delete --cwd
+user gpg delete --force
+user gpg delete --help
+user gpg delete --host
+user gpg delete <ID>
+user gpg list
+user gpg list --cwd
+user gpg list --help
+user gpg list --host
+user gpg list --verbose
+user gpg upload
+user gpg upload --cwd
+user gpg upload --help
+user gpg upload --host
+user gpg upload --no-verify
+user gpg upload <KEY>
+user gpg verify
+user gpg verify --cwd
+user gpg verify --help
+user gpg verify --host
+user gpg verify <ID>
+user gpg view
+user gpg view --cwd
+user gpg view --help
+user gpg view --host
+user gpg view <ID>
+user key
+user key --cwd
+user key --help
+user key --host
+user key delete
+user key delete --cwd
+user key delete --help
+user key delete --host
+user key delete <ID>
+user key list
+user key list --cwd
+user key list --help
+user key list --host
+user key list --verbose
+user key upload
+user key upload --cwd
+user key upload --force
+user key upload --help
+user key upload --host
+user key upload --read-only
+user key upload --title
+user key upload [KEYFILE]
+user key view
+user key view --cwd
+user key view --help
+user key view --host
+user key view <ID>
+user orgs
+user orgs --cwd
+user orgs --help
+user orgs --host
+user orgs [USER]
+user repos
+user repos --cwd
+user repos --help
+user repos --host
+user repos --page
+user repos --sort
+user repos --starred
+user repos [USER]
+user search
+user search --cwd
+user search --help
+user search --host
+user search --page
+user search <QUERY>
+user unblock
+user unblock --cwd
+user unblock --help
+user unblock --host
+user unblock <USER>
+user unfollow
+user unfollow --cwd
+user unfollow --help
+user unfollow --host
+user unfollow <USER>
+user view
+user view --cwd
+user view --help
+user view --host
+user view [USER]
+version
+version --cwd
+version --help
+version --host
+version --verbose
+whoami
+whoami --cwd
+whoami --help
+whoami --host
+whoami --remote
+wiki
+wiki --cwd
+wiki --help
+wiki --host
+wiki --remote
+wiki --repo
+wiki browse
+wiki browse --cwd
+wiki browse --help
+wiki browse --host
+wiki browse --remote
+wiki browse --repo
+wiki browse <PAGE>
+wiki clone
+wiki clone --cwd
+wiki clone --help
+wiki clone --host
+wiki clone --identity-file
+wiki clone --path
+wiki clone --remote
+wiki clone --repo
+wiki clone --ssh
+wiki contents
+wiki contents --cwd
+wiki contents --help
+wiki contents --host
+wiki contents --remote
+wiki contents --repo
+wiki view
+wiki view --cwd
+wiki view --help
+wiki view --host
+wiki view --remote
+wiki view --repo
+wiki view <PAGE>

@@ -1,8 +1,9 @@
 #!/bin/sh
 # cli.sh: help pages and command-line errors of ours beside those recorded from the real fj (.out/*-real*)
 cd "$(dirname "$0")/.." || exit 1
-R="podman exec -w $PWD fjerbil-real"
-E="podman exec -w /tmp fjerbil-real sh"   # not in here: this repository has a remote
+R="podman exec -e FJERB_HELP=fj -w $PWD fjerbil-real"
+export FJERB_HELP=fj   # without our own help texts
+E="podman exec -e FJERB_HELP -w /tmp fjerbil-real sh"   # not in here: this repository has a remote
 podman container exists fjerbil-real || podman run -d --name fjerbil-real --init --network host --security-opt label=disable -v "$PWD:$PWD" -v "$HOME/.cache/fjerbil-scratch:$HOME/.cache/fjerbil-scratch" -w "$PWD" localhost/fjerbil-test sleep infinity >/dev/null
 [ -f .out/helps-real.json ] || $R python3 test/helps.py fj .out/helps-real.json
 [ -f .out/errors-real.txt ] || $E "$PWD/test/cli-errors.sh" fj > .out/errors-real.txt 2>&1

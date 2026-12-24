@@ -2,6 +2,7 @@
 ;;; The commands are data, in cli-spec.scm:
 ;;;   (name about: long-about: alias: group: (its "arg" group is required: one or any) sub-optional: args: (arg …) subs: (command …))
 ;;;   (id long: short: kind: (one, maybe: value optional, many, flag) type: required: default: global: alias: groups: conflicts: help: long-help:)
+;;; own-help: and own-about: are our texts for what fj's help leaves blank or has wrong, and win. FJERB_HELP=fj leaves them out, for the tests.
 (import (for-syntax :std/misc/ports) ./text ./sys ./ftl ./types)
 (export parse-command-line cli-spec build-root build-sub Cmd-name Cmd-args Cmd-subs Cmd-path Cmd-spec Cmd-required-sub? cmd-alias arg-help
         Arg-id Arg-long Arg-short Arg-kind Arg-type Arg-help Arg-index Arg-alias Arg-conflicts Arg-required? Arg-value-name choices takes-value? sub-about sub-long-about)
@@ -15,6 +16,8 @@
 (defstruct Arg (id long short kind type required? default global? alias groups conflicts help long-help index order))
 (defstruct Cmd (name spec path usage-name args subs required-sub?))   ; subs: specs; args: with help and what came from above
 (def (get spec key (default #f)) (let (m (memq key (cdr spec))) (if m (cadr m) default)))
+(def fj-help? (equal? (getenv "FJERB_HELP" #f) "fj"))
+(def (own spec key) (and (not fj-help?) (get spec key)))
 (def (Arg-value-name a) (string-upcase (Arg-id a)))
 (def (positional? a) (and (Arg-index a) #t))
 (def (takes-value? a) (memq (Arg-kind a) '(one maybe many)))
@@ -28,7 +31,7 @@
         (let* ((s (car l)) (pos? (not (or (get s long:) (get s short:)))))
           (loop (cdr l) (if pos? (+ index 1) index) (if pos? order (+ order 1))
                 (cons (make-Arg (car s) (get s long:) (get s short:) (get s kind: 'one) (get s type: 'string) (get s required:) (get s default:) (get s global:) (get s alias:)
-                                (get s groups: []) (get s conflicts: []) (get s help:) (get s long-help:) (and pos? index) order) acc))))))
+                                (get s groups: []) (get s conflicts: []) (or (own s own-help:) (get s help:)) (get s long-help:) (and pos? index) order) acc))))))
 (def help-arg (make-Arg "help" "help" #\h 'help 'string #f #f #f #f [] [] #f #f #f 999))
 (def (build spec path usage-name inherited)
   (let* ((own (build-args (get spec args: []))) (subs (get spec subs: [])))
@@ -92,7 +95,7 @@
     (join (append (list names) (if options? '("[OPTIONS]") []) (usage-args c used) sub) " ")))
 
 ;; ---- help
-(def (sub-about spec) (get spec about:))
+(def (sub-about spec) (or (own spec own-about:) (get spec about:)))
 (def (sub-long-about spec) (get spec long-about:))
 (def (words id) (if id (ftl id) ""))
 (def (long-help? c)
