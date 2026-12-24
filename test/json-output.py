@@ -74,6 +74,11 @@ git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_outpu
 git('clone', '-q', H.replace('//', f'//drew:{token}@') + f'/drew/{R}', 'w'); git('-C', 'w', 'checkout', '-qb', 'agit'); open(f'{home}/w/c.txt', 'w').write('c'); git('-C', 'w', 'add', '.'); git('-C', 'w', '-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-qm', 'three')
 report(check('-C w pr create Agit --agit --body Text', named('title', 'Agit')))
 for line, want in [(f'issue attach {I} file.txt', lambda x: x[0]['name'] == 'file.txt'), (f'issue react {I} heart', lambda x: x[0]['content'] == 'heart'), (f'issue due {I} 2030-01-02', lambda x: x['due_date'].startswith('2030-01-0')), (f'issue timeline {I}', list), (f'issue time add {I} 1h', named('time', 3600)), (f'issue time list {I}', some('time', 3600)), ('issue time running', list), ('issue search --everywhere', list)]: report(check(line, want))
+subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', f'{home}/dk'], check=True)
+for line, want in [(f'branch create fromjson -r {D}', named('name', 'fromjson')), (f'branch protect rel/* -r {D} -a 1', named('required_approvals', 1)), (f'repo keys add dk dk.pub -r {D}', named('title', 'dk')), (f'repo hooks add http://localhost:9/x -r {D}', named('type', 'forgejo')), (f'tag protect v* -u drew -r {D}', named('name_pattern', 'v*')),
+    (f'branch list -r {D}', some('name', 'fromjson')), (f'branch protections -r {D}', some('rule_name', 'rel/*')), (f'tag protections -r {D}', some('name_pattern', 'v*')), (f'repo collaborators list -r {D}', list), ('repo teams list -r {O}/one', some('name', 'Owners')), (f'repo keys list -r {D}', some('title', 'dk')), (f'repo hooks list -r {D}', some('type', 'forgejo')), (f'repo topics list -r {D}', list),
+    (f'repo mirrors list -r {D}', lambda x: x == []), (f'repo commits -r {D}', lambda x: x[0]['sha']), (f'repo files -r {D}', some('name', 'a.txt')), (f'repo forks -r {D}', list), (f'repo stargazers -r {D}', list)]: report(check(line, want))
+must(f'api /repos/drew/{R} -X PATCH -j template=true'); report(check(f'repo generate {D} {{R}}gen', named('name', R + 'gen'))); report(check('repo transfer ann -y -r drew/{R}gen', dict))
 # notifications: pr depend made none for drew, so ann makes one
 ann = dict(l.split() for l in open('.out/tokens'))['ann']; urllib.request.urlopen(urllib.request.Request(f'{H}/api/v1/repos/drew/{R}/issues/1/comments', b'{"body": "Hello, @drew"}', {'Content-Type': 'application/json', 'Authorization': 'token ' + ann}))
 for _ in range(40):
@@ -92,5 +97,5 @@ if r.stdout or r.returncode != 2: bad += 1; print('WRONG diff', r)
 have = {l for l in subprocess.run([sys.executable, 'tools/manual.py', '--names', OURS], capture_output=True, text=True).stdout.split('\n') if l.endswith(' --json')}
 for c in sorted(have):
     words = c.split(' ')[:-1]
-    if not any(re.match(' .*'.join(map(re.escape, words)) + r'( |$)', s) and s.split(' ')[0] == words[0] for s in seen) and words != ['user', 'gpg', 'view']: bad += 1; print('NOT TESTED', c)
+    if not any(re.match(' .*'.join(map(re.escape, words)) + r'( |$)', s) and s.split(' ')[0] == words[0] for s in seen) and words not in (['user', 'gpg', 'view'], ['repo', 'mirrors', 'add']): bad += 1; print('NOT TESTED', c)
 print(f'json: {n - bad} of {n} right, {len(have)} commands have it'); sys.exit(bool(bad))

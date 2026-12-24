@@ -176,6 +176,34 @@ When you began a review on the web page and didn't send it, the next one from he
 
 `search --unassigned` in one repository goes through all of its pages. With `--everywhere` it looks only at the page that it shows, unless you add `--all`.
 
+## REPOSITORIES
+
+*Not in fj.* Branches on the server, and who may do what with them:
+
+    fjerb branch create fix-123 --from v1.2
+    fjerb branch protect main --approvals 1 --check ci
+    fjerb branch protections
+
+`branch protect` makes a rule, or changes the one that is there: what you don't mention stays as it is. Without `--push` or `--push-user` a protected branch only changes by pull request. `tag protect 'v*' --user drew` lets only those users and teams make tags like that.
+
+Who works on it, and what is connected to it:
+
+    fjerb repo collaborators add ann --permission write
+    fjerb repo teams add developers
+    fjerb repo keys add "the build server" key.pub
+    fjerb repo hooks add https://example.com/hook --event push --event release
+    fjerb repo topics add scheme cli
+    fjerb repo mirrors add https://example.com/copy.git --user drew --password-file token
+
+Forgejo ignores events that it doesn't know. When it knows none of those that you gave, `hooks add` says so and adds nothing.
+
+`repo sync` brings what is new in the original into a fork, if the branch has no commits of its own. `repo generate` makes a new repository from a template, with its files, labels and topics. `repo transfer` gives a repository away: it asks first, unless you give `--yes`, and the new owner may have to accept it with `repo accept-transfer`.
+
+Without a clone at hand, `repo files` prints a file or lists a folder, and `repo commits` lists commits:
+
+    fjerb repo files README.md -r drew/one --ref topic > README.md
+    fjerb repo commits -r drew/one --path src
+
 ## DASHBOARD
 
 *Not in fj.* What waits for you, in all repositories of a server at once:
@@ -688,6 +716,454 @@ Manage the releases unit.
 
 `-e, --enable <ENABLE>`
 :   Enable or disable releases [possible values: true, false]
+
+### repo collaborators
+
+*Not in fj.* Who may work on the repository.
+
+`fjerb repo collaborators [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `remove`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo collaborators list
+
+*Not in fj.* List them, and what they may do.
+
+`fjerb repo collaborators list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo collaborators add
+
+*Not in fj.* Give somebody access, or change what they may do.
+
+`fjerb repo collaborators add [OPTIONS] <USERS>...`
+
+`<USERS>...`
+:   The users
+
+`-p, --permission <PERMISSION>`
+:   What they may do [default: write] [possible values: read, write, admin]
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo collaborators remove
+
+*Not in fj.* Take their access away.
+
+`fjerb repo collaborators remove [OPTIONS] <USERS>...`
+
+`<USERS>...`
+:   The users
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo teams
+
+*Not in fj.* Which teams of the organisation may work on the repository.
+
+`fjerb repo teams [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `remove`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo teams list
+
+*Not in fj.* List them.
+
+`fjerb repo teams list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo teams add
+
+*Not in fj.* Give teams access.
+
+`fjerb repo teams add [OPTIONS] <TEAMS>...`
+
+`<TEAMS>...`
+:   The names of the teams
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo teams remove
+
+*Not in fj.* Take their access away.
+
+`fjerb repo teams remove [OPTIONS] <TEAMS>...`
+
+`<TEAMS>...`
+:   The names of the teams
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo keys
+
+*Not in fj.* Deploy keys: SSH keys for this repository only.
+
+`fjerb repo keys [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `delete`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo keys list
+
+*Not in fj.* List them.
+
+`fjerb repo keys list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo keys add
+
+*Not in fj.* Add one.
+
+`fjerb repo keys add [OPTIONS] <TITLE> <FILE>`
+
+`<TITLE>`
+:   What it is for
+
+`<FILE>`
+:   The file with the public key, or - for standard input
+
+`-w, --write`
+:   It may push, too
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo keys delete
+
+*Not in fj.* Delete one.
+
+`fjerb repo keys delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the key in the list
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo hooks
+
+*Not in fj.* Webhooks: addresses that Forgejo tells what happens.
+
+`fjerb repo hooks [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `delete`, `test`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo hooks list
+
+*Not in fj.* List them.
+
+`fjerb repo hooks list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo hooks add
+
+*Not in fj.* Add one.
+
+`fjerb repo hooks add [OPTIONS] <URL>`
+
+`<URL>`
+:   Where it goes
+
+`-e, --event <EVENT>`
+:   What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+
+`-t, --type <TYPE>`
+:   What the other side understands [default: forgejo] [possible values: forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams, feishu, wechatwork, packagist]
+
+`-s, --secret <SECRET>`
+:   What Forgejo signs the messages with
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--form`
+:   Send a form instead of JSON
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo hooks delete
+
+*Not in fj.* Delete one.
+
+`fjerb repo hooks delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo hooks test
+
+*Not in fj.* Send it a test message.
+
+`fjerb repo hooks test [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo topics
+
+*Not in fj.* Topics: words by which the repository is found.
+
+`fjerb repo topics [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `remove`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo topics list
+
+*Not in fj.* List them.
+
+`fjerb repo topics list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo topics add
+
+*Not in fj.* Add some.
+
+`fjerb repo topics add [OPTIONS] <TOPICS>...`
+
+`<TOPICS>...`
+:   The topics
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo topics remove
+
+*Not in fj.* Take some away.
+
+`fjerb repo topics remove [OPTIONS] <TOPICS>...`
+
+`<TOPICS>...`
+:   The topics
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo mirrors
+
+*Not in fj.* Copies of the repository on other servers.
+
+`fjerb repo mirrors [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `delete`, `sync`, `pull`.
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo mirrors list
+
+*Not in fj.* List the repositories that this one is pushed to.
+
+`fjerb repo mirrors list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo mirrors add
+
+*Not in fj.* Push this repository to another one from now on.
+
+`fjerb repo mirrors add [OPTIONS] <URL>`
+
+`<URL>`
+:   The address of the other repository
+
+`-i, --interval <INTERVAL>`
+:   How often, for example 8h0m0s [default: 8h0m0s]
+
+`-c, --on-commit`
+:   Also whenever something is pushed here
+
+`-b, --branch <BRANCH>`
+:   Only branches that fit this pattern
+
+`-u, --user <USER>`
+:   The user name there
+
+`--password-file <PASSWORD_FILE>`
+:   The file with the password or token there, or - for standard input
+
+`-S, --ssh`
+:   Use SSH, with a key that is shown then
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo mirrors delete
+
+*Not in fj.* Stop pushing to one.
+
+`fjerb repo mirrors delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   Its name in the list
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo mirrors sync
+
+*Not in fj.* Push to all of them now.
+
+`fjerb repo mirrors sync [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo mirrors pull
+
+*Not in fj.* Get what is new, when this repository is a copy of another one itself.
+
+`fjerb repo mirrors pull [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### repo sync
+
+*Not in fj.* Bring what is new in the original into a fork.
+
+`fjerb repo sync [OPTIONS]`
+
+`-b, --branch <BRANCH>`
+:   The branch. Without it, the main one
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo transfer
+
+*Not in fj.* Give the repository to somebody else.
+
+`fjerb repo transfer [OPTIONS] <NEW_OWNER>`
+
+`<NEW_OWNER>`
+:   The user or organisation that gets it
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo accept-transfer
+
+*Not in fj.* Take a repository that somebody wants to give you.
+
+`fjerb repo accept-transfer [OPTIONS]`
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo reject-transfer
+
+*Not in fj.* Refuse a repository that somebody wants to give you.
+
+`fjerb repo reject-transfer [OPTIONS]`
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### repo generate
+
+*Not in fj.* Make a new repository from a template.
+
+`fjerb repo generate [OPTIONS] <TEMPLATE> <NEW>`
+
+`<TEMPLATE>`
+:   The template, as [HOST/]OWNER/NAME
+
+`<NEW>`
+:   The new repository, as [OWNER/]NAME
+
+`-P, --private`
+:   Only those who are given access can see it
+
+`-d, --description <DESCRIPTION>`
+:   What the repository is about, in a line
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo commits
+
+*Not in fj.* List commits, the newest first.
+
+`fjerb repo commits [OPTIONS]`
+
+`-b, --branch <BRANCH>`
+:   The branch, tag or commit to begin at
+
+`--path <PATH>`
+:   Only those that changed this file or folder
+
+`-p, --page <PAGE>`
+:   Which page of the results [default: 1]
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo files
+
+*Not in fj.* Print a file, or list a folder.
+
+`fjerb repo files [OPTIONS] [PATH]`
+
+`[PATH]`
+:   The file or folder. Without it, the topmost folder
+
+`-b, --ref <REF>`
+:   The branch, tag or commit. Without it, the main branch
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo stargazers
+
+*Not in fj.* List who starred the repository.
+
+`fjerb repo stargazers [OPTIONS]`
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### repo forks
+
+*Not in fj.* List the forks of the repository.
+
+`fjerb repo forks [OPTIONS]`
+
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ## issue
 
@@ -2829,6 +3305,132 @@ Download an attached file.
 
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
+## branch
+
+*Not in fj.* Branches on the server, and their protection.
+
+`fjerb branch [OPTIONS] <COMMAND>`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### branch list
+
+*Not in fj.* List the branches.
+
+`fjerb branch list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### branch create
+
+*Not in fj.* Create a branch on the server.
+
+`fjerb branch create [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the branch
+
+`-f, --from <FROM>`
+:   The branch, tag or commit to begin at. Without it, the main branch
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### branch delete
+
+*Not in fj.* Delete a branch on the server.
+
+`fjerb branch delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the branch
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### branch rename
+
+*Not in fj.* Rename a branch on the server.
+
+`fjerb branch rename [OPTIONS] <NAME> <NEW_NAME>`
+
+`<NAME>`
+:   The name of the branch
+
+`<NEW_NAME>`
+:   Its new name
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+### branch protections
+
+*Not in fj.* Show how the branches are protected.
+
+`fjerb branch protections [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### branch protect
+
+*Not in fj.* Protect a branch, or change how it is protected.
+
+`fjerb branch protect [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The branch, or a pattern such as release/\*
+
+`-a, --approvals <APPROVALS>`
+:   How many must approve a pull request
+
+`-c, --check <CHECK>`
+:   A check that must pass, by its name. Can be given several times
+
+`-p, --push`
+:   Those who may write to the repository may push to it, too
+
+`--push-user <PUSH_USER>`
+:   Only this user may push. Can be given several times
+
+`--merge-user <MERGE_USER>`
+:   Only this user may merge. Can be given several times
+
+`--signed`
+:   Commits must be signed
+
+`--block-rejected`
+:   A review that asks for changes stops the merge
+
+`--dismiss-stale`
+:   New commits take the approvals away
+
+`--up-to-date`
+:   The pull request must have everything of the branch
+
+`--admins`
+:   The rules are for administrators, too
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### branch unprotect
+
+*Not in fj.* Take the protection away.
+
+`fjerb branch unprotect [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The branch, or a pattern such as release/\*
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
 ## tag
 
 Tags.
@@ -2894,6 +3496,46 @@ View a tag's info.
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### tag protect
+
+*Not in fj.* Let only some people make tags that fit a pattern.
+
+`fjerb tag protect [OPTIONS] <PATTERN>`
+
+`<PATTERN>`
+:   For example v\*
+
+`-u, --user <USER>`
+:   A user who may. Can be given several times
+
+`-t, --team <TEAM>`
+:   A team that may. Can be given several times
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### tag protections
+
+*Not in fj.* Show which tags are protected.
+
+`fjerb tag protections [OPTIONS]`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### tag unprotect
+
+*Not in fj.* Take a protection away.
+
+`fjerb tag unprotect [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the pattern in `tag protections`
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ## user
 

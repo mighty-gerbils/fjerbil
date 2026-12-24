@@ -2036,3 +2036,183 @@ msg-issue-timeline-did = {$type ->
     [pull_cancel_scheduled_merge] cancelled the scheduled merge
    *[other] {$type}
 }
+
+## branches, and what fj repo lacks
+own-help-branch-name = The name of the branch
+own-help-branch-rule = The branch, or a pattern such as release/*
+own-help-cmd-branch-list = List the branches
+own-help-branch-from = The branch, tag or commit to begin at. Without it, the main branch
+own-help-cmd-branch-create = Create a branch on the server
+own-help-cmd-branch-delete = Delete a branch on the server
+own-help-branch-new_name = Its new name
+own-help-cmd-branch-rename = Rename a branch on the server
+own-help-cmd-branch-protections = Show how the branches are protected
+own-help-branch-approvals = How many must approve a pull request
+own-help-branch-check = A check that must pass, by its name. Can be given several times
+own-help-branch-push = Those who may write to the repository may push to it, too
+own-help-branch-push_user = Only this user may push. Can be given several times
+own-help-branch-merge_user = Only this user may merge. Can be given several times
+own-help-branch-signed = Commits must be signed
+own-help-branch-block_rejected = A review that asks for changes stops the merge
+own-help-branch-dismiss_stale = New commits take the approvals away
+own-help-branch-up_to_date = The pull request must have everything of the branch
+own-help-branch-admins = The rules are for administrators, too
+own-help-cmd-branch-protect = Protect a branch, or change how it is protected
+own-help-cmd-branch-unprotect = Take the protection away
+own-help-cmd-branch = Branches on the server, and their protection
+own-help-tag-pattern = For example v*
+own-help-tag-user = A user who may. Can be given several times
+own-help-tag-team = A team that may. Can be given several times
+own-help-cmd-tag-protect = Let only some people make tags that fit a pattern
+own-help-cmd-tag-protections = Show which tags are protected
+own-help-tag-id = The number before the pattern in `tag protections`
+own-help-cmd-tag-unprotect = Take a protection away
+own-help-repo-collaborators-users = The users
+own-help-cmd-repo-collaborators-list = List them, and what they may do
+own-help-repo-collaborators-permission = What they may do
+own-help-cmd-repo-collaborators-add = Give somebody access, or change what they may do
+own-help-cmd-repo-collaborators-remove = Take their access away
+own-help-cmd-repo-collaborators = Who may work on the repository
+own-help-repo-teams-teams = The names of the teams
+own-help-cmd-repo-teams-list = List them
+own-help-cmd-repo-teams-add = Give teams access
+own-help-cmd-repo-teams-remove = Take their access away
+own-help-cmd-repo-teams = Which teams of the organisation may work on the repository
+own-help-cmd-repo-keys-list = List them
+own-help-repo-keys-title = What it is for
+own-help-repo-keys-file = The file with the public key, or - for standard input
+own-help-repo-keys-write = It may push, too
+own-help-cmd-repo-keys-add = Add one
+own-help-repo-keys-id = The number before the key in the list
+own-help-cmd-repo-keys-delete = Delete one
+own-help-cmd-repo-keys = Deploy keys: SSH keys for this repository only
+own-help-repo-hooks-id = The number before the webhook in the list
+own-help-cmd-repo-hooks-list = List them
+own-help-repo-hooks-url = Where it goes
+own-help-repo-hooks-event = What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+own-help-repo-hooks-type = What the other side understands
+own-help-repo-hooks-secret = What Forgejo signs the messages with
+own-help-repo-hooks-authorization = The Authorization header to send
+own-help-repo-hooks-branch = Only for branches that fit this pattern
+own-help-repo-hooks-form = Send a form instead of JSON
+own-help-cmd-repo-hooks-add = Add one
+own-help-cmd-repo-hooks-delete = Delete one
+own-help-cmd-repo-hooks-test = Send it a test message
+own-help-cmd-repo-hooks = Webhooks: addresses that Forgejo tells what happens
+own-help-repo-topics-topics = The topics
+own-help-cmd-repo-topics-list = List them
+own-help-cmd-repo-topics-add = Add some
+own-help-cmd-repo-topics-remove = Take some away
+own-help-cmd-repo-topics = Topics: words by which the repository is found
+own-help-cmd-repo-mirrors-list = List the repositories that this one is pushed to
+own-help-repo-mirrors-url = The address of the other repository
+own-help-repo-mirrors-interval = How often, for example 8h0m0s
+own-help-repo-mirrors-on_commit = Also whenever something is pushed here
+own-help-repo-mirrors-branch = Only branches that fit this pattern
+own-help-repo-mirrors-user = The user name there
+own-help-repo-mirrors-password_file = The file with the password or token there, or - for standard input
+own-help-repo-mirrors-ssh = Use SSH, with a key that is shown then
+own-help-cmd-repo-mirrors-add = Push this repository to another one from now on
+own-help-repo-mirrors-name = Its name in the list
+own-help-cmd-repo-mirrors-delete = Stop pushing to one
+own-help-cmd-repo-mirrors-sync = Push to all of them now
+own-help-cmd-repo-mirrors-pull = Get what is new, when this repository is a copy of another one itself
+own-help-cmd-repo-mirrors = Copies of the repository on other servers
+own-help-repo-branch = The branch. Without it, the main one
+own-help-cmd-repo-sync = Bring what is new in the original into a fork
+own-help-repo-new_owner = The user or organisation that gets it
+own-help-cmd-repo-transfer = Give the repository to somebody else
+own-help-cmd-repo-accept-transfer = Take a repository that somebody wants to give you
+own-help-cmd-repo-reject-transfer = Refuse a repository that somebody wants to give you
+own-help-repo-template = The template, as [HOST/]OWNER/NAME
+own-help-repo-new = The new repository, as [OWNER/]NAME
+own-help-cmd-repo-generate = Make a new repository from a template
+own-help-repo-commits_from = The branch, tag or commit to begin at
+own-help-repo-commits_path = Only those that changed this file or folder
+own-help-cmd-repo-commits = List commits, the newest first
+own-help-repo-path = The file or folder. Without it, the topmost folder
+own-help-repo-ref = The branch, tag or commit. Without it, the main branch
+own-help-cmd-repo-files = Print a file, or list a folder
+own-help-cmd-repo-stargazers = List who starred the repository
+own-help-cmd-repo-forks = List the forks of the repository
+msg-not_confirmed = Nothing was changed. With --yes it isn't asked for
+msg-branch-none = No branches
+msg-branch-protected = protected
+msg-branch-created = Created the branch {$branch}
+msg-branch-deleted = Deleted the branch {$branch}
+msg-branch-renamed = Renamed the branch {$branch} to {$name}
+msg-branch-no_such = There is no branch {$branch}
+msg-branch-protections-none = No branch is protected
+msg-branch-protect-done = {$branch} is protected:
+msg-branch-unprotected = {$branch} isn't protected any more
+msg-branch-rule-all_checks = all checks must pass
+msg-branch-rule-checks = these checks must pass: {$checks}
+msg-branch-rule-no_push = only by pull request
+msg-branch-rule-push = whoever may write may push
+msg-branch-rule-push_by = may push: {$names}
+msg-branch-rule-merge_by = may merge: {$names}
+msg-branch-rule-signed = signed commits only
+msg-branch-rule-rejected = a review that asks for changes stops it
+msg-branch-rule-stale = new commits take approvals away
+msg-branch-rule-outdated = pull requests must be up to date
+msg-branch-rule-admins = for administrators, too
+msg-tag-protections-none = No tags are protected
+msg-tag-protect-who = Who may make them? Name them with --user or --team
+msg-tag-protect-done = Tags like {$pattern} are protected:
+msg-tag-protect-nobody = nobody may make them
+msg-tag-protect-only = only {$names}
+msg-tag-unprotected = Took away protection {$id}
+msg-collaborators-none = No collaborators
+msg-collaborators-added = {$user} has {$permission} access to {$repo} now
+msg-collaborators-removed = {$name} has no access to {$repo} any more
+msg-repo-teams-none = No teams
+msg-repo-teams-added = The team {$name} works on {$repo} now
+msg-repo-teams-removed = The team {$name} doesn't work on {$repo} any more
+msg-deploy-keys-none = No deploy keys
+msg-deploy-keys-read = may read
+msg-deploy-keys-write = may read and write
+msg-deploy-keys-deleted = Deleted deploy key {$id}
+msg-hooks-none = No webhooks
+msg-hooks-off = switched off
+msg-hooks-deleted = Deleted webhook {$id}
+msg-hooks-tested = Sent a test message to webhook {$id}
+msg-hooks-unknown_event = Forgejo doesn't know the event {$event}
+msg-topics-none = No topics
+msg-topics-added = Added the topic {$name} to {$repo}
+msg-topics-removed = Took the topic {$name} from {$repo}
+msg-mirrors-none = It isn't pushed anywhere
+msg-mirrors-on_commit = and whenever something is pushed
+msg-mirrors-deleted = Stopped pushing to {$name}
+msg-mirrors-syncing = Forgejo is pushing to all of them now
+msg-mirrors-pulling = Forgejo is getting what is new
+msg-sync-nothing = {$branch} has everything of the original already
+msg-sync-diverged = {$branch} has commits of its own, so Forgejo can't sync it. Merge the original with git
+msg-transfer-done = {$repo} belongs to {$owner} now
+msg-transfer-asked = Asked {$owner} to take {$repo}
+msg-transfer-accepted = You have {$repo} now
+msg-transfer-rejected = Refused {$repo}
+msg-generate-done = Created {$repo}: {$url}
+msg-commits-none = No commits
+msg-files-none = Nothing in there
+msg-stargazers-none = Nobody starred it yet
+msg-forks-none = No forks
+msg-branch-delete-confirm = Delete the branch {$branch} of {$repo}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-transfer-confirm = Give {$repo} to {$owner}? (y/N)
+    .yes =
+        Yes
+        yes
+        Y
+        y
+msg-branch-rule-approvals = {$count ->
+    [one] needs 1 approval
+   *[other] needs {$count} approvals
+}
+msg-sync-done = {$count ->
+    [one] Brought 1 commit into {$branch}
+   *[other] Brought {$count} commits into {$branch}
+}

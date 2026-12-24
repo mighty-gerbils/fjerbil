@@ -285,6 +285,53 @@ repository.
 its pages.
 With \f[CR]\-\-everywhere\f[R] it looks only at the page that it shows,
 unless you add \f[CR]\-\-all\f[R].
+.SH REPOSITORIES
+\f[I]Not in fj.\f[R] Branches on the server, and who may do what with
+them:
+.IP
+.EX
+fjerb branch create fix\-123 \-\-from v1.2
+fjerb branch protect main \-\-approvals 1 \-\-check ci
+fjerb branch protections
+.EE
+.PP
+\f[CR]branch protect\f[R] makes a rule, or changes the one that is
+there: what you don\(aqt mention stays as it is.
+Without \f[CR]\-\-push\f[R] or \f[CR]\-\-push\-user\f[R] a protected
+branch only changes by pull request.
+\f[CR]tag protect \(aqv*\(aq \-\-user drew\f[R] lets only those users
+and teams make tags like that.
+.PP
+Who works on it, and what is connected to it:
+.IP
+.EX
+fjerb repo collaborators add ann \-\-permission write
+fjerb repo teams add developers
+fjerb repo keys add \(dqthe build server\(dq key.pub
+fjerb repo hooks add https://example.com/hook \-\-event push \-\-event release
+fjerb repo topics add scheme cli
+fjerb repo mirrors add https://example.com/copy.git \-\-user drew \-\-password\-file token
+.EE
+.PP
+Forgejo ignores events that it doesn\(aqt know.
+When it knows none of those that you gave, \f[CR]hooks add\f[R] says so
+and adds nothing.
+.PP
+\f[CR]repo sync\f[R] brings what is new in the original into a fork, if
+the branch has no commits of its own.
+\f[CR]repo generate\f[R] makes a new repository from a template, with
+its files, labels and topics.
+\f[CR]repo transfer\f[R] gives a repository away: it asks first, unless
+you give \f[CR]\-\-yes\f[R], and the new owner may have to accept it
+with \f[CR]repo accept\-transfer\f[R].
+.PP
+Without a clone at hand, \f[CR]repo files\f[R] prints a file or lists a
+folder, and \f[CR]repo commits\f[R] lists commits:
+.IP
+.EX
+fjerb repo files README.md \-r drew/one \-\-ref topic > README.md
+fjerb repo commits \-r drew/one \-\-path src
+.EE
 .SH DASHBOARD
 \f[I]Not in fj.\f[R] What waits for you, in all repositories of a server
 at once:
@@ -800,6 +847,430 @@ Manage the releases unit.
 .TP
 \f[CR]\-e, \-\-enable <ENABLE>\f[R]
 Enable or disable releases [possible values: true, false]
+.SS repo collaborators
+\f[I]Not in fj.\f[R] Who may work on the repository.
+.PP
+\f[CR]fjerb repo collaborators [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]remove\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo collaborators list
+\f[I]Not in fj.\f[R] List them, and what they may do.
+.PP
+\f[CR]fjerb repo collaborators list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo collaborators add
+\f[I]Not in fj.\f[R] Give somebody access, or change what they may do.
+.PP
+\f[CR]fjerb repo collaborators add [OPTIONS] <USERS>...\f[R]
+.TP
+\f[CR]<USERS>...\f[R]
+The users
+.TP
+\f[CR]\-p, \-\-permission <PERMISSION>\f[R]
+What they may do [default: write] [possible values: read, write, admin]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo collaborators remove
+\f[I]Not in fj.\f[R] Take their access away.
+.PP
+\f[CR]fjerb repo collaborators remove [OPTIONS] <USERS>...\f[R]
+.TP
+\f[CR]<USERS>...\f[R]
+The users
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo teams
+\f[I]Not in fj.\f[R] Which teams of the organisation may work on the
+repository.
+.PP
+\f[CR]fjerb repo teams [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]remove\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo teams list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb repo teams list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo teams add
+\f[I]Not in fj.\f[R] Give teams access.
+.PP
+\f[CR]fjerb repo teams add [OPTIONS] <TEAMS>...\f[R]
+.TP
+\f[CR]<TEAMS>...\f[R]
+The names of the teams
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo teams remove
+\f[I]Not in fj.\f[R] Take their access away.
+.PP
+\f[CR]fjerb repo teams remove [OPTIONS] <TEAMS>...\f[R]
+.TP
+\f[CR]<TEAMS>...\f[R]
+The names of the teams
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo keys
+\f[I]Not in fj.\f[R] Deploy keys: SSH keys for this repository only.
+.PP
+\f[CR]fjerb repo keys [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo keys list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb repo keys list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo keys add
+\f[I]Not in fj.\f[R] Add one.
+.PP
+\f[CR]fjerb repo keys add [OPTIONS] <TITLE> <FILE>\f[R]
+.TP
+\f[CR]<TITLE>\f[R]
+What it is for
+.TP
+\f[CR]<FILE>\f[R]
+The file with the public key, or \- for standard input
+.TP
+\f[CR]\-w, \-\-write\f[R]
+It may push, too
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo keys delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb repo keys delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the key in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo hooks
+\f[I]Not in fj.\f[R] Webhooks: addresses that Forgejo tells what
+happens.
+.PP
+\f[CR]fjerb repo hooks [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R],
+\f[CR]test\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo hooks list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb repo hooks list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo hooks add
+\f[I]Not in fj.\f[R] Add one.
+.PP
+\f[CR]fjerb repo hooks add [OPTIONS] <URL>\f[R]
+.TP
+\f[CR]<URL>\f[R]
+Where it goes
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told, such as push, create, issues, pull_request or release.
+Can be given several times.
+Without it, push
+.TP
+\f[CR]\-t, \-\-type <TYPE>\f[R]
+What the other side understands [default: forgejo] [possible values:
+forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams,
+feishu, wechatwork, packagist]
+.TP
+\f[CR]\-s, \-\-secret <SECRET>\f[R]
+What Forgejo signs the messages with
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-form\f[R]
+Send a form instead of JSON
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo hooks delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb repo hooks delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo hooks test
+\f[I]Not in fj.\f[R] Send it a test message.
+.PP
+\f[CR]fjerb repo hooks test [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo topics
+\f[I]Not in fj.\f[R] Topics: words by which the repository is found.
+.PP
+\f[CR]fjerb repo topics [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]remove\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo topics list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb repo topics list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo topics add
+\f[I]Not in fj.\f[R] Add some.
+.PP
+\f[CR]fjerb repo topics add [OPTIONS] <TOPICS>...\f[R]
+.TP
+\f[CR]<TOPICS>...\f[R]
+The topics
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo topics remove
+\f[I]Not in fj.\f[R] Take some away.
+.PP
+\f[CR]fjerb repo topics remove [OPTIONS] <TOPICS>...\f[R]
+.TP
+\f[CR]<TOPICS>...\f[R]
+The topics
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo mirrors
+\f[I]Not in fj.\f[R] Copies of the repository on other servers.
+.PP
+\f[CR]fjerb repo mirrors [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R],
+\f[CR]sync\f[R], \f[CR]pull\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo mirrors list
+\f[I]Not in fj.\f[R] List the repositories that this one is pushed to.
+.PP
+\f[CR]fjerb repo mirrors list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo mirrors add
+\f[I]Not in fj.\f[R] Push this repository to another one from now on.
+.PP
+\f[CR]fjerb repo mirrors add [OPTIONS] <URL>\f[R]
+.TP
+\f[CR]<URL>\f[R]
+The address of the other repository
+.TP
+\f[CR]\-i, \-\-interval <INTERVAL>\f[R]
+How often, for example 8h0m0s [default: 8h0m0s]
+.TP
+\f[CR]\-c, \-\-on\-commit\f[R]
+Also whenever something is pushed here
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only branches that fit this pattern
+.TP
+\f[CR]\-u, \-\-user <USER>\f[R]
+The user name there
+.TP
+\f[CR]\-\-password\-file <PASSWORD_FILE>\f[R]
+The file with the password or token there, or \- for standard input
+.TP
+\f[CR]\-S, \-\-ssh\f[R]
+Use SSH, with a key that is shown then
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo mirrors delete
+\f[I]Not in fj.\f[R] Stop pushing to one.
+.PP
+\f[CR]fjerb repo mirrors delete [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+Its name in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo mirrors sync
+\f[I]Not in fj.\f[R] Push to all of them now.
+.PP
+\f[CR]fjerb repo mirrors sync [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo mirrors pull
+\f[I]Not in fj.\f[R] Get what is new, when this repository is a copy of
+another one itself.
+.PP
+\f[CR]fjerb repo mirrors pull [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS repo sync
+\f[I]Not in fj.\f[R] Bring what is new in the original into a fork.
+.PP
+\f[CR]fjerb repo sync [OPTIONS]\f[R]
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+The branch.
+Without it, the main one
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS repo transfer
+\f[I]Not in fj.\f[R] Give the repository to somebody else.
+.PP
+\f[CR]fjerb repo transfer [OPTIONS] <NEW_OWNER>\f[R]
+.TP
+\f[CR]<NEW_OWNER>\f[R]
+The user or organisation that gets it
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo accept\-transfer
+\f[I]Not in fj.\f[R] Take a repository that somebody wants to give you.
+.PP
+\f[CR]fjerb repo accept\-transfer [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS repo reject\-transfer
+\f[I]Not in fj.\f[R] Refuse a repository that somebody wants to give
+you.
+.PP
+\f[CR]fjerb repo reject\-transfer [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS repo generate
+\f[I]Not in fj.\f[R] Make a new repository from a template.
+.PP
+\f[CR]fjerb repo generate [OPTIONS] <TEMPLATE> <NEW>\f[R]
+.TP
+\f[CR]<TEMPLATE>\f[R]
+The template, as [HOST/]OWNER/NAME
+.TP
+\f[CR]<NEW>\f[R]
+The new repository, as [OWNER/]NAME
+.TP
+\f[CR]\-P, \-\-private\f[R]
+Only those who are given access can see it
+.TP
+\f[CR]\-d, \-\-description <DESCRIPTION>\f[R]
+What the repository is about, in a line
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo commits
+\f[I]Not in fj.\f[R] List commits, the newest first.
+.PP
+\f[CR]fjerb repo commits [OPTIONS]\f[R]
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+The branch, tag or commit to begin at
+.TP
+\f[CR]\-\-path <PATH>\f[R]
+Only those that changed this file or folder
+.TP
+\f[CR]\-p, \-\-page <PAGE>\f[R]
+Which page of the results [default: 1]
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo files
+\f[I]Not in fj.\f[R] Print a file, or list a folder.
+.PP
+\f[CR]fjerb repo files [OPTIONS] [PATH]\f[R]
+.TP
+\f[CR][PATH]\f[R]
+The file or folder.
+Without it, the topmost folder
+.TP
+\f[CR]\-b, \-\-ref <REF>\f[R]
+The branch, tag or commit.
+Without it, the main branch
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo stargazers
+\f[I]Not in fj.\f[R] List who starred the repository.
+.PP
+\f[CR]fjerb repo stargazers [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS repo forks
+\f[I]Not in fj.\f[R] List the forks of the repository.
+.PP
+\f[CR]fjerb repo forks [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-r, \-\-repo <REPO>\f[R] and
+\f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SH issue
 Issues.
 .PP
@@ -2851,6 +3322,128 @@ It must not exist yet
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SH branch
+\f[I]Not in fj.\f[R] Branches on the server, and their protection.
+.PP
+\f[CR]fjerb branch [OPTIONS] <COMMAND>\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS branch list
+\f[I]Not in fj.\f[R] List the branches.
+.PP
+\f[CR]fjerb branch list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS branch create
+\f[I]Not in fj.\f[R] Create a branch on the server.
+.PP
+\f[CR]fjerb branch create [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the branch
+.TP
+\f[CR]\-f, \-\-from <FROM>\f[R]
+The branch, tag or commit to begin at.
+Without it, the main branch
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS branch delete
+\f[I]Not in fj.\f[R] Delete a branch on the server.
+.PP
+\f[CR]fjerb branch delete [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the branch
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS branch rename
+\f[I]Not in fj.\f[R] Rename a branch on the server.
+.PP
+\f[CR]fjerb branch rename [OPTIONS] <NAME> <NEW_NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the branch
+.TP
+\f[CR]<NEW_NAME>\f[R]
+Its new name
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.SS branch protections
+\f[I]Not in fj.\f[R] Show how the branches are protected.
+.PP
+\f[CR]fjerb branch protections [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS branch protect
+\f[I]Not in fj.\f[R] Protect a branch, or change how it is protected.
+.PP
+\f[CR]fjerb branch protect [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The branch, or a pattern such as release/*
+.TP
+\f[CR]\-a, \-\-approvals <APPROVALS>\f[R]
+How many must approve a pull request
+.TP
+\f[CR]\-c, \-\-check <CHECK>\f[R]
+A check that must pass, by its name.
+Can be given several times
+.TP
+\f[CR]\-p, \-\-push\f[R]
+Those who may write to the repository may push to it, too
+.TP
+\f[CR]\-\-push\-user <PUSH_USER>\f[R]
+Only this user may push.
+Can be given several times
+.TP
+\f[CR]\-\-merge\-user <MERGE_USER>\f[R]
+Only this user may merge.
+Can be given several times
+.TP
+\f[CR]\-\-signed\f[R]
+Commits must be signed
+.TP
+\f[CR]\-\-block\-rejected\f[R]
+A review that asks for changes stops the merge
+.TP
+\f[CR]\-\-dismiss\-stale\f[R]
+New commits take the approvals away
+.TP
+\f[CR]\-\-up\-to\-date\f[R]
+The pull request must have everything of the branch
+.TP
+\f[CR]\-\-admins\f[R]
+The rules are for administrators, too
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS branch unprotect
+\f[I]Not in fj.\f[R] Take the protection away.
+.PP
+\f[CR]fjerb branch unprotect [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The branch, or a pattern such as release/*
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
 .SH tag
 Tags.
 .PP
@@ -2914,6 +3507,45 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS tag protect
+\f[I]Not in fj.\f[R] Let only some people make tags that fit a pattern.
+.PP
+\f[CR]fjerb tag protect [OPTIONS] <PATTERN>\f[R]
+.TP
+\f[CR]<PATTERN>\f[R]
+For example v*
+.TP
+\f[CR]\-u, \-\-user <USER>\f[R]
+A user who may.
+Can be given several times
+.TP
+\f[CR]\-t, \-\-team <TEAM>\f[R]
+A team that may.
+Can be given several times
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS tag protections
+\f[I]Not in fj.\f[R] Show which tags are protected.
+.PP
+\f[CR]fjerb tag protections [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS tag unprotect
+\f[I]Not in fj.\f[R] Take a protection away.
+.PP
+\f[CR]fjerb tag unprotect [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the pattern in \f[CR]tag protections\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
 .SH user
 Users, and your own profile and keys.
 .PP

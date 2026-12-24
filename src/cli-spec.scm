@@ -123,7 +123,111 @@
                         ("projects" about: "help-cmd-repo-units-projects" alias: "project"
                          args: (("enable" long: "enable" short: #\e type: bool help: "help-arg-repo-units-projects-enable")))
                         ("releases" about: "help-cmd-repo-units-releases" alias: "release"
-                         args: (("enable" long: "enable" short: #\e type: bool help: "help-arg-repo-units-releases-enable")))))))
+                         args: (("enable" long: "enable" short: #\e type: bool help: "help-arg-repo-units-releases-enable")))))
+                ("collaborators" own: #t own-about: "own-help-cmd-repo-collaborators"
+                 args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                        ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-collaborators-list")
+                        ("add" own: #t own-about: "own-help-cmd-repo-collaborators-add"
+                         args: (("users" required: #t kind: many own-help: "own-help-repo-collaborators-users")
+                                ("permission" long: "permission" short: #\p type: (("read") ("write") ("admin")) default: "write" own-help: "own-help-repo-collaborators-permission")))
+                        ("remove" own: #t own-about: "own-help-cmd-repo-collaborators-remove"
+                         args: (("users" required: #t kind: many own-help: "own-help-repo-collaborators-users")))))
+                ("teams" own: #t own-about: "own-help-cmd-repo-teams"
+                 args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                        ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-teams-list")
+                        ("add" own: #t own-about: "own-help-cmd-repo-teams-add"
+                         args: (("teams" required: #t kind: many own-help: "own-help-repo-teams-teams")))
+                        ("remove" own: #t own-about: "own-help-cmd-repo-teams-remove"
+                         args: (("teams" required: #t kind: many own-help: "own-help-repo-teams-teams")))))
+                ("keys" own: #t own-about: "own-help-cmd-repo-keys"
+                 args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                        ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-keys-list")
+                        ("add" own: #t json: #t own-about: "own-help-cmd-repo-keys-add"
+                         args: (("title" required: #t own-help: "own-help-repo-keys-title")
+                                ("file" required: #t own-help: "own-help-repo-keys-file")
+                                ("write" long: "write" short: #\w kind: flag own-help: "own-help-repo-keys-write")))
+                        ("delete" own: #t own-about: "own-help-cmd-repo-keys-delete"
+                         args: (("id" required: #t type: usize own-help: "own-help-repo-keys-id")))))
+                ("hooks" own: #t own-about: "own-help-cmd-repo-hooks"
+                 args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                        ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-hooks-list")
+                        ("add" own: #t json: #t own-about: "own-help-cmd-repo-hooks-add"
+                         args: (("url" required: #t own-help: "own-help-repo-hooks-url")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-repo-hooks-event")
+                                ("type" long: "type" short: #\t type: (("forgejo") ("gitea") ("gogs") ("slack") ("discord") ("dingtalk") ("telegram") ("msteams") ("feishu") ("wechatwork") ("packagist")) default: "forgejo" own-help: "own-help-repo-hooks-type")
+                                ("secret" long: "secret" short: #\s own-help: "own-help-repo-hooks-secret")
+                                ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
+                                ("form" long: "form" kind: flag own-help: "own-help-repo-hooks-form")))
+                        ("delete" own: #t own-about: "own-help-cmd-repo-hooks-delete"
+                         args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")))
+                        ("test" own: #t own-about: "own-help-cmd-repo-hooks-test"
+                         args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")))))
+                ("topics" own: #t own-about: "own-help-cmd-repo-topics"
+                 args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                        ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-topics-list")
+                        ("add" own: #t own-about: "own-help-cmd-repo-topics-add"
+                         args: (("topics" required: #t kind: many own-help: "own-help-repo-topics-topics")))
+                        ("remove" own: #t own-about: "own-help-cmd-repo-topics-remove"
+                         args: (("topics" required: #t kind: many own-help: "own-help-repo-topics-topics")))))
+                ("mirrors" own: #t own-about: "own-help-cmd-repo-mirrors"
+                 args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                        ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-mirrors-list")
+                        ("add" own: #t json: #t own-about: "own-help-cmd-repo-mirrors-add"
+                         args: (("url" required: #t own-help: "own-help-repo-mirrors-url")
+                                ("interval" long: "interval" short: #\i default: "8h0m0s" own-help: "own-help-repo-mirrors-interval")
+                                ("on_commit" long: "on-commit" short: #\c kind: flag own-help: "own-help-repo-mirrors-on_commit")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-mirrors-branch")
+                                ("user" long: "user" short: #\u own-help: "own-help-repo-mirrors-user")
+                                ("password_file" long: "password-file" type: path own-help: "own-help-repo-mirrors-password_file")
+                                ("ssh" long: "ssh" short: #\S kind: flag conflicts: ("user" "password_file") own-help: "own-help-repo-mirrors-ssh")))
+                        ("delete" own: #t own-about: "own-help-cmd-repo-mirrors-delete"
+                         args: (("name" required: #t own-help: "own-help-repo-mirrors-name")))
+                        ("sync" own: #t own-about: "own-help-cmd-repo-mirrors-sync")
+                        ("pull" own: #t own-about: "own-help-cmd-repo-mirrors-pull")))
+                ("sync" own: #t own-about: "own-help-cmd-repo-sync"
+                 args: (("branch" long: "branch" short: #\b own-help: "own-help-repo-branch")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("transfer" own: #t json: #t own-about: "own-help-cmd-repo-transfer"
+                 args: (("new_owner" required: #t own-help: "own-help-repo-new_owner")
+                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("accept-transfer" own: #t own-about: "own-help-cmd-repo-accept-transfer"
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("reject-transfer" own: #t own-about: "own-help-cmd-repo-reject-transfer"
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("generate" own: #t json: #t own-about: "own-help-cmd-repo-generate"
+                 args: (("template" required: #t type: repo own-help: "own-help-repo-template")
+                        ("new" required: #t own-help: "own-help-repo-new")
+                        ("private" long: "private" short: #\P kind: flag own-help: "own-help-private")
+                        ("description" long: "description" short: #\d own-help: "own-help-description")))
+                ("commits" own: #t json: #t own-about: "own-help-cmd-repo-commits"
+                 args: (("branch" long: "branch" short: #\b own-help: "own-help-repo-commits_from")
+                        ("path" long: "path" own-help: "own-help-repo-commits_path")
+                        ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("files" own: #t json: #t own-about: "own-help-cmd-repo-files"
+                 args: (("path" own-help: "own-help-repo-path")
+                        ("ref" long: "ref" short: #\b own-help: "own-help-repo-ref")
+                        ("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("stargazers" own: #t json: #t own-about: "own-help-cmd-repo-stargazers"
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))
+                ("forks" own: #t json: #t own-about: "own-help-cmd-repo-forks"
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")
+                        ("remote" long: "remote" short: #\R help: "help-arg-remote")))))
         ("issue" own-about: "own-help-cmd-issue"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote"))
          subs: (("create" json: #t about: "help-cmd-issue-create"
@@ -553,6 +657,34 @@
                          args: (("release" required: #t own-help: "own-help-release-asset-release")
                                 ("asset" required: #t own-help: "own-help-release-asset-asset")
                                 ("output" long: "output" short: #\o type: path own-help: "own-help-release-asset-download-output")))))))
+        ("branch" own: #t own-about: "own-help-cmd-branch"
+         args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
+                ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
+         subs: (("list" own: #t json: #t own-about: "own-help-cmd-branch-list")
+                ("create" own: #t json: #t own-about: "own-help-cmd-branch-create"
+                 args: (("name" required: #t own-help: "own-help-branch-name")
+                        ("from" long: "from" short: #\f own-help: "own-help-branch-from")))
+                ("delete" own: #t own-about: "own-help-cmd-branch-delete"
+                 args: (("name" required: #t own-help: "own-help-branch-name")
+                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
+                ("rename" own: #t own-about: "own-help-cmd-branch-rename"
+                 args: (("name" required: #t own-help: "own-help-branch-name")
+                        ("new_name" required: #t own-help: "own-help-branch-new_name")))
+                ("protections" own: #t json: #t own-about: "own-help-cmd-branch-protections")
+                ("protect" own: #t json: #t own-about: "own-help-cmd-branch-protect"
+                 args: (("name" required: #t own-help: "own-help-branch-rule")
+                        ("approvals" long: "approvals" short: #\a type: usize own-help: "own-help-branch-approvals")
+                        ("check" long: "check" short: #\c kind: many own-help: "own-help-branch-check")
+                        ("push" long: "push" short: #\p kind: flag own-help: "own-help-branch-push")
+                        ("push_user" long: "push-user" kind: many conflicts: ("push") own-help: "own-help-branch-push_user")
+                        ("merge_user" long: "merge-user" kind: many own-help: "own-help-branch-merge_user")
+                        ("signed" long: "signed" kind: flag own-help: "own-help-branch-signed")
+                        ("block_rejected" long: "block-rejected" kind: flag own-help: "own-help-branch-block_rejected")
+                        ("dismiss_stale" long: "dismiss-stale" kind: flag own-help: "own-help-branch-dismiss_stale")
+                        ("up_to_date" long: "up-to-date" kind: flag own-help: "own-help-branch-up_to_date")
+                        ("admins" long: "admins" kind: flag own-help: "own-help-branch-admins")))
+                ("unprotect" own: #t own-about: "own-help-cmd-branch-unprotect"
+                 args: (("name" required: #t own-help: "own-help-branch-rule")))))
         ("tag" own-about: "own-help-cmd-tag"
          args: (("remote" long: "remote" short: #\R global: #t help: "help-arg-remote")
                 ("repo" long: "repo" short: #\r type: repo global: #t help: "help-arg-repo"))
@@ -565,7 +697,14 @@
                 ("list" json: #t about: "help-cmd-tag-list"
                  args: (("page" long: "page" short: #\p default: "1" type: u32 own-help: "own-help-page_number")))
                 ("view" json: #t about: "help-cmd-tag-view"
-                 args: (("name" required: #t own-help: "own-help-tag-name")))))
+                 args: (("name" required: #t own-help: "own-help-tag-name")))
+                ("protect" own: #t json: #t own-about: "own-help-cmd-tag-protect"
+                 args: (("pattern" required: #t own-help: "own-help-tag-pattern")
+                        ("user" long: "user" short: #\u kind: many own-help: "own-help-tag-user")
+                        ("team" long: "team" short: #\t kind: many own-help: "own-help-tag-team")))
+                ("protections" own: #t json: #t own-about: "own-help-cmd-tag-protections")
+                ("unprotect" own: #t own-about: "own-help-cmd-tag-unprotect"
+                 args: (("id" required: #t type: usize own-help: "own-help-tag-id")))))
         ("user" own-about: "own-help-cmd-user"
          args: (("remote" long: "remote" short: #\R help: "help-arg-remote"))
          subs: (("search" json: #t about: "help-cmd-user-search"
