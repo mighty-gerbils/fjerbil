@@ -32,8 +32,17 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
+      - name: Keep OpenSSL
+        id: openssl
+        uses: actions/cache@v5
+        with:
+          path: openssl
+          key: openssl-${{ matrix.name }}-${{ hashFiles('tools/openssl.sh') }}
+      - name: Build a static OpenSSL
+        if: steps.openssl.outputs.cache-hit != 'true'
+        run: docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" sh -c 'apk add -q perl make curl linux-headers && tools/openssl.sh "$PWD/openssl"'
       - name: Compile
-        run: docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/compile.sh small
+        run: docker run --rm -e FJERBIL_SSL="$PWD/openssl" -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/compile.sh small
       - name: Pack
         run: |
           docker build -q -t localhost/fjerbil-pack -f Containerfile.pack .
@@ -70,10 +79,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: openssl
-          key: openssl-${{ matrix.name }}-${{ hashFiles('tools/mac-openssl.sh') }}
+          key: openssl-${{ matrix.name }}-${{ hashFiles('tools/openssl.sh') }}
       - name: Build a static OpenSSL
         if: steps.openssl.outputs.cache-hit != 'true'
-        run: tools/mac-openssl.sh "$PWD/openssl"
+        run: tools/openssl.sh "$PWD/openssl"
       - name: Compile
         run: FJERBIL_SSL="$PWD/openssl" tools/compile.sh small
       - name: Only libraries that every Mac has
@@ -89,7 +98,7 @@ jobs:
   # On machines that never saw Gerbil or our OpenSSL
   test:
     needs: [linux, macos]
-    if: always()
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:

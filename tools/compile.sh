@@ -1,7 +1,7 @@
 #!/bin/sh
 # compile.sh [static|small]: compiles where Gerbil is installed: in the container (tools/build.sh starts it), on GitHub's machines, on a Mac.
 # Without a word: .gerbil/bin/fjerb. static, small: see tools/build.sh.
-# On a Mac a program always needs the system's own libraries; FJERBIL_SSL names a folder with a static OpenSSL (tools/mac-openssl.sh), so that it needs no others.
+# FJERBIL_SSL names a folder with our own static OpenSSL (tools/openssl.sh): smaller than Alpine's. On a Mac, where a program always needs the system's own libraries, it needs no others then.
 set -e
 cd "$(dirname "$0")/.."
 case "$1" in static|small) out=.$1; export FJERBIL_STATIC=$1;; *) out=.gerbil;; esac
@@ -11,6 +11,7 @@ mkdir -p $out; rm -f $out/bin/fjerb*
 lib=$(gxi -e '(begin (display (path-expand "lib/static" (gerbil-home))) (newline))')
 change() { sed "$1" "$2" > "$out/changed"; cat "$out/changed" > "$2"; rm "$out/changed"; }   # sed -i differs between systems
 
+if [ -z "$mac" ] && [ -n "$FJERBIL_SSL" ]; then export CPATH="$FJERBIL_SSL/include" LIBRARY_PATH="$FJERBIL_SSL/lib"; fi
 if [ -n "$mac" ] && [ -n "$FJERBIL_SSL" ]; then   # Gerbil's modules name the folder of their own OpenSSL, which is a shared one
   for f in "$lib"/*.ldd; do if grep -q '"-L[^"]*openssl' "$f"; then change "s|\"-L[^\"]*openssl[^\"]*\"|\"-L$FJERBIL_SSL/lib\"|g" "$f"; fi; done
 fi
@@ -27,6 +28,8 @@ if [ "$1" = small ]; then
     command -v apk >/dev/null && apk add -q linux-headers
     grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
     grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
+    # C's unwind tables: our own code has none, by an option in build.ss, but these libraries do: 1 MB, for C++ and debuggers
+    for f in "$lib/../libgambit.a" /usr/lib/libc.a /usr/lib/libz.a /usr/lib/libssl.a /usr/lib/libcrypto.a; do [ ! -f "$f" ] || objcopy --remove-section .eh_frame "$f"; done
   fi
   for f in "$lib/std__format__writer.scm" "$lib/std__encoding__json__writer.scm"; do
     grep -q GERBIL_PRINT_FLOAT "$f" || change 's/^\( *"\)\(\/\* Gambit sets the x87 FPU .* return r;\\n}\)/\1#ifndef GERBIL_PRINT_FLOAT\\n#define GERBIL_PRINT_FLOAT\\n\2\\n#endif/' "$f"
