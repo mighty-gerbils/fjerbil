@@ -17,7 +17,7 @@ if [ -n "$mac" ] && [ -n "$FJERBIL_SSL" ]; then   # Gerbil's modules name the fo
 fi
 
 # :clan/git, a package, at the commit that we were tested with
-commit=48297a0bebcf85255226a1afee0aa0942674c819; d=.packages/gerbil-git
+commit=4e71956efb4da39ce03580a6882e47f6c2ce7209; d=.packages/gerbil-git
 try() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }   # a server that doesn't answer for a moment
 [ -d $d ] || try git clone -q https://git.cons.io/mighty-gerbils/gerbil-git.git $d
 (cd $d; [ "$(git rev-parse HEAD)" = $commit ] || { try git fetch -q origin && git checkout -q $commit; }; gxi build.ss compile >/dev/null) || { echo "could not build :clan/git" >&2; exit 1; }
