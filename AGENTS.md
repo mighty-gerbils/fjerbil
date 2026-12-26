@@ -66,7 +66,7 @@ Tried and not taken: splitting the tables of 8-byte words by byte, or addresses 
 What a start costs, measured on 2026-12-26 with programs taken in turn, because the PC is busy: compare medians of 100, and `perf stat -e instructions:u,page-faults`, which hardly change. What makes it fast:
 
 - The launcher (`tools/pack/stub.c`) unpacks the program to the addresses where it wants to be, and jumps into it. Before, it wrote a file in memory and started that: nearly all data of a program by Gambit is addresses, which it corrects when it starts, so 2,600 pages were copied one by one. Where making memory executable isn't allowed (SELinux without `execmem`, systemd's `MemoryDenyWriteExecute`) it still takes the file.
-- The longest of the four frames is what a start waits for, so `tools/pack/pack.sh` makes them even: 15 KB bigger, paid for by a smaller launcher (`-Os` but for the two files that do the work, no `malloc`, no relro).
+- The longest of the four frames is what a start waits for, so `tools/pack/pack.sh` makes them even: 20 KB bigger, paid for by a smaller launcher (`-Os` but for the two files that do the work, no `malloc`, no relro, no second copy of the decoder for BMI2: 20 KB for 1 ms).
 - Pages are asked for at once (`MADV_POPULATE_WRITE`), not as large pages: with scattered memory `MADV_HUGEPAGE` made a start 10 ms slower.
 - Gambit's heap begins with 16 MB instead of 2 (`fj_heap` in `src/sys.ss`, by `GAMBOPT`, which wins when the user sets it): no garbage collection in most commands. Each one reads all globals of the program, 1.2 ms.
 - `%find-entry` in `src/sys.ss` looks for a text in C: 126,000 characters for each, and a page of help has 30.
