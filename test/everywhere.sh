@@ -18,5 +18,5 @@ compare=; case "$(fj version 2>/dev/null)" in "fj v0.7.0"*) compare=1;; *) echo 
   wait; }
 for f in .out/e-*; do l=$(tail -n1 "$f" | cut -c1-300); echo "${f#.out/e-}: $l"; grep -q 'right\|15 of 15 the same' <<<"$l" && ! grep -a -q "WRONG\|NOT TESTED\|Traceback" "$f" || { bad=1; wrong="$wrong $f"; }; done
 for f in $wrong; do echo "== $f"; tail -60 "$f" | cut -c1-600; done
-[ $bad = 0 ] || cat .out/everywhere.log
+[ $bad = 0 ] || { cat .out/everywhere.log; echo "== errors of the servers (a: of the real fj, b: of ours)"; (cd "$(cat .out/server.top)" && grep -a "\[E\]\|locked" a/web.log b/web.log | tail -40 | cut -c1-300); }
 exit $bad
