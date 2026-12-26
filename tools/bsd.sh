@@ -11,9 +11,13 @@ export PATH="$gnu:/opt/gerbil/bin:$PATH" CC="${CC:-gcc}" OUT="${OUT:-out}"
 [ -f libgambit.a ] || tools/gambit.sh "$here/libgambit.a"
 FJERBIL_SSL="$here/openssl" FJERBIL_GAMBIT="$here/libgambit.a" tools/compile.sh small
 file .small/bin/fjerb; readelf -d .small/bin/fjerb | grep NEEDED && { echo "it wants libraries"; exit 1; }
+mkdir -p "$OUT"
+if [ "$(uname)" != FreeBSD ]; then   # the launcher (tools/pack/become.h) knows only how FreeBSD starts a program. As for the Macs in build.yml
+  cp .small/bin/fjerb "$OUT/fjerb"; tar cf - -C "$OUT" fjerb | xz -T1 --x86 --lzma2=preset=9e,lc=4 > "$OUT/fjerb.tar.xz"; ls -l "$OUT"; exit
+fi
 if [ ! -d /zstd ]; then   # as in Containerfile.pack
   z=$(mktemp -d); curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o "$z/zstd.tar.gz" https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz
   echo "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8  $z/zstd.tar.gz" | sha256sum -c -
   mkdir /zstd; tar xzf "$z/zstd.tar.gz" -C /zstd --strip-components=1
 fi
-mkdir -p "$OUT"; cp .small/bin/fjerb "$OUT/fjerb-unpacked"; sh tools/pack/pack.sh "$here/$OUT/fjerb-unpacked" "$here/$OUT/fjerb"; ls -l "$OUT"
+cp .small/bin/fjerb "$OUT/fjerb-unpacked"; sh tools/pack/pack.sh "$here/$OUT/fjerb-unpacked" "$here/$OUT/fjerb"; ls -l "$OUT"

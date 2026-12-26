@@ -19,7 +19,7 @@ jobs:
           release: "7.9"
           mem: 14000
           run: |
-            mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 coreutils gsed sqlite3 pkgconf || pkg_info -Q openssl
+            mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 coreutils gsed sqlite3 pkgconf xz || pkg_info -Q openssl
             here=$PWD; mkdir -p /opt/tree; df -h; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
             f=/opt/tree/g/src/std/build-features.ss; [ ! -f $f ] || { sed 's/sqlite #f/sqlite #t/' $f > f.new; cat f.new > $f; }
             tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
@@ -31,6 +31,13 @@ jobs:
           path: gerbil.tar.zst
           key: gerbil-openbsd-x86_64-v0.19-${{ github.run_id }}
       - run: test -f gerbil.right
+      - uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3
+        with:
+          run: |
+            rm -f gerbil.tar.zst; export CC=egcc
+            tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil
+      - uses: actions/upload-artifact@v7
+        with: { name: fjerb-openbsd-x86_64, path: out, if-no-files-found: error }
   netbsd:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
@@ -58,3 +65,10 @@ jobs:
           path: gerbil.tar.zst
           key: gerbil-netbsd-x86_64-v0.19-${{ github.run_id }}
       - run: test -f gerbil.right
+      - uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d
+        with:
+          run: |
+            rm -f gerbil.tar.zst; export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin
+            tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil
+      - uses: actions/upload-artifact@v7
+        with: { name: fjerb-netbsd-x86_64, path: out, if-no-files-found: error }
