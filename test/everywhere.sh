@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.." || exit 1
 export HERE=1 FJ=$1 GIT_CONFIG_NOSYSTEM=1; bad=0; mkdir -p .out; rm -f .out/e-* .out/helps-*.json .out/errors-*
 limit() { perl -e 'alarm shift; exec @ARGV or die' 480 "$@"; echo "$(date +%T) $* ended: $?" >> .out/everywhere.log; }   # a Mac has no timeout
 : > .out/everywhere.log
+many=20; [ "$(uname)" = Darwin ] && many=4   # how many suites at once: GitHub's Macs are slow, and then a command takes longer than its test allows
 compare=; case "$(fj version 2>/dev/null)" in "fj v0.7.0"*) compare=1;; *) echo "without the real fj";; esac
 { if [ -n "$compare" ]; then
     limit test/play.sh > .out/e-0-play 2>&1; echo "$(tail -1 .out/everywhere.log | grep -q 'ended: 0$' && echo right || echo WRONG): $(grep 'steps the same' .out/e-0-play)" >> .out/e-0-play
@@ -12,7 +13,7 @@ compare=; case "$(fj version 2>/dev/null)" in "fj v0.7.0"*) compare=1;; *) echo 
   fi
   curl -s -o /dev/null -u drew:password1 -H 'Content-Type: application/json' -d '{"name":"one","auto_init":true}' http://localhost:3118/api/v1/user/repos   # some tests look at it; the scenarios make it too
   for t in api headers ${compare:+tasks web-page}; do limit python3 test/$t.py "$FJ" > .out/e-$t 2>&1; done &   # one after the other: they listen on the same port
-  for t in json-output prs reviews notifications dashboard issues repos files runners releases extras admin remotes setup; do limit python3 test/$t.py "$FJ" > .out/e-$t 2>&1 & done
+  for t in json-output prs reviews notifications dashboard issues repos files runners releases extras admin remotes setup; do while [ "$(jobs -r | wc -l)" -ge "$many" ]; do sleep 0.3; done; limit python3 test/$t.py "$FJ" > .out/e-$t 2>&1 & done
   python3 tools/manual.py --check-page "$FJ" > .out/e-manual 2>&1 && echo "the manual's page: right" > .out/e-manual &
   wait; }
 for f in .out/e-*; do l=$(tail -n1 "$f" | cut -c1-300); echo "${f#.out/e-}: $l"; grep -q 'right\|15 of 15 the same' <<<"$l" && ! grep -a -q "WRONG\|NOT TESTED\|Traceback" "$f" || { bad=1; wrong="$wrong $f"; }; done
