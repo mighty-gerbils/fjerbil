@@ -71,7 +71,7 @@ reads = [(f'repo view {D}', named('full_name', f'drew/{R}')), (f'repo labels {D}
 with cf.ThreadPoolExecutor(6) as ex:
     for res in ex.map(lambda c: check(*c), reads): report(res)
 for line, want in [(f'pr unassign -p {P} drew', dict), (f'pr close {P}', named('state', 'closed')), (f'issue close {I}', named('state', 'closed')), (f'pr reopen {P}', named('state', 'open')), (f'issue reopen {I}', named('state', 'open')), (f'pr overview --repo {D}', list)]: report(check(line, want))
-git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_output=True, env={'HOME': home, 'PATH': os.environ['PATH']})
+git = lambda *a: subprocess.run(['git', *a], cwd=home, check=True, capture_output=True, env={'GIT_CONFIG_NOSYSTEM': '1', 'HOME': home, 'PATH': os.environ['PATH']})
 git('clone', '-q', H.replace('//', f'//drew:{token}@') + f'/drew/{R}', 'w'); git('-C', 'w', 'checkout', '-qb', 'agit'); open(f'{home}/w/c.txt', 'w').write('c'); git('-C', 'w', 'add', '.'); git('-C', 'w', '-c', 'user.name=d', '-c', 'user.email=d@example.com', 'commit', '-qm', 'three')
 report(check('-C w pr create Agit --agit --body Text', named('title', 'Agit')))
 for line, want in [(f'issue attach {I} file.txt', lambda x: x[0]['name'] == 'file.txt'), (f'issue react {I} heart', lambda x: x[0]['content'] == 'heart'), (f'issue due {I} 2030-01-02', lambda x: x['due_date'].startswith('2030-01-0')), (f'issue timeline {I}', list), (f'issue time add {I} 1h', named('time', 3600)), (f'issue time list {I}', some('time', 3600)), ('issue time running', list), ('issue search --everywhere', list)]: report(check(line, want))

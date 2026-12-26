@@ -39,7 +39,7 @@ SLOW = """  slow:
     steps:
       - run: for i in $(seq 5); do echo "line $i"; sleep 1; done
 """
-def git(*a): return subprocess.run(['git', *a], cwd=f'{home}/w', check=True, capture_output=True, text=True, env={**ENV, 'GIT_AUTHOR_NAME': 'd', 'GIT_AUTHOR_EMAIL': 'd@example.com', 'GIT_COMMITTER_NAME': 'd', 'GIT_COMMITTER_EMAIL': 'd@example.com'}).stdout
+def git(*a): return subprocess.run(['git', *a], cwd=f'{home}/w', check=True, capture_output=True, text=True, env={'GIT_CONFIG_NOSYSTEM': '1', **ENV, 'GIT_AUTHOR_NAME': 'd', 'GIT_AUTHOR_EMAIL': 'd@example.com', 'GIT_COMMITTER_NAME': 'd', 'GIT_COMMITTER_EMAIL': 'd@example.com'}).stdout
 def push(text, message, branch):
     os.makedirs(f'{home}/w/.forgejo/workflows', exist_ok=True); open(f'{home}/w/.forgejo/workflows/ci.yml', 'w').write(text); git('add', '.'); git('commit', '-qm', message); git('push', '-q', 'origin', f'HEAD:{branch}')
     for _ in range(50):   # until the server has made the run
