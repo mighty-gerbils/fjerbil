@@ -33,6 +33,7 @@ if [ "$1" = small ]; then
     # Gambit's runtime made for size (tools/gambit.sh)
     [ -z "$FJERBIL_GAMBIT" ] || cp "$FJERBIL_GAMBIT" "$lib/../libgambit.a"
     # C's unwind tables: our own code has none, by an option in build.ss, but these libraries do: 1 MB, for C++ and debuggers
+    [ "$(uname)" = OpenBSD ] ||   # its objcopy is of 2006, and breaks them
     for f in "$lib/../libgambit.a" $FJERBIL_ROOT/usr/lib/libc.a $FJERBIL_ROOT/usr/lib/libz.a $FJERBIL_ROOT/usr/lib/libssl.a $FJERBIL_ROOT/usr/lib/libcrypto.a; do [ ! -f "$f" ] || objcopy --remove-section .eh_frame "$f"; done
   fi
   for f in "$lib/std__format__writer.scm" "$lib/std__encoding__json__writer.scm"; do

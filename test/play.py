@@ -79,6 +79,6 @@ def play(f):
             if 'browse' in line or '--web' in line: time.sleep(0.15)
             if os.path.exists(home + '/opened'): out.append(open(home + '/opened').read()); os.remove(home + '/opened')
     r = clean('\n'.join(out) + '\n', home); shutil.rmtree(home, ignore_errors=True); return r
-with cf.ThreadPoolExecutor(8) as ex:
+with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', 8))) as ex:   # at the same time, a list may show what another scenario has made, or not yet
     for f, r in zip(files, ex.map(play, files)): print(f'===== {os.path.basename(f)}\n{r}', end='')
 shutil.rmtree(nogit)

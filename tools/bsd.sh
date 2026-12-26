@@ -3,6 +3,7 @@
 # What openssl and libgambit.a are there already is taken. First: gcc, gmake, bash, git, curl, perl5, zstd, coreutils, gsed, binutils.
 set -e
 cd "$(dirname "$0")/.."; here=$PWD
+[ "$(uname)" != OpenBSD ] || ulimit -d unlimited   # Gambit takes more than the 4 GB that root gets
 # the scripts want GNU's programs, which have a g before their names here
 gnu=$(mktemp -d); for p in make sed readlink sha256sum nproc seq head tail sort cp; do ln -s "$(command -v g$p)" "$gnu/$p"; done; ln -s "$(command -v gnustat || command -v gstat)" "$gnu/stat"   # FreeBSD has another gstat
 echo 'sysctl -n hw.ncpu' > "$gnu/getconf"; chmod +x "$gnu/getconf"   # only asked for the number of processors
