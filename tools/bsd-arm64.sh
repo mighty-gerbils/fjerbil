@@ -5,7 +5,8 @@ set -e
 cd "$(dirname "$0")/.."; here=$PWD
 pkg install -y aarch64-gcc14 aarch64-freebsd-sysroot >/dev/null
 gcc=$(ls /usr/local/bin/aarch64-unknown-freebsd*-gcc14); system=${gcc##*/}; system=${system%-gcc14}; root=/usr/local/freebsd-sysroot/aarch64
-printf '#!/bin/sh\nexec %s --sysroot=%s "$@"\n' "$gcc" "$root" > /usr/local/bin/arm64-gcc; chmod +x /usr/local/bin/arm64-gcc
+# LIBRARY_PATH means nothing to a compiler for another machine
+printf '#!/bin/sh\nexec %s --sysroot=%s "$@" -L%s\n' "$gcc" "$root" "$here/openssl/lib" > /usr/local/bin/arm64-gcc; chmod +x /usr/local/bin/arm64-gcc
 export FJERBIL_FOR=arm64 CC=arm64-gcc GERBIL_GCC=arm64-gcc FJERBIL_HOST=$system FJERBIL_ROOT=$root OUT=out-arm64
 sed "s/^C_COMPILER=.*/C_COMPILER=arm64-gcc/" /opt/gerbil/bin/gambuild-C > g.new; cat g.new > "$(realpath /opt/gerbil/bin/gambuild-C)"; rm g.new; grep '^C_COMPILER\|^FLAGS_OBJ\|^FLAGS_OPT' /opt/gerbil/bin/gambuild-C
 # in the same places, or Gerbil's modules would be compiled again
