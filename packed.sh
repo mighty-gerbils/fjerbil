@@ -13,3 +13,4 @@ if [ "$(uname)" = Darwin ]; then
 fi
 grep -c . /dev/null; cd "$top/t"; for o in "-s" "-Wl,-x,-S"; do cc -o "s$o" -x c - $o <<<'static int q(int x){return x*2;} int main(int c,char**v){return q(c)-2;}'; "./s$o"; echo "$o: $?"; ls -l "s$o"; done
 [ "$(uname)" != Darwin ] || python3 "$here/t.py" $b/test-packed-program $b/test-ordinary-program
+sw_vers; /usr/bin/tar --version; xz --version; for f in --arm64 --x86; do rm -rf z; mkdir z; tar cf - -C $b test-ordinary-program | xz $f --lzma2=preset=9e,lc=2,lp=2 > f.tar.xz; /usr/bin/tar -xf f.tar.xz -C z; cmp $b/test-ordinary-program z/test-ordinary-program && echo "FILTER $f: this tar reads it"; done
