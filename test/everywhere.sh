@@ -10,7 +10,6 @@ compare=; case "$(fj version 2>/dev/null)" in "fj v0.7.0"*) compare=1;; *) echo 
   fi
   curl -s -o /dev/null -u drew:password1 -H 'Content-Type: application/json' -d '{"name":"one","auto_init":true}' http://localhost:3118/api/v1/user/repos   # some tests look at it; the scenarios make it too
   for t in api headers ${compare:+tasks web-page}; do python3 test/$t.py "$FJ" > .out/e-$t 2>&1; done &   # one after the other: they listen on the same port
-  [ -z "$JOBS" ] || wait   # few at once: then the scenarios are slow, and would see what the others make
   for t in json-output prs reviews notifications dashboard issues repos files runners releases extras admin remotes setup; do python3 test/$t.py "$FJ" > .out/e-$t 2>&1 & done
   python3 tools/manual.py --check-page "$FJ" > .out/e-manual 2>&1 && echo "the manual's page: right" > .out/e-manual &
   wait; }

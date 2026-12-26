@@ -1,10 +1,10 @@
-# fjerb for the BSDs. GitHub has none: they run in a virtual machine on its Linux machines
-name: bsd-others
+# fjerb for NetBSD, as bsd.yml does for FreeBSD. No launcher and no test suites there
+name: netbsd
 
 on:
   workflow_dispatch:
   push:
-    branches: ["check/bsd-others"]
+    branches: ["check/bsd-netbsd"]
 
 permissions:
   contents: read
@@ -14,48 +14,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  openbsd:
-    name: openbsd-x86_64
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    steps:
-      - uses: actions/checkout@v6
-      # Gerbil's tree, also a half-finished one: the next run goes on with it
-      - uses: actions/cache/restore@v5
-        with:
-          path: gerbil.tar.zst
-          key: gerbil-openbsd-x86_64-v0.19-${{ github.run_id }}
-          restore-keys: gerbil-openbsd-x86_64-v0.19-
-      - name: Keep OpenSSL and Gambit's runtime
-        uses: actions/cache@v5
-        with:
-          path: |
-            openssl*
-            libgambit*
-          key: libraries-openbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh', 'tools/bsd-arm64.sh') }}
-      # one step for everything: another one would start another machine
-      - name: Gerbil, and fjerb with it
-        uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3   # v1.4.9
-        with:
-          release: "7.9"
-          mem: 14000
-          run: |
-            export CC=egcc; mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 sqlite3 xz coreutils gsed
-            here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
-            before=$(cksum < /opt/tree/done || true)
-            tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
-            [ -n "$ok" ] && [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
-            [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
-      - uses: actions/cache/save@v5
-        if: always()
-        with:
-          path: gerbil.tar.zst
-          key: gerbil-openbsd-x86_64-v0.19-${{ github.run_id }}
-      - run: test -f right && sha256sum out*/*
-      - uses: actions/upload-artifact@v7
-        with: { name: fjerb-openbsd-x86_64, path: out, if-no-files-found: error }
-        if: always()
-
   netbsd:
     name: netbsd-x86_64
     runs-on: ubuntu-24.04

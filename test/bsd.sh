@@ -8,7 +8,7 @@ pkg install -y bash python3 git gnupg curl forgejo17 >/dev/null
 [ -x real/fj ] || { pkg install -y rust pkgconf >/dev/null; cargo install --quiet --locked --root /tmp/cargo --features update-check forgejo-cli@0.7.0; mkdir -p real; cp /tmp/cargo/bin/fj real/; }
 cp real/fj /usr/local/bin/fj; fj version --verbose
 forgejo=$(pkg info -l forgejo17 | grep -o '/.*/bin/forgejo\|/.*/sbin/forgejo' | head -1); "$forgejo" --version
-# JOBS=1: this virtual machine is slow, and the two programs don't get equally far
+# JOBS=1: this virtual machine is slow (test/play.py)
 # where the tests look for them
 ln -sf /usr/local/bin/bash /bin/bash; ln -sf /usr/local/bin/git /usr/bin/git
 pw useradd tester -m -s /bin/sh; t=/home/tester/fjerbil; cp -R . $t; chown -R tester $t

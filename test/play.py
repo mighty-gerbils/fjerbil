@@ -61,7 +61,7 @@ def play(f):
         if not line.strip() or line.startswith('#'): continue
         line = line.replace('{B}', f'http://localhost:{PORT}').replace('{P}', PORT).replace('{S}', str(int(PORT) + 10)).replace('{T}', os.path.abspath('test')); out.append('» ' + line)
         if line.startswith('$ '):
-            r = subprocess.run(['sh', '-c', line[2:]], cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True); out.append(r.stdout + r.stderr + (f'[{r.returncode}]\n' if r.returncode else ''))
+            r = subprocess.run(['sh', '-c', line[2:].replace('sleep 1', 'sleep 4') if 'JOBS' in os.environ else line[2:]], cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True); out.append(r.stdout + r.stderr + (f'[{r.returncode}]\n' if r.returncode else ''))
         elif line.startswith('@ '): sign(line[2:].strip())
         elif line.startswith('< '): inp = line[2:].replace('\\n', '\n') + '\n'
         elif line[:2].strip() == 'S': open(home + '/ed-sed', 'w').write(line[2:] + '\n')
@@ -79,6 +79,6 @@ def play(f):
             if 'browse' in line or '--web' in line: time.sleep(0.15)
             if os.path.exists(home + '/opened'): out.append(open(home + '/opened').read()); os.remove(home + '/opened')
     r = clean('\n'.join(out) + '\n', home); shutil.rmtree(home, ignore_errors=True); return r
-with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', 8))) as ex:   # at the same time, a list may show what another scenario has made, or not yet
+with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', 8))) as ex:   # JOBS=1 for a slow machine: at the same time, a list may show what another scenario has made, or not yet, and the server is later with feeds and pushed branches
     for f, r in zip(files, ex.map(play, files)): print(f'===== {os.path.basename(f)}\n{r}', end='')
 shutil.rmtree(nogit)

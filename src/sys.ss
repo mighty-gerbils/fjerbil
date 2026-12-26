@@ -30,12 +30,14 @@
 (def (read-stdin line?)   ; bytes: a line without its end, or all of it
   (let loop ((acc [])) (let (c (%getc)) (if (or (< c 0) (and line? (= c 10))) (list->u8vector (reverse acc)) (loop (cons c acc))))))
 (def (stdin-line) (utf8->string (read-stdin #t)))
-;; a line that isn't shown while it's typed. Control-C ends the program, and the terminal is as it was
-(def (secret-line)
-  (if (or (not in-tty?) (not (zero? (%echo 0)))) (stdin-line)
-      (let loop ((acc []))
-        (let (c (%getc))
-          (cond ((or (< c 0) (= c 10)) (%echo 1) (utf8->string (list->u8vector (reverse acc)))) (else (loop (cons c acc))))))))
+;; a line that isn't shown while it's typed; prompt writes the question, once nothing is shown any more. Control-C ends the program, and the terminal is as it was
+(def (secret-line prompt)
+  (if (or (not in-tty?) (not (zero? (%echo 0)))) (begin (prompt) (stdin-line))
+      (begin
+        (prompt)
+        (let loop ((acc []))
+          (let (c (%getc))
+            (cond ((or (< c 0) (= c 10)) (%echo 1) (utf8->string (list->u8vector (reverse acc)))) (else (loop (cons c acc)))))))))
 (def (stdin-all) (utf8->string (read-stdin #f)))
 
 ;; bytes to standard output, as they are
