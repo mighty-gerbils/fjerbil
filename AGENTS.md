@@ -47,7 +47,7 @@ What makes it small, in `build.ss` and `tools/`:
 - `tools/openssl.sh`: our own OpenSSL, with only what a TLS client needs and what Gerbil's modules name. Without QUIC, DTLS, CMP, old ciphers, and a 0.7 MB AES-GCM for AVX-512 only. Alpine's has everything. On GitHub only, as the next one.
 - `tools/gambit.sh`: Gambit's runtime made for size: no C entries, `-Os`. −156 KB packed, and no slower that we could measure. For Gerbil v0.19 only: a new Gerbil needs its version and checksum in there.
 - The unwind tables of the libraries, taken out with `objcopy` in `tools/compile.sh`: −241 KB packed.
-- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs. Starting takes about 30 ms, 15 of them for unpacking (0.18.2: 47 to 62).
+- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs. See Speed.
 
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. `xz` does the same for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
 
@@ -60,6 +60,18 @@ What is in it (0.18.2, packed, measured by leaving it out): our code with Gerbil
 A Mac can't run a program from memory, but APFS keeps a file compressed: `tar --hfsCompression -xf …` or `ditto --hfsCompression` make 20.8 MB into 7.1 on the disk, and the signature stays right (0.19.0 for Intel). `mv` keeps it so, `cp` and `install` don't. Windows has the same for its own programs: `compact /c /exe:lzx` makes 20.5 MB into 7.7, starting as fast, and a copy isn't compressed. Neither makes the download smaller.
 
 Tried and not taken: splitting the tables of 8-byte words by byte, or addresses in them relative or highest byte first (0 to 60 KB bigger), xz (−544 KB, but unpacking takes 0.25 s at each start), a smaller window for zstd (bigger, no faster), leaving out German and Chinese (−33 KB). Not tried: Gambit's `_eval` and `_repl`, which are never used (about −140 KB, a guess), and the names of symbols.
+
+## Speed
+
+What a start costs, measured on 2026-12-26 with programs taken in turn, because the PC is busy: compare medians of 100, and `perf stat -e instructions:u,page-faults`, which hardly change. What makes it fast:
+
+- The launcher (`tools/pack/stub.c`) unpacks the program to the addresses where it wants to be, and jumps into it. Before, it wrote a file in memory and started that: nearly all data of a program by Gambit is addresses, which it corrects when it starts, so 2,600 pages were copied one by one. Where making memory executable isn't allowed (SELinux without `execmem`, systemd's `MemoryDenyWriteExecute`) it still takes the file.
+- The longest of the four frames is what a start waits for, so `tools/pack/pack.sh` makes them even: 15 KB bigger, paid for by a smaller launcher (`-Os` but for the two files that do the work, no `malloc`, no relro).
+- Pages are asked for at once (`MADV_POPULATE_WRITE`), not as large pages: with scattered memory `MADV_HUGEPAGE` made a start 10 ms slower.
+- Gambit's heap begins with 16 MB instead of 2 (`fj_heap` in `src/sys.ss`, by `GAMBOPT`, which wins when the user sets it): no garbage collection in most commands. Each one reads all globals of the program, 1.2 ms.
+- `%find-entry` in `src/sys.ss` looks for a text in C: 126,000 characters for each, and a page of help has 30.
+- Connections stay open (`src/api.ss`): each new one costs a trip to the server, two with TLS. What only reads is asked again when the server has closed it.
+- Of the system's 150 authorities only those that a server's certificate names are made (`src/tls.ss`).
 
 ## Tests
 
