@@ -26,6 +26,12 @@ CALLS = BIND | {'bind-specializer!', 'create-prototype', 'class-type-properties-
 def never(what): return f'(lambda _ (error "{what}, which this program was made without"))'
 MD = 'std/text/markup/md/'
 INSTEAD = {
+    # a power of 2 by expt, the only one in the program: with it come logarithms, complex numbers and arc tangents
+    'raw-table-size-hint->size': '(lambda (n) (if (and (fixnum? n) (fx> n 0)) (fx* (fxmax 2 (fxarithmetic-shift-left 1 (integer-length n))) 4) 16))',
+    # Gerbil's additions to the readtable: nothing is read (gambit-less.py)
+    '__read-sharp-template': '(lambda (re next start) #f)', '__read-sharp-bang': '(lambda (re next start) #f)',
+    # faults in the source of a program, which nothing makes; the class stays, as other code names it
+    'SyntaxError::display-exception': never('Syntax'),
     # to-string of any object, by way of all of std/format and std/serde. Only the network's addresses use to-string, and they have methods of their own
     'std/string/stringer#:t::std/string/stringer::Stringer::to-string': '(lambda (x) (let ((p (open-output-string))) (display x p) (get-output-string p)))',
     # bytes from a port of characters, or to a port: std/io reads memory, sockets and processes for us, and writes memory and sockets

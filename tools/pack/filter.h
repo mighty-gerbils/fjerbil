@@ -1,4 +1,4 @@
-/* filter.h: makes machine code repeat itself more, for the compressor, and undoes that when the program starts.
+/* filter.h: makes machine code and tables of addresses repeat themselves more, for the compressor, and undoes that when the program starts.
    A call says how far away its target is, so each call of one function is another number. Here it says where the target is, from the start of the code.
    Both directions read the same instructions, so nothing about them has to be stored. */
 #include <stdint.h>
@@ -70,9 +70,37 @@ static void filter(unsigned char *p, uint32_t size, uint32_t from, uint32_t to, 
 static void filter(unsigned char *p, uint32_t size, uint32_t from, uint32_t to, int encode) { (void)p; (void)size; (void)from; (void)to; (void)encode; }
 #endif
 
-/* The code in the part from … to of the program at p */
-static void filter_part(unsigned char *p, size_t from, size_t to, size_t code, size_t size, int encode) {
-  if (from < code) from = code;
-  if (to > code + size) to = code + size;
-  if (from < to) filter(p + code, size, from - code, to - code, encode);
+/* The tables that Gambit's C makes are full of addresses, 8 bytes each, and one is mostly a little after or before the last: the distance is written instead,
+   as a small number (0, -1, 1, -2, …) above the program's first address. So an address of the program becomes another one, and nothing else is touched. */
+static void addresses(unsigned char *p, size_t from, size_t to, uint64_t base, uint64_t span, int encode) {
+#if __SIZEOF_POINTER__ == 8 && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+  uint64_t last = 0;
+  for (size_t i = (from + 7) & ~(size_t)7; i + 8 <= to; i += 8) {
+    uint64_t v, d;
+    memcpy(&v, p + i, 8);
+    if ((v -= base) >= span) continue;
+    if (encode) {
+      d = v >= last ? v - last : v + span - last; last = v;
+      v = d <= (span - 1) / 2 ? 2 * d : 2 * (span - d) - 1;
+    } else {
+      v = (v & 1 ? span - (v + 1) / 2 : v / 2) + last;
+      last = v = v >= span ? v - span : v;
+    }
+    v += base;
+    memcpy(p + i, &v, 8);
+  }
+#else
+  (void)p; (void)from; (void)to; (void)base; (void)span; (void)encode;
+#endif
+}
+
+/* Where they are in the file, and the addresses that the program has in memory. pack.sh finds out */
+struct places { size_t code, code_size, data, data_size, base, span; };
+
+/* The part from … to of the program at p */
+static void filter_part(unsigned char *p, size_t from, size_t to, const struct places *w, int encode) {
+  size_t a = from < w->code ? w->code : from, b = to > w->code + w->code_size ? w->code + w->code_size : to;
+  if (a < b) filter(p + w->code, w->code_size, a - w->code, b - w->code, encode);
+  a = from < w->data ? w->data : from; b = to > w->data + w->data_size ? w->data + w->data_size : to;
+  if (a < b) addresses(p, a, b, w->base, w->span, encode);
 }
