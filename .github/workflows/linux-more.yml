@@ -35,8 +35,50 @@ jobs:
         run: |
           docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" sh -c 'apk add -q perl make curl linux-headers && tools/gambit.sh -c "$PWD/gambit-c"'
           sudo tar czf gambit-c.tar.gz gambit-c
+      - name: Keep the program's C
+        id: program
+        uses: actions/cache@v5
+        with:
+          path: program
+          key: program-c-${{ hashFiles('src/**', 'data/**', 'build.ss', 'gerbil.pkg', 'tools/compile.sh', 'tools/cross/keep-*') }}
       - name: The program's C
-        run: docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/compile.sh c
-      - run: mkdir -p program && sudo cp .c/c/* program && cat program/*-options && grep -h '^ *#include "' program/*.c | sort | uniq -c
+        if: steps.program.outputs.cache-hit != 'true'
+        run: |
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/compile.sh c
+          mkdir program && cp .c/c/* program
+      - run: cat program/*-options && grep -h '^ *#include "' program/*.c | sort | uniq -c
       - uses: actions/upload-artifact@v7
         with: { name: c, path: "program\ngambit-c.tar.gz", if-no-files-found: error }
+
+  build:
+    needs: c
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { arch: riscv64, triple: riscv64-linux-gnu }
+    name: ${{ matrix.arch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with: { name: c, path: c }
+      - name: Compilers, and Alpine's C library
+        run: |
+          tar xzf c/gambit-c.tar.gz -C c
+          docker build -q -t cross -f Containerfile.cross --build-arg TRIPLES=${{ matrix.triple }} .
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/cross/sysroot.sh ${{ matrix.arch }} cross/${{ matrix.arch }}/sys
+          sudo chown -R "$(id -u)" cross c
+      - name: Keep OpenSSL and Gambit's runtime
+        uses: actions/cache@v5
+        with:
+          path: |
+            cross/${{ matrix.arch }}/ssl
+            cross/${{ matrix.arch }}/gambit
+          key: cross-${{ matrix.arch }}-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh', 'tools/cross/*', 'Containerfile.cross') }}
+      - name: Compile and pack
+        run: docker run --rm -v "$PWD:$PWD" -w "$PWD" cross tools/cross.sh ${{ matrix.arch }} c out
+      - uses: actions/upload-artifact@v7
+        with: { name: "fjerb-linux-${{ matrix.arch }}", path: out, if-no-files-found: error }

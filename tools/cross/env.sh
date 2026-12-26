@@ -1,7 +1,7 @@
 # env.sh, read by the others: what the processor $ARCH needs. That is Alpine's name.
 #   triple: of Debian's compiler. host: for Gambit's configure. ssl: OpenSSL's name. flags: for all C. link: for the linker
 #   tco: does each call at the end of a function become a jump? Gambit's code can count on that, or do without
-tco=yes flags= link=
+tco=yes flags= link= filter=
 case "$ARCH" in
   riscv64)     triple=riscv64-linux-gnu         host=riscv64-unknown-linux-musl         ssl=linux64-riscv64;;
   armv7)       triple=arm-linux-gnueabihf       host=armv7-unknown-linux-musleabihf     ssl=linux-armv4;;
