@@ -37,6 +37,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.18.0 | 5,154,152 | 24,191,944 | settings, accounts, certificates |
 | 0.18.1 | 5,178,728 | 24,330,408 | files on the server, quotas, times |
 | 0.18.2 | 5,170,536 | 24,283,784 | Gerbil v0.19, without C entries; `:std/text/rx` |
+| 0.19.0 | 4,449,312 | 20,910,440 | our own OpenSSL and Gambit runtime, no unwind tables of libraries, a smaller launcher |
 
 What makes it small, in `build.ss` and `tools/`:
 

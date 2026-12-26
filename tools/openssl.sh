@@ -3,7 +3,7 @@
 # Look for a new version before each release: its faults are ours. On a Mac it takes the certificates of macOS.
 set -e
 v=4.1.1; sum=cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62; work=$(mktemp -d); cd "$work"
-curl -sSfL -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-$v/openssl-$v.tar.gz"
+curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-$v/openssl-$v.tar.gz"
 if command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum -c -; else echo "$sum  openssl.tar.gz" | shasum -a 256 -c -; fi
 tar xzf openssl.tar.gz; cd "openssl-$v"
 case "$(uname -s)-$(uname -m)" in

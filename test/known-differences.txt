@@ -42,3 +42,4 @@ Steps of test/scenarios where ours may differ from fj 0.7.0. Most are in the man
 » -C c4 pr create "Two" --base main --head t
 » -C c1 pr checkout 1
 » release list -r drew/tags --include-draft
+» user gpg upload bob@example.com --no-verify

@@ -80,7 +80,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Install Gerbil
         run: |
-          brew tap mighty-gerbils/gerbil https://git.cons.io/mighty-gerbils/homebrew-gerbil
+          for i in 1 2 3; do brew tap mighty-gerbils/gerbil https://git.cons.io/mighty-gerbils/homebrew-gerbil && break; sleep 30; done
           brew trust --formula mighty-gerbils/gerbil/gerbil-scheme-with-ssl
           brew install mighty-gerbils/gerbil/gerbil-scheme-with-ssl
       - name: Keep OpenSSL

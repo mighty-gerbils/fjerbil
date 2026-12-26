@@ -4,7 +4,7 @@ set -e
 out=$1; work=$(mktemp -d); cd "$work"
 v=0.19; sum=be3a05dca0c354d45171256ae23c87b23911a350b17f1ee8fe0cca1e74a592de
 case "$(gxi --version)" in "Gerbil v$v on "*) ;; *) echo "gambit.sh is for Gerbil v$v" >&2; exit 1;; esac
-curl -sSfL -o gerbil.tar.gz "https://git.cons.io/mighty-gerbils/gerbil/releases/download/v$v/gerbil-v$v.tar.gz"
+curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o gerbil.tar.gz "https://git.cons.io/mighty-gerbils/gerbil/releases/download/v$v/gerbil-v$v.tar.gz"
 echo "$sum  gerbil.tar.gz" | sha256sum -c -
 mkdir g; tar xzf gerbil.tar.gz -C g --strip-components=1; cd g/src/gambit
 home=$(gxi -e '(begin (display (gerbil-home)) (newline))')
