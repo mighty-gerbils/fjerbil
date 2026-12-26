@@ -4,17 +4,19 @@
 set -e
 v=4.1.1; sum=cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62; work=$(mktemp -d); cd "$work"
 curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-$v/openssl-$v.tar.gz"
-if command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum -c -; else echo "$sum  openssl.tar.gz" | shasum -a 256 -c -; fi
+if command -v openssl >/dev/null; then [ "$(openssl dgst -sha256 -r openssl.tar.gz | cut -c1-64)" = $sum ] || { echo "another openssl.tar.gz"; exit 1; }; elif command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum -c -; else echo "$sum  openssl.tar.gz" | shasum -a 256 -c -; fi
 tar xzf openssl.tar.gz; cd "openssl-$v"
 case "$(uname -s)-$(uname -m)" in
+  *BSD-*) case "$(uname -m)" in amd64|x86_64) target=BSD-x86_64;; *) target=BSD-aarch64;; esac; export CC=gcc MAKE=gmake; flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
   Darwin-*) target=darwin64-$(uname -m)-cc; flags=-Os;;
   *) target=linux-$(uname -m); flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
 esac
+certificates=/etc/ssl; [ "$(uname)" != NetBSD ] || certificates=/etc/openssl
 # a second AES-GCM for processors with AVX-512 only: 0.7 MB
 sed -i.old 's/^if (\$avx512vaes>0) {/if (0) {/' crypto/modes/asm/aes-gcm-avx512.pl
-./Configure "$target" --prefix="$1" --openssldir=/etc/ssl --libdir=lib no-shared no-module no-tests no-apps no-docs \
+./Configure "$target" --prefix="$1" --openssldir=$certificates --libdir=lib no-shared no-module no-tests no-apps no-docs \
   no-quic no-dtls no-cmp no-cms no-ts no-ocsp no-ct no-srp no-srtp no-gost no-comp no-async no-ssl-trace no-nextprotoneg no-legacy no-ec2m \
   no-aria no-idea no-seed no-rc2 no-rc5 no-md2 no-md4 no-mdc2 no-sm2 no-sm3 no-sm4 no-ml-dsa no-slh-dsa no-lms $flags >configured 2>&1 || { tail -20 configured; exit 1; }
 [ -z "$CONFIGURE_ONLY" ] || exit 0
-make -j"$(getconf _NPROCESSORS_ONLN)" >made 2>&1 || { tail -40 made; exit 1; }
-make install_dev >/dev/null; ls -l "$1/lib"
+"${MAKE:-make}" -j"$(getconf _NPROCESSORS_ONLN)" >made 2>&1 || { tail -40 made; exit 1; }
+"${MAKE:-make}" install_dev >/dev/null; ls -l "$1/lib"

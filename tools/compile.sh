@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 case "$1" in static|small) out=.$1; export FJERBIL_STATIC=$1;; *) out=.gerbil;; esac
 export GERBIL_PATH="$PWD/$out" GERBIL_BUILD_CORES="${GERBIL_BUILD_CORES:-4}"
 mac=; [ "$(uname)" = Darwin ] && mac=1
+linux=; [ "$(uname)" = Linux ] && linux=1
 mkdir -p $out; rm -f $out/bin/fjerb*
 lib=$(gxi -e '(begin (display (path-expand "lib/static" (gerbil-home))) (newline))')
 change() { sed "$1" "$2" > "$out/changed"; cat "$out/changed" > "$2"; rm "$out/changed"; }   # sed -i differs between systems
@@ -27,8 +28,8 @@ if [ "$1" = small ]; then
   f=$lib/std__os__file.scm
   if [ -z "$mac" ]; then
     command -v apk >/dev/null && apk add -q linux-headers
-    grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
-    grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
+    [ -z "$linux" ] || grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
+    [ -z "$linux" ] || grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
     # Gambit's runtime made for size (tools/gambit.sh)
     [ -z "$FJERBIL_GAMBIT" ] || cp "$FJERBIL_GAMBIT" "$lib/../libgambit.a"
     # C's unwind tables: our own code has none, by an option in build.ss, but these libraries do: 1 MB, for C++ and debuggers

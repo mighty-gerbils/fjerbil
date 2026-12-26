@@ -1,0 +1,18 @@
+#!/bin/sh
+# bsd.sh: everything on a BSD where Gerbil is installed (tools/gerbil-bsd.sh): our own OpenSSL and Gambit runtime, the small program, and that one packed: out/fjerb and out/fjerb-unpacked.
+# What openssl and libgambit.a are there already is taken. First: gcc, gmake, bash, git, curl, perl5, zstd, coreutils, gsed, binutils.
+set -e
+cd "$(dirname "$0")/.."; here=$PWD
+# the scripts want GNU's programs, which have a g before their names here
+gnu=$(mktemp -d); for p in make sed stat readlink sha256sum nproc seq head tail sort cp; do ln -s "$(command -v g$p)" "$gnu/$p"; done
+export PATH="$gnu:/opt/gerbil/bin:$PATH" CC=gcc
+[ -d openssl/lib ] || tools/openssl.sh "$here/openssl"
+[ -f libgambit.a ] || tools/gambit.sh "$here/libgambit.a"
+FJERBIL_SSL="$here/openssl" FJERBIL_GAMBIT="$here/libgambit.a" tools/compile.sh small
+ldd .small/bin/fjerb 2>&1 | grep '=>' && { echo "it wants libraries"; exit 1; }
+if [ ! -d /zstd ]; then   # as in Containerfile.pack
+  z=$(mktemp -d); curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o "$z/zstd.tar.gz" https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz
+  echo "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8  $z/zstd.tar.gz" | sha256sum -c -
+  mkdir /zstd; tar xzf "$z/zstd.tar.gz" -C /zstd --strip-components=1
+fi
+mkdir -p out; cp .small/bin/fjerb out/fjerb-unpacked; "$here/tools/pack/pack.sh" "$here/out/fjerb-unpacked" "$here/out/fjerb"; ls -l out

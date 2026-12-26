@@ -2,7 +2,7 @@
 # pack.sh IN OUT, in the image of Containerfile.pack (tools/pack.sh starts it): compresses IN in four frames that can be unpacked at the same time, and puts the launcher before them.
 # A frame can't refer to the one before, so a cut costs up to 25 KB, or nothing, depending on the place. So: try 31 places, and take the three that give small frames of about the same work.
 set -e
-in=$1; out=$2; here=$(dirname "$0"); work=$(mktemp -d); cd "$work"
+in=$1; out=$2; here=$(cd "$(dirname "$0")" && pwd); work=$(mktemp -d); cd "$work"
 gcc -O2 "$here/filter.c" -o filter
 code=$(readelf -SW "$in" | awk '{ sub(/^ *\[ *[0-9]+\] */, "") } $1 == ".text" { print $4, $5 }'); code="$((0x${code% *})) $((0x${code#* }))"   # where it is in the file, and its size
 original=$in; ./filter "$in" whole $code; in=$PWD/whole   # to find the cuts; then each part by itself
@@ -28,9 +28,10 @@ from=0; k=0; for to in $cuts $size; do
   from=$to; k=$((k + 1))
 done; wait
 cat part.0.zst part.1.zst part.2.zst part.3.zst > fj.zst; cat part.0 part.1 part.2 part.3 | cmp - "$in"; zstd -dqc fj.zst | cmp - "$in"
-cp "$here/stub.c" "$here/filter.h" "$here/packed.S" .; l=/zstd/lib
+cp "$here/stub.c" "$here/filter.h" "$here/become.h" "$here/packed.S" .; l=/zstd/lib
+place=; [ "$(uname)" = Linux ] || place="-Wl,-Ttext-segment=0x70000000 -lpthread"   # become.h: the launcher stays, away from where the program goes
 gcc -O2 -DCODE=${code% *} -DCODE_SIZE=${code#* } -s -static -no-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wl,--gc-sections -Wl,-z,noseparate-code -Wl,--build-id=none \
   -I$l -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -DZSTD_STRIP_ERROR_STRINGS=1 -DHUF_FORCE_DECOMPRESS_X1 -DZSTD_FORCE_DECOMPRESS_SEQUENCES_SHORT \
-  stub.c packed.S $l/common/entropy_common.c $l/common/error_private.c $l/common/fse_decompress.c $l/common/xxhash.c $l/common/zstd_common.c $l/decompress/*.c $l/decompress/huf_decompress_amd64.S -o "$out"
+  stub.c packed.S $l/common/entropy_common.c $l/common/error_private.c $l/common/fse_decompress.c $l/common/xxhash.c $l/common/zstd_common.c $l/decompress/*.c $l/decompress/huf_decompress_amd64.S $place -o "$out"
 echo "frames:$(for f in part.?.zst; do printf ' %s' "$(stat -c %s $f)"; done), launcher: $(($(stat -c %s "$out") - $(stat -c %s fj.zst)))"
 cd /; rm -r "$work"

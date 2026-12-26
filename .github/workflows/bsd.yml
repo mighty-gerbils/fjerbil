@@ -45,3 +45,40 @@ jobs:
           path: gerbil.tar.zst
           key: gerbil-freebsd-x86_64-${{ hashFiles('tools/gerbil-bsd.sh') }}-${{ github.run_id }}
       - run: test -f gerbil.right
+      - name: Keep OpenSSL
+        id: openssl
+        uses: actions/cache@v5
+        with:
+          path: openssl
+          key: openssl-freebsd-x86_64-${{ hashFiles('tools/openssl.sh') }}
+      - name: Keep Gambit's runtime
+        id: gambit
+        uses: actions/cache@v5
+        with:
+          path: libgambit.a
+          key: gambit-freebsd-x86_64-${{ hashFiles('tools/gambit.sh') }}
+      - name: Compile and pack
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
+        with:
+          run: |
+            [ -x /opt/gerbil/bin/gxi ] || { mkdir -p /opt/tree; zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree; tools/gerbil-bsd.sh /opt/tree; }
+            pkg install -y coreutils gsed binutils >/dev/null; rm -f gerbil.tar.zst
+            tools/bsd.sh
+      - run: sha256sum out/*
+      - uses: actions/upload-artifact@v7
+        with: { name: fjerb-freebsd-x86_64, path: out, if-no-files-found: error }
+
+  # On a newer FreeBSD than it was made on, one that never saw Gerbil or our OpenSSL. Forgejo and the real fj are packages there
+  test:
+    needs: freebsd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with: { name: fjerb-freebsd-x86_64, path: got }
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
+        with:
+          release: "15.2"
+          copyback: false
+          run: test/bsd.sh
