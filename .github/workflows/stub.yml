@@ -1,0 +1,11 @@
+name: stub
+on: { push: { branches: ["check/bsd-stub"] } }
+permissions: { contents: read }
+jobs:
+  stub:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915
+        with: { release: "14.5", copyback: false, run: "sh try.sh" }

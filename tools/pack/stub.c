@@ -1,8 +1,14 @@
 /* stub.c: a program that carries another one, compressed: unpacks it into memory (memfd, nothing on disk) and becomes it.
    It is compressed in a few frames, one after the other, and each processor that we have takes the next one.
    Calls in it were changed to compress better: filter.h.
+   On a BSD, which doesn't execute what is only in memory, it does itself what the system does for a program: become().
    tools/pack.sh puts it together; packed.S holds the frames. */
 #define _GNU_SOURCE
+#ifdef __FreeBSD__
+#include <sys/param.h>
+#include <sys/cpuset.h>
+#include <pthread_np.h>
+#endif
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
@@ -12,6 +18,9 @@
 #include <unistd.h>
 #include <zstd.h>
 #include "filter.h"
+#ifndef __linux__
+#include "become.h"
+#endif
 
 #ifndef MFD_EXEC
 #define MFD_EXEC 0x0010U              /* Linux 6.3 */
@@ -70,14 +79,20 @@ int main(int argc, char **argv) {
   if (threads > frames) threads = frames;
   if (threads > THREADS) threads = THREADS;
   /* Large pages, or all pages at once, instead of a fault for each. Only faster: it doesn't matter when the kernel says no. */
+#ifdef __linux__
   madvise(out, total, threads > 1 ? MADV_HUGEPAGE : MADV_POPULATE_WRITE);
+#endif
   pthread_t others[THREADS];
   int started = 0;
   while (started < threads - 1 && !pthread_create(&others[started], 0, unpack, 0)) started++;
   unpack(0);                          /* all of it, when there are no others */
   while (started) pthread_join(others[--started], 0);
   if (wrong) { errno = wrong; return fail(wrong == EINVAL ? "damaged program" : "memory"); }
+#ifdef __linux__
   munmap(out, total);
   fexecve(fd, argv, environ);         /* by /proc or execveat */
+#else
+  become(fd, out, total, argv);
+#endif
   return fail("exec");
 }
