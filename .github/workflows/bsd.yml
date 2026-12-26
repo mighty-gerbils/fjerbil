@@ -1,0 +1,47 @@
+# fjerb for the BSDs. GitHub has none: they run in a virtual machine on its Linux machines
+name: bsd
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["check/bsd*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freebsd:
+    name: freebsd-x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v6
+      # Gerbil's tree, also a half-finished one: the next run goes on with it
+      - uses: actions/cache/restore@v5
+        with:
+          path: gerbil.tar.zst
+          key: gerbil-freebsd-x86_64-${{ hashFiles('tools/gerbil-bsd.sh') }}-${{ github.run_id }}
+          restore-keys: gerbil-freebsd-x86_64-${{ hashFiles('tools/gerbil-bsd.sh') }}-
+      - name: Gerbil
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
+        with:
+          release: "14.5"
+          mem: 14000
+          prepare: pkg install -y gcc gmake bash git curl perl5 zstd >/dev/null
+          run: |
+            here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
+            before=$(cat /opt/tree/done 2>/dev/null | wc -l)
+            tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
+            tail -3 /opt/tree/*.log > gerbil.logs
+            [ "$before" = "$(cat /opt/tree/done | wc -l)" ] || tar cf - -C /opt/tree . | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
+            ls -l gerbil.tar.zst; cat /opt/tree/done
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: gerbil.tar.zst
+          key: gerbil-freebsd-x86_64-${{ hashFiles('tools/gerbil-bsd.sh') }}-${{ github.run_id }}
+      - run: test -f gerbil.right
