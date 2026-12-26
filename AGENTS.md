@@ -38,6 +38,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.18.1 | 5,178,728 | 24,330,408 | files on the server, quotas, times |
 | 0.18.2 | 5,170,536 | 24,283,784 | Gerbil v0.19, without C entries; `:std/text/rx` |
 | 0.19.0 | 4,449,312 | 20,910,440 | our own OpenSSL and Gambit runtime, no unwind tables of libraries, a smaller launcher |
+| 0.19.1 | 4,211,744 | 20,910,440 | calls in the code say where they go; the C compiler leaves its order alone |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -49,7 +50,8 @@ What makes it small, in `build.ss` and `tools/`:
 - The unwind tables of the libraries, taken out with `objcopy` in `tools/compile.sh`: −241 KB packed.
 - `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs. Starting takes about 30 ms, 15 of them for unpacking (0.18.2: 47 to 62).
 
-- `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. `xz` does the same for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
+- `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
+- `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −197 KB on ARM64. `xz` does the same for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
@@ -59,7 +61,7 @@ What is in it (0.18.2, packed, measured by leaving it out): our code with Gerbil
 
 A Mac can't run a program from memory, but APFS keeps a file compressed: `tar --hfsCompression -xf …` or `ditto --hfsCompression` make 20.8 MB into 7.1 on the disk, and the signature stays right (0.19.0 for Intel). `mv` keeps it so, `cp` and `install` don't. Windows has the same for its own programs: `compact /c /exe:lzx` makes 20.5 MB into 7.7, starting as fast, and a copy isn't compressed. Neither makes the download smaller.
 
-Tried and not taken: splitting the tables of 8-byte words by byte, or addresses in them relative or highest byte first (0 to 60 KB bigger), xz (−544 KB, but unpacking takes 0.25 s at each start), a smaller window for zstd (bigger, no faster), leaving out German and Chinese (−33 KB). Not tried: Gambit's `_eval` and `_repl`, which are never used (about −140 KB, a guess), and the names of symbols.
+Tried and not taken: of the C compiler `-Oz` (−4 KB), `-fno-crossjumping -fno-tree-tail-merge` (−33 KB packed, but 467 KB more unpacked), and `-fno-peephole2`, `-fno-tree-pre`, `-fno-ipa-ra -fno-caller-saves`, `-fno-tree-coalesce-vars`, `-fno-jump-tables` (each 4 to 20 KB bigger); splitting the tables of 8-byte words by byte, or addresses in them relative or highest byte first (0 to 60 KB bigger), xz (−544 KB, but unpacking takes 0.25 s at each start), a smaller window for zstd (bigger, no faster), leaving out German and Chinese (−33 KB). Not tried: Gambit's `_eval` and `_repl`, which are never used (about −140 KB, a guess), and the names of symbols.
 
 ## Tests
 

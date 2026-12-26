@@ -48,7 +48,7 @@
         (map (lambda (s) (with-catch (lambda (_) s) (lambda () (utf8->string (list->u8vector (map char->integer (string->list s))))))) argv))))
 
 ;; ---- our name. Started as fj, by a link of that name, it speaks of itself as fj, so that the tests can compare every word
-(def our-version "0.19.0")
+(def our-version "0.19.1")
 (def machine (map (lambda (x) (if (symbol? x) (symbol->string x) x)) (system-type)))   ; ("x86_64" "pc" "linux-musl")
 (def mac? (string-prefix? "darwin" (caddr machine)))
 (def target (string-append (if (member (car machine) '("arm64" "aarch64")) "aarch64" (car machine)) (if mac? "-apple-darwin" "-unknown-linux-musl")))   ; in Rust's words

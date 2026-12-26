@@ -15,4 +15,4 @@
     ;; No C entries: they copy the code of a procedure for each place where it can be entered, for speed. See Size in AGENTS.md
     (mac? [(if small? optimized-exe: exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os" "-ld-options" "-Wl,-dead_strip"])
     ;; no pie: its relocations are 9 MB
-    (else [(if small? optimized-static-exe: static-exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" "-ld-options" "-no-pie -Wl,--gc-sections"])))))
+    (else [(if small? optimized-static-exe: static-exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" "-ld-options" "-no-pie -Wl,--gc-sections"])))))

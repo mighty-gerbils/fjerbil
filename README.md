@@ -20,7 +20,7 @@ install -m755 fjerb-linux-x86_64 ~/.local/bin/fjerb
 tar --hfsCompression -xf fjerb-macos-arm64.tar.xz -C ~/.local/bin
 ```
 
-The one for Linux is packed, 4.3 MB. On a Mac the download is as small, and with `--hfsCompression` the file system keeps the program compressed: 7 MB instead of 21. `cp` would write it out in full.
+The one for Linux is packed, 4.2 MB. On a Mac the download is as small, and with `--hfsCompression` the file system keeps the program compressed: 7 MB instead of 21. `cp` would write it out in full.
 
 ## Build
 
