@@ -4,8 +4,8 @@ set -e
 cd "$(dirname "$0")/.."; chmod +x got/*; ls -l got; got/fjerb version --verbose
 for i in 1 2 3; do got/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && break; [ $i != 3 ]; sleep 30; done   # a server with a certificate
 pkg install -y bash python3 git gnupg curl forgejo17 >/dev/null
-# The original, to compare with. FreeBSD's package of it has no `version --check`, so it is compiled, once: real/fj
-[ -x real/fj ] || { pkg install -y rust pkgconf >/dev/null; cargo install --quiet --locked --root /tmp/cargo forgejo-cli@0.7.0; mkdir -p real; cp /tmp/cargo/bin/fj real/; }
+# The original, to compare with. FreeBSD's package of it is made without `version --check`, so it is compiled, once: real/fj
+[ -x real/fj ] || { pkg install -y rust pkgconf >/dev/null; cargo install --quiet --locked --root /tmp/cargo --features update-check forgejo-cli@0.7.0; mkdir -p real; cp /tmp/cargo/bin/fj real/; }
 cp real/fj /usr/local/bin/fj; fj version --verbose
 forgejo=$(pkg info -l forgejo17 | grep -o '/.*/bin/forgejo\|/.*/sbin/forgejo' | head -1); "$forgejo" --version
 # where the tests look for them

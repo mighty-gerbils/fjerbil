@@ -70,13 +70,7 @@ jobs:
         with: { name: fjerb-freebsd-x86_64, path: got }
       - name: Keep the real fj
         uses: actions/cache@v5
-        with: { path: real, key: fj-0.7.0-freebsd-15.2 }
-      - name: Keep the real fj
-        uses: actions/cache@v5
-        with: { path: real, key: fj-0.7.0-freebsd-15.2 }
-      - name: Keep the real fj
-        uses: actions/cache@v5
-        with: { path: real, key: fj-0.7.0-freebsd-15.2 }
+        with: { path: real, key: fj-0.7.0-check-freebsd-15.2 }
       - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
         with:
           release: "15.2"
