@@ -45,10 +45,12 @@ def on_pty(cmd, env, cwd, inp):
         else: break
     if code is None: os.kill(pid, 9); os.waitpid(pid, 0); code = 'TIMEOUT'
     os.close(fd); return code, out.decode('utf8', 'replace').replace('\r\n', '\n')
+# The real fj may start the editor before its text is in the file (main.rs: write_all and drop, without flush), so its editor waits a moment for that
+WAIT = 'i=0; while [ ! -s "$1" ] && [ $i -lt 6 ]; do sleep 0.05; i=$((i+1)); done\n' if FJ == 'fj' else ''
 def play(f):
     home = tempfile.mkdtemp(prefix='fj-'); work = home + '/w'; os.makedirs(work); os.makedirs(home + '/bin'); os.makedirs(home + f'/{KEYS}')
     open(home + '/bin/xdg-open', 'w').write('#!/bin/sh\necho "opened: $1" >> $HOME/opened\n'); os.chmod(home + '/bin/xdg-open', 0o755); shutil.copy(home + '/bin/xdg-open', home + '/bin/open')   # open: on a Mac
-    open(home + '/bin/ed', 'w').write('#!/bin/sh\n(echo "editor saw .${1##*.}:"; cat "$1"; echo "<end>") >> $HOME/opened\nif [ -f $HOME/ed-sed ]; then sed -f $HOME/ed-sed "$1" > $HOME/ed-new; cat $HOME/ed-new > "$1"; rm $HOME/ed-sed $HOME/ed-new; elif [ -f $HOME/ed-text ]; then cat $HOME/ed-text > "$1"; fi\n'); os.chmod(home + '/bin/ed', 0o755)
+    open(home + '/bin/ed', 'w').write('#!/bin/sh\n' + WAIT + '(echo "editor saw .${1##*.}:"; cat "$1"; echo "<end>") >> $HOME/opened\nif [ -f $HOME/ed-sed ]; then sed -f $HOME/ed-sed "$1" > $HOME/ed-new; cat $HOME/ed-new > "$1"; rm $HOME/ed-sed $HOME/ed-new; elif [ -f $HOME/ed-text ]; then cat $HOME/ed-text > "$1"; fi\n'); os.chmod(home + '/bin/ed', 0o755)
     open(home + '/.gitconfig', 'w').write('[user]\nname=Drew\nemail=drew@example.com\n[init]\ndefaultBranch=main\n[advice]\ndetachedHead=false\n[credential]\nhelper=store\n')
     open(home + '/.git-credentials', 'w').write(''.join(f'http://{u}:{t}@localhost%3a{PORT}\n' for u, t in tokens.items()))
     env = {'HOME': home, 'PATH': home + '/bin:' + os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'FJERB_HELP': 'fj', 'EDITOR': home + '/bin/ed', 'FJ_FALLBACK_HOST': f'http://localhost:{PORT}/', 'GIT_AUTHOR_DATE': '2025-03-04T05:06:07Z', 'GIT_COMMITTER_DATE': '2025-03-04T05:06:07Z', 'GIT_TERMINAL_PROMPT': '0', 'GIT_SSH_COMMAND': f'ssh -i {home}/.ssh/id_ed25519 -o UserKnownHostsFile={home}/.ssh/known_hosts'}
