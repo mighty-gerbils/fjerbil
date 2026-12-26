@@ -55,7 +55,7 @@ index be734ee..de01508 100644
  ;; Fills `out` with what the zlib stream at `at` holds: exactly that much. Gives the size of the stream itself.
  (def (map-inflate! (m   : :foreign)
 diff --git a/git/pack.ss b/git/pack.ss
-index 2e2a56d..72d3619 100644
+index 2e2a56d..0aa0564 100644
 --- a/git/pack.ss
 +++ b/git/pack.ss
 @@ -55,7 +55,7 @@
@@ -67,7 +67,50 @@ index 2e2a56d..72d3619 100644
  
  (def (for-each-packed-id (f : :procedure)
                           (p : Pack))
-@@ -318,15 +318,17 @@
+@@ -69,6 +69,9 @@
+         (loop (fx1+ i))))
+     (void)))
+ 
++;; Seven bits more than this and a number is no fixnum: on a 32-bit machine an object has less than 16 MB anyway.
++(def +widest-shift+ (- (integer-length (##greatest-fixnum)) 7))
++
+ ;; An object begins with its kind and size, in groups of 7 bits. Three values: the kind, the size, where it goes on.
+ (def (read-entry-header m at)
+   (let* ((b (map-ref m at))
+@@ -76,7 +79,7 @@
+     (let loop ((b b) (at (fx1+ at)) (size (fxand b 15)) (shift 4))
+       (cond
+        ((fx< b 128) (values kind size at))
+-       ((fx> shift 50) (raise-git-error pack-read "damaged object in a pack, at" at))
++       ((fx> shift +widest-shift+) (raise-git-error pack-read "damaged object in a pack, at" at))
+        (else
+         (let (b (map-ref m at))
+           (loop b (fx1+ at) (fxior size (fxarithmetic-shift-left (fxand b 127) shift)) (fx+ shift 7))))))))
+@@ -87,7 +90,7 @@
+     (let loop ((b b) (at (fx1+ at)) (n (fxand b 127)))
+       (cond
+        ((fx< b 128) (values n at))
+-       ((fx> n (fxarithmetic-shift-left 1 50)) (raise-git-error pack-read "damaged object in a pack, at" at))
++       ((fx>= n (fxarithmetic-shift-right (##greatest-fixnum) 7)) (raise-git-error pack-read "damaged object in a pack, at" at))
+        (else
+         (let (b (map-ref m at))
+           (loop b (fx1+ at) (fxior (fxarithmetic-shift-left (fx1+ n) 7) (fxand b 127)))))))))
+@@ -157,12 +160,12 @@
+                (n (fxior n (fxarithmetic-shift-left (fxand b 127) shift))))
+           (cond
+            ((fx< b 128) (values n (fx1+ at)))
+-           ((fx> shift 42) (damaged))
++           ((fx> (fx+ shift 7) +widest-shift+) (damaged))
+            (else (loop (fx1+ at) n (fx+ shift 7)))))))
+     (let*-values (((from-size at) (size 0))
+                   ((to-size at) (size at)))
+       (unless (and (fx= from-size (u8vector-length base))
+-                   (fx<= to-size (fx* 16777216 (fx1+ end))))
++                   (<= to-size (* 16777216 (fx1+ end))))
+         (damaged))
+       (let (out (make-u8vector to-size))
+         (let loop ((at at :- :fixnum) (to 0 :- :fixnum))
+@@ -318,15 +321,17 @@
      said))
  
  (def (put-u32! v at n)
@@ -90,7 +133,7 @@ index 2e2a56d..72d3619 100644
           (v (make-u8vector (fx+ 1032 (fx* count 28) (fx* 8 (length far)) 40) 0))
           (crcs (fx+ 1032 (fx* count 20)))
           (offsets (fx+ crcs (fx* count 4)))
-@@ -343,7 +345,7 @@
+@@ -343,7 +348,7 @@
            (subu8vector-move! id 0 20 v (fx+ 1032 (fx* i 20)))
            (put-u32! v (fx+ crcs (fx* 4 i)) (map-crc32 m at (fx- (Entry-end e) at)))
            (cond

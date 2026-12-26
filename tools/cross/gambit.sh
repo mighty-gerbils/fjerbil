@@ -11,7 +11,7 @@ echo "configure $* --build=x86_64-pc-linux-gnu --host=$host"
 cp include/stamp-release.h include/stamp.h
 # what configure found out about the compiler, for the program too
 awk -F= '{ sub(/^ */, "") } /^(CORCXXFLAGS_GAMBUILD|FLAGS_OBJ|DEFS_OBJ)=/ && !seen[$1]++' bin/gambuild-C.unix > "$out/options"; cat "$out/options"
-cd lib; touch _*.c
+cd lib; touch _*.c; sleep 1; touch _gambit.c   # made last, from the others: older than one of them, make would want the compiler
 sed "s/-fPIC//g; s/^FLAGS_OPT = .*/FLAGS_OPT = -Os -fno-gcse $size/; s/^FLAGS_OPT_RTS = .*/FLAGS_OPT_RTS = ${GAMBIT_C:--O2} $size/" makefile > makefile.small
 make -f makefile.small -j"$(getconf _NPROCESSORS_ONLN)" RC=: AR="$CROSS-ar" RANLIB="$CROSS-ranlib" libgambit.a > made 2>&1 || { tail -40 made; exit 1; }
 cp libgambit.a ../include/gambit.h "$out"; ls -l "$out"; cd /; rm -r "$work"
