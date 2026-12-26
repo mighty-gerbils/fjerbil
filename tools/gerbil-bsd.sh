@@ -5,8 +5,8 @@
 set -e
 tree=$1; v=0.19; sum=be3a05dca0c354d45171256ae23c87b23911a350b17f1ee8fe0cca1e74a592de   # as in tools/gambit.sh
 mkdir -p "$tree/bin"; cd "$tree"; touch done; export PATH="$tree/bin:$PATH" GERBIL_BUILD_CORES="${GERBIL_BUILD_CORES:-$(sysctl -n hw.ncpu)}" CC=gcc
-if [ "$(uname)" = OpenBSD ]; then   # GCC has another name, its own TLS library is not OpenSSL, and a process gets little memory
-  export CC=egcc; ulimit -d "$(ulimit -Hd)"; ulimit -a
+if [ "$(uname)" = OpenBSD ]; then   # GCC has another name, its own TLS library is not OpenSSL
+  export CC=egcc; ulimit -d unlimited   # as root: finding out what depends on what takes more than the 4 GB that even root gets
   d=$(ls -d /usr/local/lib/eopenssl3* | tail -1); export PKG_CONFIG_PATH="$d/pkgconfig" LD_LIBRARY_PATH="$d"
 fi
 ln -sf "$(command -v gmake)" bin/make   # Gerbil and Gambit want GNU's
