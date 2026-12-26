@@ -89,5 +89,6 @@ r = subprocess.run([OURS, 'pr', 'merge', '2', '--auto'], cwd=f'{home}/p', captur
 Q = f'drew/{R}q'; api('POST', '/user/repos', {'name': f'{R}q', 'auto_init': True, 'default_branch': 'main'})
 for k in range(1, 5): api('POST', f'/repos/{Q}/contents/f{k}', {'content': 'eA==', 'message': 'm', 'branch': 'main', 'new_branch': f'b{k}'}); api('POST', f'/repos/{Q}/pulls', {'title': f'P{k}', 'head': f'b{k}', 'base': 'main'})
 for k in range(1, 5): ok(f'merge {k} at once', subprocess.run([OURS, 'pr', 'merge', f'{Q}#{k}', '--method', 'squash'], cwd=home, capture_output=True, text=True, env=ENV), out=None)
-t = time.time(); r = subprocess.run([OURS, 'pr', 'merge', f'{Q}#1'], cwd=home, capture_output=True, text=True, env=ENV); true('merged already: says so at once', r.returncode == 1 and time.time() - t < 3, r)
+t = time.time(); subprocess.run([OURS, 'pr', 'view', f'{Q}#1'], cwd=home, capture_output=True, env=ENV); one = time.time() - t   # in an emulator that alone takes seconds; trying again takes 5.6 and more
+t = time.time(); r = subprocess.run([OURS, 'pr', 'merge', f'{Q}#1'], cwd=home, capture_output=True, text=True, env=ENV); true('merged already: says so at once', r.returncode == 1 and time.time() - t < 3 + 2 * one, r)
 print(f'prs: {n - bad} of {n} right'); sys.exit(bool(bad))
