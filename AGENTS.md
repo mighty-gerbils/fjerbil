@@ -39,7 +39,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.18.2 | 5,170,536 | 24,283,784 | Gerbil v0.19, without C entries; `:std/text/rx` |
 | 0.19.0 | 4,449,312 | 20,910,440 | our own OpenSSL and Gambit runtime, no unwind tables of libraries, a smaller launcher |
 | 0.19.1 | 4,211,744 | 20,910,440 | calls in the code say where they go; the C compiler leaves its order alone |
-| next | 2,573,336 | 12,564,520 | what nothing reaches taken out of the program and of Gambit's runtime, no inlining, less of OpenSSL, addresses in the data |
+| next | 2,573,336 | 12,564,520 | what nothing reaches taken out of the program and of Gambit's runtime, no inlining, less of OpenSSL, addresses in the data. ARM64: 2,425,792 |
 
 What makes it small, in `build.ss` and `tools/`:
 
