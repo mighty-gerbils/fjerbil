@@ -12,10 +12,13 @@ get() {
   [ "$(openssl dgst -sha256 -r gerbil.tar.gz | cut -c1-64)" = $sum ] || { echo "another gerbil.tar.gz"; return 1; }
   rm -rf g; mkdir g; tar xzf gerbil.tar.gz -C g --strip-components=1
 }
+# what is wrong in v0.19 on a BSD. std/net/ssl/libssl.ss: <arpa/inet.h> alone has AF_INET and in6_addr on Linux and macOS only
+headers() { f=g/src/std/net/ssl/libssl.ss; sed 's|^(C-include "<arpa/inet.h>"$|(C-include "<sys/types.h>" "<sys/socket.h>" "<netinet/in.h>" "<arpa/inet.h>"|' $f > new && cat new > $f && rm new; grep '^(C-include.*netinet/in.h' $f; }
 build() { (cd g && ./build.sh "$1"); }
 step get get
 # no march: the machine that runs it isn't this one. No SQLite: we don't use it
 step configure sh -c 'cd g && ./configure --prefix=/opt/gerbil --disable-shared --enable-march= --disable-sqlite CC=gcc'
+step headers headers
 for s in prepare gambit boot-gxi stage0 stage1 stdlib libgerbil; do step $s build $s; done
 echo "== install"; (cd g && ./install.sh > ../install.log 2>&1) || { tail -20 install.log; exit 1; }
 /opt/gerbil/bin/gxi --version
