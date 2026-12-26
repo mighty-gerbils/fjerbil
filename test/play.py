@@ -2,7 +2,8 @@
 """play.py FJ PORT [--pty] [--lang L] SCENARIO…: runs the lines of each scenario with that fj against localhost:PORT and prints all it says.
 A line is a command for fj, or:  $ shell   @ user (who is signed in; - for nobody)   < what the next fj reads   E what the editor makes of the file (from here on)   # nothing
 {B} is the server's address, {P} its port. The folder, HOME and dates are the same for everyone."""
-import sys, os, re, shlex, subprocess, json, tempfile, shutil, pty, select, time, concurrent.futures as cf, fcntl, termios, struct
+import faulthandler, sys, os, re, shlex, subprocess, json, tempfile, shutil, pty, select, time, concurrent.futures as cf, fcntl, termios, struct
+faulthandler.dump_traceback_later(400, exit=True)   # says where it hangs
 a = sys.argv[1:]; tty = '--pty' in a; lang = a[a.index('--lang') + 1] if '--lang' in a else 'en_US'
 a = [x for i, x in enumerate(a) if x not in ('--pty', '--lang') and (i == 0 or a[i - 1] != '--lang')]
 FJ, PORT, files = a[0], a[1], a[2:]
