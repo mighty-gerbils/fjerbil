@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
-        with: { name: "fjerb-${{ inputs.name }}", path: got, run-id: 51924350619, github-token: "${{ github.token }}" }
+        with: { name: "fjerb-${{ inputs.name }}", path: got, run-id: 51940787450, github-token: "${{ github.token }}" }
       - run: |
           cd got; [ ! -f fjerb.tar.xz ] || tar xJf fjerb.tar.xz
           chmod +x fjerb; ls -l; ./fjerb version --verbose

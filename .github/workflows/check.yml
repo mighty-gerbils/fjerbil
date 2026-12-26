@@ -1,5 +1,5 @@
 name: check tests
-on: { push: { branches: [check/tests] } }
+on: { push: { branches: [check/tests-0.19.1] } }
 permissions: { contents: read, actions: read }
 jobs:
   try:
