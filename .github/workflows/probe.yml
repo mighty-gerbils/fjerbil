@@ -1,0 +1,10 @@
+name: probe
+on: { push: { branches: [check/probe] } }
+permissions: {}
+jobs:
+  probe:
+    strategy: { fail-fast: false, matrix: { os: [macos-14, macos-26, macos-latest] } }
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
+    steps: [{ run: "sw_vers; uname -m" }]
