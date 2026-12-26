@@ -42,9 +42,9 @@ jobs:
           run: |
             export CC=egcc; mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 sqlite3 xz coreutils gsed
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
-            ready=; grep -qx libgerbil /opt/tree/done 2>/dev/null && ready=1
+            before=$(cksum < /opt/tree/done || true)
             tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
-            [ -n "$ready" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
             [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()
@@ -83,9 +83,9 @@ jobs:
           run: |
             export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin; /usr/sbin/pkg_add gmake bash git-base curl zstd perl sqlite3 pkgconf coreutils gsed
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
-            ready=; grep -qx libgerbil /opt/tree/done 2>/dev/null && ready=1
+            before=$(cksum < /opt/tree/done || true)
             tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
-            [ -n "$ready" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
             [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()

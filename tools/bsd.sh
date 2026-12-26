@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."; here=$PWD
 # the scripts want GNU's programs, which have a g before their names here
-gnu=$(mktemp -d); for p in make sed stat readlink sha256sum nproc seq head tail sort cp; do ln -s "$(command -v g$p)" "$gnu/$p"; done
+gnu=$(mktemp -d); for p in make sed readlink sha256sum nproc seq head tail sort cp; do ln -s "$(command -v g$p)" "$gnu/$p"; done; ln -s "$(command -v gnustat || command -v gstat)" "$gnu/stat"   # FreeBSD has another gstat
 echo 'sysctl -n hw.ncpu' > "$gnu/getconf"; chmod +x "$gnu/getconf"   # only asked for the number of processors
 export PATH="$gnu:/opt/gerbil/bin:$PATH" CC="${CC:-gcc}" OUT="${OUT:-out}"
 [ -d openssl/lib ] || tools/openssl.sh "$here/openssl"
