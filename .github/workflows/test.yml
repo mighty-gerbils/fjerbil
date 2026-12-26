@@ -45,7 +45,7 @@ jobs:
             chmod +x forgejo/forgejo
           else
             curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o src.tar.gz "$url/forgejo-src-17.0.4.tar.gz" && curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 "$url/forgejo-src-17.0.4.tar.gz.sha256" | sed 's/forgejo-.*/src.tar.gz/' | shasum -a 256 -c -
-            mkdir src && tar xzf src.tar.gz -C src --strip-components 1 && cd src
+            mkdir forgejo-src && tar xzf src.tar.gz -C forgejo-src --strip-components 1 && cd forgejo-src
             TAGS="bindata sqlite sqlite_unlock_notify" make backend && cp "$(ls gitea forgejo 2>/dev/null | head -1)" ../forgejo/forgejo
           fi
       # The original, 0.7.0, to compare with: its authors' program, or on a Mac the one of Homebrew (compiled there for Intel, which has none)
