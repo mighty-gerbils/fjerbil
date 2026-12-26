@@ -12,7 +12,7 @@ edit("crypto/aes/asm/aesni-xts-avx512.pl", sub { s/^if \(\$avx512vaes\) \{/if (0
 for my $bits (2, 3, 4) { for my $x (['avx512', 'avx512ifma'], ['avxifma', 'avxifma']) {
   edit("crypto/bn/asm/rsaz-${bits}k-$x->[0].pl", sub { s/^if \(\$$x->[1]>0\) \{\{\{/if (0) {{{/m }) } }
 
-# the ways for AVX of what SSE and the processors' own instructions (AES-NI, SHA-NI) do already at more than 0.5 GB/s, and AES for processors with SSSE3 only (vpaes does it)
+# the ways for AVX of what SSE and the processors' own instructions (AES-NI, SHA-NI) do already, fast enough for a network
 for my $x (qw(sha/asm/sha1 sha/asm/sha512 chacha/asm/chacha poly1305/asm/poly1305 modes/asm/aesni-gcm modes/asm/ghash)) {
   edit("crypto/$x-x86_64.pl", sub { s/^(?=open OUT)/\$avx = 0;\n/m }) }
 edit("crypto/bn/asm/rsaz-avx2.pl", sub { s/^(?=open OUT)/\$avx = 0;\n/m });

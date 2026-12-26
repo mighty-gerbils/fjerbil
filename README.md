@@ -20,7 +20,7 @@ install -m755 fjerb-linux-x86_64 ~/.local/bin/fjerb
 tar --hfsCompression -xf fjerb-macos-arm64.tar.xz -C ~/.local/bin
 ```
 
-The one for Linux is packed, 4.2 MB. On a Mac the download is as small, and with `--hfsCompression` the file system keeps the program compressed: 7 MB instead of 21. `cp` would write it out in full.
+The one for Linux is packed, 2.6 MB. On a Mac the download is as small, and with `--hfsCompression` the file system keeps the program compressed: 7 MB instead of 21. `cp` would write it out in full.
 
 ## Build
 
@@ -31,7 +31,7 @@ tools/build.sh static      # a few minutes
 cp .static/bin/fjerb ~/.local/bin/
 ```
 
-That is 51 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` is 24 MB, and `.small/bin/fjerb-packed` 5.1 MB. A small program is a goal: [AGENTS.md](AGENTS.md#size) has the size of each version. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that allows running programs from memory (`vm.memfd_noexec` below 2, as is usual). The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
+That is 51 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` and, packed, `.small/bin/fjerb-packed`; what GitHub builds, with an OpenSSL and a Gambit runtime of our own, is 12.6 MB, and 2.6 packed. A small program is a goal: [AGENTS.md](AGENTS.md#size) has the size of each version. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that allows running programs from memory (`vm.memfd_noexec` below 2, as is usual). The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
 
 Then as with `fj`: `fjerb auth login`, `fjerb repo view`, `fjerb issue search`, `fjerb completion bash`.
 
