@@ -4,14 +4,14 @@
 (begin-foreign
   (namespace ("fjerbil/src/sys#" %tty? %columns %on-sigpipe! %chmod %mkfile %lock %close %umask %getc %put %echo))
   (define-macro (define-c-lambda id args ret name) `(define ,id (c-lambda ,args ,ret ,name)))
-  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\n#include <termios.h>\n#include <sys/file.h>\nstatic int fj_lock(char*p){int f=open(p,O_CREAT|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; while(flock(f,LOCK_EX)) if(errno!=EINTR){close(f); return -1;} return f;}\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_put(unsigned char*p,int n){int k; while(n>0){k=write(1,p,n); if(k>=0){p+=k; n-=k; continue;} if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd q={1,POLLOUT,0}; poll(&q,1,-1); continue;} return -1;} return 0;}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic struct termios fj_was;\nstatic void fj_cancel(int s){tcsetattr(0,TCSANOW,&fj_was); signal(s,SIG_DFL); raise(s);}\nstatic int fj_echo(int on){struct termios t; int r; if(on){r=tcsetattr(0,TCSANOW,&fj_was); signal(SIGINT,SIG_DFL); return r;} if(tcgetattr(0,&fj_was)) return -1; t=fj_was; t.c_lflag&=~ECHO; signal(SIGINT,fj_cancel); return tcsetattr(0,TCSAFLUSH,&t);}\n#if defined(__FreeBSD__)||defined(__OpenBSD__)||defined(__NetBSD__)\n#define FJ_GONE (POLLERR|POLLHUP)\n#else\n#define FJ_GONE POLLERR\n#endif\nstatic void fj_pipe(int s){struct pollfd p[2]={{1,POLLOUT,0},{2,POLLOUT,0}}; int e=errno; if(poll(p,2,0)>0&&((p[0].revents|p[1].revents)&FJ_GONE)){signal(SIGPIPE,SIG_DFL); raise(SIGPIPE);} errno=e;}\nstatic void fj_on_pipe(void){struct sigaction a; a.sa_handler=fj_pipe; sigemptyset(&a.sa_mask); a.sa_flags=SA_RESTART; sigaction(SIGPIPE,&a,0); signal(SIGINT,SIG_DFL);}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
+  (c-declare "#include <unistd.h>\n#include <signal.h>\n#include <fcntl.h>\n#include <sys/ioctl.h>\n#include <sys/stat.h>\n#include <errno.h>\n#include <poll.h>\n#include <termios.h>\n#include <sys/file.h>\nstatic int fj_lock(char*p){int f=open(p,O_CREAT|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; while(flock(f,LOCK_EX)) if(errno!=EINTR){close(f); return -1;} return f;}\nstatic int fj_getc(void){unsigned char c; int n; for(;;){n=read(0,&c,1); if(n==1) return c; if(n==0) return -1; if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd p={0,POLLIN,0}; poll(&p,1,-1); continue;} return -1;}}\nstatic int fj_put(int f,unsigned char*p,int n){int k; while(n>0){k=write(f,p,n); if(k>=0){p+=k; n-=k; continue;} if(errno==EINTR) continue; if(errno==EAGAIN){struct pollfd q={f,POLLOUT,0}; poll(&q,1,-1); continue;} return -1;} return 0;}\nstatic int fj_cols(void){struct winsize w; int i; for(i=1;i>=0;i--) if(ioctl(i?1:2,TIOCGWINSZ,&w)==0&&w.ws_col>0) return w.ws_col; if(ioctl(0,TIOCGWINSZ,&w)==0) return w.ws_col; return 0;}\nstatic struct termios fj_was;\nstatic void fj_cancel(int s){tcsetattr(0,TCSANOW,&fj_was); signal(s,SIG_DFL); raise(s);}\nstatic int fj_echo(int on){struct termios t; int r; if(on){r=tcsetattr(0,TCSANOW,&fj_was); signal(SIGINT,SIG_DFL); return r;} if(tcgetattr(0,&fj_was)) return -1; t=fj_was; t.c_lflag&=~ECHO; signal(SIGINT,fj_cancel); return tcsetattr(0,TCSAFLUSH,&t);}\n#if defined(__FreeBSD__)||defined(__OpenBSD__)||defined(__NetBSD__)\n#define FJ_GONE (POLLERR|POLLHUP)\n#else\n#define FJ_GONE POLLERR\n#endif\nstatic void fj_pipe(int s){struct pollfd p[2]={{1,POLLOUT,0},{2,POLLOUT,0}}; int e=errno; if(poll(p,2,0)>0&&((p[0].revents|p[1].revents)&FJ_GONE)){signal(SIGPIPE,SIG_DFL); raise(SIGPIPE);} errno=e;}\nstatic void fj_on_pipe(void){struct sigaction a; a.sa_handler=fj_pipe; sigemptyset(&a.sa_mask); a.sa_flags=SA_RESTART; sigaction(SIGPIPE,&a,0); signal(SIGINT,SIG_DFL);}\nstatic int fj_mk(char*p){int f=open(p,O_CREAT|O_EXCL|O_RDWR|O_CLOEXEC,0600); if(f<0) return -1; close(f); return 0;}\n")
   (define-c-lambda %tty? (int) bool "isatty")
   (define-c-lambda %columns () int "fj_cols")
   ;; a reader of our output that has gone ends us quietly; a server that hangs up is an error like others
   (define-c-lambda %on-sigpipe! () void "fj_on_pipe")   ; and Control-C ends us at once: Gambit would wait for what is read at a prompt
   (define-c-lambda %chmod (UTF-8-string int) int "chmod")
   (define-c-lambda %getc () int "fj_getc")
-  (define-c-lambda %put (scheme-object int) int "___return(fj_put(___CAST(unsigned char*,___BODY(___arg1)),___arg2));")
+  (define-c-lambda %put (int scheme-object int) int "___return(fj_put(___arg1,___CAST(unsigned char*,___BODY(___arg2)),___arg3));")
   (define-c-lambda %umask (int) int "umask")
   (define-c-lambda %echo (int) int "fj_echo")
   (define-c-lambda %mkfile (UTF-8-string) int "fj_mk")
@@ -30,18 +30,19 @@
 (def (read-stdin line?)   ; bytes: a line without its end, or all of it
   (let loop ((acc [])) (let (c (%getc)) (if (or (< c 0) (and line? (= c 10))) (list->u8vector (reverse acc)) (loop (cons c acc))))))
 (def (stdin-line) (utf8->string (read-stdin #t)))
-;; a line that isn't shown while it's typed; prompt writes the question, once nothing is shown any more. Control-C ends the program, and the terminal is as it was
-(def (secret-line prompt)
-  (if (or (not in-tty?) (not (zero? (%echo 0)))) (begin (prompt) (stdin-line))
-      (begin
-        (prompt)
+;; a line that isn't shown while it's typed, after a question. Control-C ends the program, and the terminal is as it was.
+;; The question is written once nothing is shown any more, and not through Gambit's port: that sets the terminal when it opens, and shows everything again
+(def (secret-line question)
+  (let* ((q (string->utf8 question)) (hidden? (and in-tty? (zero? (%echo 0)))))
+    (%put 2 q (u8vector-length q))
+    (if (not hidden?) (stdin-line)
         (let loop ((acc []))
           (let (c (%getc))
             (cond ((or (< c 0) (= c 10)) (%echo 1) (utf8->string (list->u8vector (reverse acc)))) (else (loop (cons c acc)))))))))
 (def (stdin-all) (utf8->string (read-stdin #f)))
 
 ;; bytes to standard output, as they are
-(def (write-stdout bytes) (force-output) (unless (zero? (%put bytes (u8vector-length bytes))) (error "cannot write to standard output")))
+(def (write-stdout bytes) (force-output) (unless (zero? (%put 1 bytes (u8vector-length bytes))) (error "cannot write to standard output")))
 
 ;; the command line: Gambit takes it for Latin-1 unless LANG ends in .UTF-8. It's always UTF-8
 (def (arguments argv)

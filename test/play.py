@@ -67,6 +67,7 @@ def play(f):
         elif line[:2].strip() == 'S': open(home + '/ed-sed', 'w').write(line[2:] + '\n')
         elif line.startswith('E '): open(home + '/ed-text', 'w').write(line[2:].replace('\\n', '\n'))
         else:
+            if 'JOBS' in os.environ and ' activity' in line: time.sleep(4)   # feeds are late there
             cmd = [FJ] + shlex.split(line); t = time.time()
             if tty: code, text = on_pty(cmd, fj_env, work, inp); out.append(text)
             else:
