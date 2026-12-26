@@ -71,6 +71,7 @@ What a start costs, measured on 2026-12-26 with programs taken in turn, because 
 - Gambit's heap begins with 16 MB instead of 2 (`fj_heap` in `src/sys.ss`, by `GAMBOPT`, which wins when the user sets it): no garbage collection in most commands. Each one reads all globals of the program, 1.2 ms.
 - `%find-entry` in `src/sys.ss` looks for a text in C: 126,000 characters for each, and a page of help has 30.
 - Connections stay open (`src/api.ss`): each new one costs a trip to the server, two with TLS. What only reads is asked again when the server has closed it.
+- Templates (`looker` in `src/template.ss`): the folders' lists say which of the 24 possible files are there, so `pr create` in a repository without them asks 4 questions instead of 27.
 - Of the system's 150 authorities only those that a server's certificate names are made (`src/tls.ss`).
 
 ## Tests

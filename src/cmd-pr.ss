@@ -333,7 +333,7 @@
 (def (split-message m) (let-values (((t b) (cut m #\newline))) (cons t (let loop ((b (or b ""))) (if (or (starts? b "\n") (starts? b "\r")) (loop (from b 1)) b)))))
 (def (template r) (template-file r (apply append pr-templates)))
 (def (create-from-branch r to base head head-branch body)
-  (let* ((m (and (opt "milestone") (milestone-id r (opt "milestone")))) (file (template r)))
+  (with ([m file] (together (lambda () (and (opt "milestone") (milestone-id r (opt "milestone")))) (lambda () (template r))))
     (let-values (((title body labels)
                   (if file (let*-values (((title) (or (opt "title") (ask-title #f))) ((body labels ref) (from-template body file))) (values title body (label-ids r labels)))
                       (let*-values (((l) (@ (ask to 'repo_compare_diff (str base "..." head)) 'commits)) ((l) (need l "failed to get branch comparison"))

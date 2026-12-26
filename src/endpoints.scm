@@ -102,6 +102,7 @@
 (repo_undismiss_pull_review "POST" "/repos/{owner}/{repo}/pulls/{index}/reviews/{id}/undismissals" json (200 ok) (403 forbidden) (404 not-found) (422 invalid))
 (repo_list_pull_reviews "GET" "/repos/{owner}/{repo}/pulls/{index}/reviews" json (200 ok) (404 not-found))
 (repo_get_pull_review_comments "GET" "/repos/{owner}/{repo}/pulls/{index}/reviews/{id}/comments" json (200 ok) (404 not-found))
+(repo_get_tree "GET" "/repos/{owner}/{repo}/git/trees/{sha}" json (200 ok) (400 api-error) (404 not-found))
 (repo_get_raw_file "GET" "/repos/{owner}/{repo}/raw/{filepath}" bytes (200 ok) (404 not-found))
 (repo_list_releases "GET" "/repos/{owner}/{repo}/releases" json (200 ok) (404 not-found))
 (repo_create_release "POST" "/repos/{owner}/{repo}/releases" json (201 ok) (404 not-found) (409 api-error) (422 invalid))
