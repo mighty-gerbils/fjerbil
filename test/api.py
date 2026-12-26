@@ -22,6 +22,10 @@ class S(http.server.BaseHTTPRequestHandler):
         elif p == '/object': b = json.dumps({'total_count': 70, 'workflow_runs': list(range(70))[(page - 1) * 50:page * 50] or None}).encode()
         elif p == '/nothing': b = b'{"total_count":0,"workflow_runs":null}'
         elif p == '/fails2': st, b = (200, b'[1]') if page == 1 else (500, b'{"message":"oh"}')
+        if p.startswith('/cut'):   # the connection breaks off: all, or a part, of what was promised
+            s.protocol_version = 'HTTP/1.1'; s.send_response(200); s.send_header(*(('Transfer-Encoding', 'chunked') if 'chunks' in p else ('Content-Length', '9000'))); s.end_headers()
+            s.wfile.write({'/cut': b'[1]', '/cut-chunks': b'64\r\n[1]', '/cut-chunks-between': b'3\r\n[1]\r\n'}[p]); s.close_connection = True; return
+        if p == '/chunks': s.protocol_version = 'HTTP/1.1'; s.send_response(200); s.send_header('Transfer-Encoding', 'chunked'); s.end_headers(); s.wfile.write(b'3\r\n[1,\r\n2\r\n2]\r\n0\r\n\r\n'); return
         s.send_response(st); [s.send_header(*x) for x in h.items()]; s.send_header('Content-Length', str(len(b))); s.end_headers()
         if s.command != 'HEAD': s.wfile.write(b)
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = any
@@ -37,6 +41,8 @@ def ok(what, x, r=None):
     if not x: bad += 1; print('WRONG', what, r, [g[:4] for g in got])
 def sent(i=0): return got[i][1:4]
 r = run('/x'); ok('as it came', r.stdout == odd and not r.stderr and r.returncode == 0 and sent() == ('GET', '/api/v1/x', '') and got[0][4]['Authorization'] == 'token SECRET', r)
+r = run('/chunks'); ok('chunks', r.stdout.split() == [b'[1,2]'] and r.returncode == 0, r)
+for p in ('/cut', '/cut-chunks', '/cut-chunks-between'): r = run(p); ok(p, r.returncode == 1 and not r.stdout and b'error decoding response body' in r.stderr, r)
 r = run('/raw'); ok('bytes', r.stdout == RAW, r)
 for p in ('x', '/api/v1/x', f'{A}/api/v1/x', '/x#part'): r = run(p); ok(p, sent()[1] == '/api/v1/x', r)
 for l in (None, 'C', 'en_US', 'en_US.UTF-8', 'de_DE.utf8'): r = run('/x?q=a b&z=é%20', lang=l); ok(f'encoded {l}', sent()[1] == '/api/v1/x?q=a%20b&z=%C3%A9%20', r)
