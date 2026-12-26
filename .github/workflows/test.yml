@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   test:
@@ -18,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
-        with: { name: "fjerb-${{ inputs.name }}", path: got }
+        with: { name: "fjerb-${{ inputs.name }}", path: got, run-id: 51912193756, github-token: "${{ github.token }}" }
       - run: |
           cd got; [ ! -f fjerb.tar.xz ] || tar xJf fjerb.tar.xz
           chmod +x fjerb; ls -l; ./fjerb version --verbose
