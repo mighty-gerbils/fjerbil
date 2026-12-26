@@ -22,6 +22,12 @@ TOKEN = re.compile(r'''\s+|;[^\n]*|(?P<open>\#?[ufs]?(?:8|16|32|64)?\()|(?P<clos
 BIND = {'bind-method!', 'bind-method!__%', 'bind-method!__0', '__bind-method!__%', '__bind-method!__0'}
 CALLS = BIND | {'bind-specializer!', 'create-prototype', 'class-type-properties-put!'}
 
+# Definitions that keep much for a case that doesn't occur. Each has to exist
+INSTEAD = {
+    # to-string of any object, by way of all of std/format and std/serde. Only the network's addresses use to-string, and they have methods of their own
+    'std/string/stringer#:t::std/string/stringer::Stringer::to-string': '(lambda (x) (let ((p (open-output-string))) (display x p) (get-output-string p)))',
+}
+
 def forms(text):
     """Start, end and tokens of the top-level forms, those inside of (begin …) too"""
     at = depth = base = 0; start = None; tokens = []
@@ -74,6 +80,10 @@ def shake_scheme(path):
     parts = re.split(r'\(include "([^"]+)"\)', open(path, encoding='utf-8').read())   # even: Scheme, odd: a file
     texts = [open(p, encoding='utf-8').read() if i % 2 else p for i, p in enumerate(parts)]
     every = [read(t) for t in texts]
+    for name, value in INSTEAD.items():
+        i, f = next(((i, f) for i, fs in enumerate(every) for f in fs if f.defines == name), (0, None))
+        if not f: sys.exit(f'less.py: no {name}')
+        texts[i] = f'{texts[i][:f.start]}(define {name} {value}){texts[i][f.end:]}'; every[i] = read(texts[i])
     definitions = collections.defaultdict(list); waiting = []; todo = []; used = set()
     def use(form):
         for n in form.names:
