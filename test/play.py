@@ -20,7 +20,7 @@ def clean(s, home):
     s = re.sub(r'\n+Location:\n    [^\n]*', '', s)
     s = re.sub(r'\b(?=[0-9a-f]*\d)[0-9a-f]{40}\b', 'SHA', s)
     s = re.sub(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', 'UUID', s)
-    s = re.sub(r'(x86_64|aarch64)-\w+-(linux-\w+|darwin)', 'TARGET', s)
+    s = re.sub(r'(x86_64|aarch64)-\w+-(linux-\w+|darwin|freebsd|openbsd|netbsd)', 'TARGET', s)
     s = re.sub(r'\d\d?:\d\d(:\d\d)?(\.\d+)?', 'TIME', s)
     return s
 def on_pty(cmd, env, cwd, inp):
