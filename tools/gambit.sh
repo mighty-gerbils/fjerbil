@@ -9,6 +9,7 @@ echo "$sum  gerbil.tar.gz" | sha256sum -c -
 mkdir g; tar xzf gerbil.tar.gz -C g --strip-components=1; cd g/src/gambit
 home=$(gxi -e '(begin (display (gerbil-home)) (newline))')
 gsc -e '(begin (display (configure-command-string)) (newline))' | sed "s/'--enable-targets=js'//" > ours.sh; cat ours.sh
+[ -z "$FJERBIL_HOST" ] || echo "$(cat ours.sh) --host=$FJERBIL_HOST CC=$CC" > ours.sh   # for another machine: tools/bsd-arm64.sh
 sh ours.sh > configured 2>&1 || { tail -20 configured; exit 1; }
 cmp include/gambit.h "$home/include/gambit.h" || { echo "another gambit.h than the image's" >&2; exit 1; }
 cp include/stamp-release.h include/stamp.h

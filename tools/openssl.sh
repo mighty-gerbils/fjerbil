@@ -7,7 +7,7 @@ curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o openssl.tar.gz "http
 if command -v openssl >/dev/null; then [ "$(openssl dgst -sha256 -r openssl.tar.gz | cut -c1-64)" = $sum ] || { echo "another openssl.tar.gz"; exit 1; }; elif command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum -c -; else echo "$sum  openssl.tar.gz" | shasum -a 256 -c -; fi
 tar xzf openssl.tar.gz; cd "openssl-$v"
 case "$(uname -s)-$(uname -m)" in
-  *BSD-*) case "$(uname -m)" in amd64|x86_64) target=BSD-x86_64;; *) target=BSD-aarch64;; esac; export CC=gcc MAKE=gmake; flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
+  *BSD-*) case "${FJERBIL_FOR:-$(uname -m)}" in amd64|x86_64) target=BSD-x86_64;; *) target=BSD-aarch64;; esac; export CC="${CC:-gcc}" MAKE=gmake; flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
   Darwin-*) target=darwin64-$(uname -m)-cc; flags=-Os;;
   *) target=linux-$(uname -m); flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
 esac

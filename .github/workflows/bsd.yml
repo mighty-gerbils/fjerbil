@@ -52,13 +52,17 @@ jobs:
         id: openssl
         uses: actions/cache@v5
         with:
-          path: openssl
+          path: |
+            openssl
+            openssl.arm64
           key: openssl-freebsd-x86_64-${{ hashFiles('tools/openssl.sh') }}
       - name: Keep Gambit's runtime
         id: gambit
         uses: actions/cache@v5
         with:
-          path: libgambit.a
+          path: |
+            libgambit.a
+            libgambit.a.arm64
           key: gambit-freebsd-x86_64-${{ hashFiles('tools/gambit.sh') }}
       - name: Compile and pack
         uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
@@ -67,9 +71,18 @@ jobs:
             [ -x /opt/gerbil/bin/gxi ] || { mkdir -p /opt/tree; zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree; tools/gerbil-bsd.sh /opt/tree; }
             pkg install -y coreutils gsed binutils >/dev/null; rm -f gerbil.tar.zst
             tools/bsd.sh
-      - run: sha256sum out/*
+      - name: The same for ARM64
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
+        with:
+          run: |
+            tools/bsd-arm64.sh
+            # as the cache wants them
+            for f in openssl libgambit.a; do mv $f $f.arm64; mv $f.x86 $f; done
+      - run: sha256sum out/* out-arm64/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-freebsd-x86_64, path: out, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: fjerb-freebsd-arm64, path: out-arm64, if-no-files-found: error }
 
   # On a newer FreeBSD than it was made on, one that never saw Gerbil or our OpenSSL. Forgejo and the real fj are packages there
   test:
@@ -85,3 +98,19 @@ jobs:
           release: "15.2"
           copyback: false
           run: test/bsd.sh
+
+  # An ARM64 that is only emulated, 10 to 20 times slower: does it start, and speak TLS?
+  test-arm64:
+    needs: freebsd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: fjerb-freebsd-arm64, path: got }
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
+        with:
+          release: "15.2"
+          arch: aarch64
+          copyback: false
+          run: |
+            chmod +x got/*; for p in got/fjerb got/fjerb-unpacked; do $p version --verbose && $p repo view git.cons.io/mighty-gerbils/fjerbil && $p --help | head -3; done

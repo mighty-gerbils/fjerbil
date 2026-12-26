@@ -3,14 +3,16 @@
    Both directions read the same instructions, so nothing about them has to be stored. */
 #include <stdint.h>
 #include <string.h>
-#ifdef __x86_64__
+#if defined(__aarch64__) || defined(FOR_ARM64)   /* FOR_ARM64: filter.c on another machine */
+#define ARM64
+#elif defined(__x86_64__)
 #include <emmintrin.h>
 #endif
 
 static uint32_t swapped(uint32_t v) { return __builtin_bswap32(v); }
 
 /* The code is at p, `size` bytes of it; from … to is the part to change. encode: 1 before compressing, 0 after unpacking */
-#if defined(__x86_64__)
+#if defined(__x86_64__) && !defined(ARM64)
 /* call, jmp, jcc with 4 bytes of distance. One whose target is in the code gets the target, highest byte first. Other numbers may look like a target already:
    they are sent on, as in a permutation, to a number that nothing uses. */
 static uint32_t change(uint32_t v, uint32_t here, uint32_t size, int encode) {
@@ -48,7 +50,7 @@ static void filter(unsigned char *p, uint32_t size, uint32_t from, uint32_t to, 
   if (i < block) i = block;
   while (i < to - 6) i = instruction(p, i, size, to, encode);
 }
-#elif defined(__aarch64__)
+#elif defined(ARM64)
 /* bl, with a distance in instructions, and adrp, in pages of 4 KB */
 static void filter(unsigned char *p, uint32_t size, uint32_t from, uint32_t to, int encode) {
   (void)size;

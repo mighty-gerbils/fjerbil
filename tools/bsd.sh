@@ -1,19 +1,19 @@
 #!/bin/sh
-# bsd.sh: everything on a BSD where Gerbil is installed (tools/gerbil-bsd.sh): our own OpenSSL and Gambit runtime, the small program, and that one packed: out/fjerb and out/fjerb-unpacked.
+# bsd.sh: everything on a BSD where Gerbil is installed (tools/gerbil-bsd.sh): our own OpenSSL and Gambit runtime, the small program, and that one packed: out/fjerb and out/fjerb-unpacked. tools/bsd-arm64.sh starts it once more, for ARM64.
 # What openssl and libgambit.a are there already is taken. First: gcc, gmake, bash, git, curl, perl5, zstd, coreutils, gsed, binutils.
 set -e
 cd "$(dirname "$0")/.."; here=$PWD
 # the scripts want GNU's programs, which have a g before their names here
 gnu=$(mktemp -d); for p in make sed stat readlink sha256sum nproc seq head tail sort cp; do ln -s "$(command -v g$p)" "$gnu/$p"; done
 echo 'sysctl -n hw.ncpu' > "$gnu/getconf"; chmod +x "$gnu/getconf"   # only asked for the number of processors
-export PATH="$gnu:/opt/gerbil/bin:$PATH" CC=gcc
+export PATH="$gnu:/opt/gerbil/bin:$PATH" CC="${CC:-gcc}" OUT="${OUT:-out}"
 [ -d openssl/lib ] || tools/openssl.sh "$here/openssl"
 [ -f libgambit.a ] || tools/gambit.sh "$here/libgambit.a"
 FJERBIL_SSL="$here/openssl" FJERBIL_GAMBIT="$here/libgambit.a" tools/compile.sh small
-ldd .small/bin/fjerb 2>&1 | grep '=>' && { echo "it wants libraries"; exit 1; }
+file .small/bin/fjerb; readelf -d .small/bin/fjerb | grep NEEDED && { echo "it wants libraries"; exit 1; }
 if [ ! -d /zstd ]; then   # as in Containerfile.pack
   z=$(mktemp -d); curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o "$z/zstd.tar.gz" https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz
   echo "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8  $z/zstd.tar.gz" | sha256sum -c -
   mkdir /zstd; tar xzf "$z/zstd.tar.gz" -C /zstd --strip-components=1
 fi
-mkdir -p out; cp .small/bin/fjerb out/fjerb-unpacked; "$here/tools/pack/pack.sh" "$here/out/fjerb-unpacked" "$here/out/fjerb"; ls -l out
+mkdir -p "$OUT"; cp .small/bin/fjerb "$OUT/fjerb-unpacked"; sh tools/pack/pack.sh "$here/$OUT/fjerb-unpacked" "$here/$OUT/fjerb"; ls -l "$OUT"

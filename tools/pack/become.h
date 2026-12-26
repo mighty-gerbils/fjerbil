@@ -23,6 +23,7 @@ static int become(int fd, unsigned char *file, size_t size, char **argv) {
     uint64_t mapped = p.p_filesz ? UP(end) : start;
     if (all > mapped && mmap((void *)mapped, all - mapped, may, MAP_PRIVATE | MAP_ANON | MAP_FIXED | MAP_EXCL, -1, 0) == MAP_FAILED) return -1;
     if (p.p_memsz > p.p_filesz && p.p_filesz) memset((void *)end, 0, mapped - end);
+    if (may & PROT_EXEC) __builtin___clear_cache((char *)start, (char *)end);   /* ARM: it was written as data */
     if (e->e_phoff >= p.p_offset && e->e_phoff < p.p_offset + p.p_filesz) headers = p.p_vaddr + e->e_phoff - p.p_offset;
   }
   uint64_t *stack = (uint64_t *)argv - 1, *w = (uint64_t *)argv, entry = e->e_entry, count = e->e_phnum;
