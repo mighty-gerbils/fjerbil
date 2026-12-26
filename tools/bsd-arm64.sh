@@ -11,5 +11,5 @@ export FJERBIL_FOR=arm64 CC=arm64-gcc GERBIL_GCC=arm64-gcc FJERBIL_HOST=$system 
 sed "s/^C_COMPILER=.*/C_COMPILER=arm64-gcc/" /opt/gerbil/bin/gambuild-C > g.new; cat g.new > "$(realpath /opt/gerbil/bin/gambuild-C)"; rm g.new; grep '^C_COMPILER\|^FLAGS_OBJ\|^FLAGS_OPT' /opt/gerbil/bin/gambuild-C
 # in the same places, or Gerbil's modules would be compiled again
 for f in openssl libgambit.a; do mv $f $f.x86; [ ! -e $f.arm64 ] || mv $f.arm64 $f; done
+back() { for f in openssl libgambit.a; do [ ! -e $f ] || mv $f $f.arm64; mv $f.x86 $f; done; }; trap back EXIT   # whatever happens: the next run takes them from GitHub's cache
 tools/bsd.sh
-for f in openssl libgambit.a; do mv $f $f.arm64; mv $f.x86 $f; done

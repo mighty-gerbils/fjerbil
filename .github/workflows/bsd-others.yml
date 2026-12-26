@@ -32,7 +32,7 @@ jobs:
           path: |
             openssl*
             libgambit*
-          key: libraries-openbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh') }}
+          key: libraries-openbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh', 'tools/bsd-arm64.sh') }}
       # one step for everything: another one would start another machine
       - name: Gerbil, and fjerb with it
         uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3   # v1.4.9
@@ -74,7 +74,7 @@ jobs:
           path: |
             openssl*
             libgambit*
-          key: libraries-netbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh') }}
+          key: libraries-netbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh', 'tools/bsd-arm64.sh') }}
       # one step for everything: another one would start another machine
       - name: Gerbil, and fjerb with it
         uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d   # v1.5.3
