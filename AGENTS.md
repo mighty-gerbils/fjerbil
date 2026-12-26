@@ -56,12 +56,12 @@ The other processors, 0.19.0 with the filter, compiled by GCC 14 (x86-64 and ARM
 
 | Processor | Packed | Unpacked | The filter takes off |
 | --- | ---: | ---: | ---: |
-| riscv64 | 3,736,536 | 18,001,296 | 112 KB |
-| loongarch64 | 3,867,264 | 20,203,376 | 172 KB |
-| s390x | 4,104,976 | 22,955,912 | 192 KB |
-| armv7 | 4,114,304 | 14,448,464 | 160 KB |
-| x86 (with SSE2) | 4,399,788 | 17,939,588 | 154 KB |
-| ppc64le | 4,653,912 | 23,676,992 | 145 KB |
+| riscv64 | 3,740,632 | 18,008,080 | 112 KB |
+| loongarch64 | 3,867,264 | 20,206,064 | 172 KB |
+| s390x | 4,109,072 | 22,966,792 | 192 KB |
+| armv7 | 4,117,212 | 14,450,040 | 160 KB |
+| x86 (with SSE2) | 4,403,884 | 17,949,412 | 154 KB |
+| ppc64le | 4,653,912 | 23,679,680 | 145 KB |
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
