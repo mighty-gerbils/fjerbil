@@ -140,7 +140,7 @@
     ((term msg) (let (m (message (cadr e))) (render (cadr m) [] (car m))))
     ((call) (let (vals (map (lambda (x) (evaluate x args lang)) (caddr e)))
               (case (string->symbol (cadr e))
-                ((STYLE) (let (l (map (lambda (v) (style (string->symbol v))) vals)) (if (memq #f l) "STYLE()" (apply string-append l))))
+                ((STYLE) (let (l (map (lambda (v) (style (string->symbol v))) vals)) (if (memq #f l) "STYLE()" (concat l))))
                 ((IS_MINIMAL) fancy?)   ; the wrong way round, as in fj
                 ((OPT) (if (eq? (car vals) 'none) "none" "some"))
                 ((NUMBER) (car vals))
@@ -154,7 +154,7 @@
       (equal? (show v lang) key)))
 (def (render pattern args lang)
   (let (alone? (or (null? pattern) (null? (cdr pattern))))
-    (apply string-append
+    (concat
       (map (lambda (x) (if (string? x) x
                       (let (s (show (evaluate x args lang) lang))
                         (if (and out-tty? (not alone?) (not (memq (car x) '(lit msg term)))) (string-append "\x2068;" s "\x2069;") s))))

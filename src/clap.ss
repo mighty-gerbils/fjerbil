@@ -124,7 +124,7 @@
            (if values?
              (let (w (apply max (map (lambda (x) (string-length (car x))) (choices arg))))
                (str (if (blank? with) "" (str "\n\n" (spaces n))) "Possible values:"
-                    (apply string-append (map (lambda (x) (str "\n" (spaces n) "- " (lit (car x)) (if (pair? (cdr x)) (str ": " (spaces (- w (string-length (car x)))) (indented (cadr x) (+ n 2))) ""))) (choices arg))))) "")
+                    (concat (map (lambda (x) (str "\n" (spaces n) "- " (lit (car x)) (if (pair? (cdr x)) (str ": " (spaces (- w (string-length (car x)))) (indented (cadr x) (+ n 2))) ""))) (choices arg))))) "")
            (if (and (not (blank? specs)) long-specs?) (indented (str (if (or values? (not (blank? with))) "\n\n" "") specs) n) ""))))
   (def (arg-list args)
     (let* ((width (lambda (a) (+ (string-length (plain a)) (if (Arg-long a) 4 0)))) (longest (apply max 2 (map width args)))
@@ -150,7 +150,7 @@
   (let (p (if (= code 0) (current-output-port) (current-error-port))) (display text p) (force-output p) (exit code)))
 (def (help! c long?) (colour! out-tty?) (quit (help-page c long?) 0))
 (def (fail message (usage-text #f) (tips []))
-  (quit (str (bad "error:") " " message (if (null? tips) "" "\n") (apply string-append (map (lambda (t) (str "\n  " (valid "tip:") " " t)) tips))
+  (quit (str (bad "error:") " " message (if (null? tips) "" "\n") (concat (map (lambda (t) (str "\n  " (valid "tip:") " " t)) tips))
              (if usage-text (str "\n\n" (header "Usage:") " " usage-text) "") "\n\nFor more information, try '" (lit "--help") "'.\n") 2))
 (def (quoted paint s) (str "'" (paint s) "'"))
 (def (listed what l) (if (null? l) "" (str "\n  [" what ": " (join (map valid l) ", ") "]")))
@@ -301,7 +301,7 @@
               (let* ((a (find-arg c id)) (l (conflicts-of a)))
                 (when (pair? l)
                   (fail (str "the argument " (quoted invalid (plain a)) " cannot be used with"
-                             (if (null? (cdr l)) (str " " (quoted invalid (plain (find-arg c (car l))))) (str ":" (apply string-append (map (lambda (x) (str "\n  " (invalid (plain (find-arg c x))))) l)))))
+                             (if (null? (cdr l)) (str " " (quoted invalid (plain (find-arg c (car l))))) (str ":" (concat (map (lambda (x) (str "\n  " (invalid (plain (find-arg c x))))) l)))))
                         (usage c (keep (lambda (x) (not (member x l))) present))))))
             present)
   (let* ((missing (keep (lambda (a) (and (Arg-required? a) (not (member (Arg-id a) present)) (null? (conflicts-of a)))) (Cmd-args c)))
@@ -309,6 +309,6 @@
          (high (apply max 0 (map (lambda (a) (or (Arg-index a) 0)) missing)))
          (ids (append (map Arg-id missing) group (map Arg-id (keep (lambda (a) (and (< (Arg-index a) high) (not (member (Arg-id a) present)))) (positionals c))))))
     (when (pair? ids)
-      (fail (str "the following required arguments were not provided:" (apply string-append (map (lambda (x) (str "\n  " (valid x))) (required-usage c ids present))))
+      (fail (str "the following required arguments were not provided:" (concat (map (lambda (x) (str "\n  " (valid x))) (required-usage c ids present))))
             (usage c (append present ids))))))
 (def (all-sub-names c) (apply append (map (lambda (s) (if (get s alias:) (list (car s) (get s alias:)) (list (car s)))) (Cmd-subs c))))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """issues.py OURS: what `fjerb issue` has and fj hasn't, on the test server at localhost:3118."""
 from where import KEYS
-import sys, os, json, subprocess, tempfile, time, urllib.request
+import sys, os, pty, json, subprocess, tempfile, time, urllib.request
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); D = f'drew/is{K}'; n = bad = 0
 tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}')
 json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
@@ -66,4 +66,15 @@ ok('delete a comment', run('delete', I, '--comment', '0', '--yes'), out=f'Delete
 r = run('timeline', D + '#3'); true('is gone', r.returncode == 1 and 'not found' in r.stderr, r)
 # with fj the milestone is forgotten when there is no template
 api('POST', f'/repos/{D}/milestones', {'title': 'Soon'}); r = run('create', 'With a milestone', '--body', 'x', '--milestone', 'Soon', '-r', D); x = api('GET', f'/repos/{D}/issues?limit=1')[0]; true('milestone', r.returncode == 0 and x['title'] == 'With a milestone' and x['milestone']['title'] == 'Soon', (r, x)); r = run('create', 'With none', '--body', 'x', '--milestone', 'Never', '-r', D); true('no such milestone', r.returncode == 1 and api('GET', f'/repos/{D}/issues?limit=1')[0]['title'] == 'With a milestone', r)
+# more words and lines than a procedure of Gambit's takes arguments
+long = 'A *few* words `and` more\n' * 9000 + '\nThe end'
+api('POST', f'/repos/{D}/issues', {'title': 'Long', 'body': long}); x = api('GET', f'/repos/{D}/issues?limit=1&type=issues')[0]
+r = run('view', f"{D}#{x['number']}"); true('a long one', r.returncode == 0 and 'The end' in r.stdout and r.stdout.count('few') == 9000, (r.returncode, r.stdout[-300:], r.stderr[-300:]))
+ours, its = pty.openpty(); p = subprocess.Popen([OURS, 'issue', 'view', f"{D}#{x['number']}"], cwd=home, stdin=its, stdout=its, stderr=its, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H, 'TERM': 'xterm'}); os.close(its); seen = b''
+while True:   # on a terminal it's Markdown
+    try: part = os.read(ours, 65536)
+    except OSError: break   # Linux says so when the program has ended
+    if not part: break
+    seen += part
+true('a long one on a terminal', p.wait(60) == 0 and b'The end' in seen and seen.count(b'few') == 9000, (p.returncode, seen[-300:]))
 print(f'issues: {n - bad} of {n} right'); sys.exit(bool(bad))

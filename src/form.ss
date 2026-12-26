@@ -11,7 +11,7 @@
 (def others "\\x{0}-\\x{2f}\\x{3a}-\\x{40}\\x{5b}-\\x{5e}\\x{60}\\x{7b}-\\x{a9}\\x{ab}-\\x{b4}\\x{b6}-\\x{b9}\\x{bb}-\\x{bf}\\x{d7}\\x{f7}\\x{2000}-\\x{2bff}\\x{2e00}-\\x{3004}\\x{3008}-\\x{3030}\\x{e000}-\\x{f8ff}\\x{fe00}-\\x{fe6f}\\x{feff}-\\x{ff0f}\\x{ff1a}-\\x{ff20}\\x{ffdd}-\\x{ffff}")   ; all the rest
 (def (widened r)
   (let loop ((i 0) (class? #f) (acc []))   ; class?: between [ and ]
-    (if (>= i (string-length r)) (apply str (reverse acc))
+    (if (>= i (string-length r)) (str* (reverse acc))
         (let ((c (string-ref r i)) (two (if (< (+ i 1) (string-length r)) (substring r i (+ i 2)) "")))
           (cond ((equal? two "\\w") (loop (+ i 2) class? (cons (if class? (str "\\w" letters) (str "[\\w" letters "]")) acc)))
                 ((equal? two "\\W") (loop (+ i 2) class? (cons (if class? others (str "[" others "]")) acc)))
@@ -50,14 +50,14 @@
 
 (def (make-form t)
   (let* ((shown (keep (lambda (i) (shown? i "form")) (items t)))
-         (s (apply string-append
+         (s (concat
             (map (lambda (i)
                    (str (if (is? i "markdown") "" (str "### " (label i) "\n\n")) (let (d (description i)) (if d (paragraph d) ""))
-                        (apply string-append (map paragraph (notes i)))
+                        (concat (map paragraph (notes i)))
                         (cond ((is? i "textarea") (str "~~~~~ " (or (text-at i 'render) "markdown") "\n" (or (text-at i 'value) "") "\n~~~~~\n\n"))
                               ((is? i "input") (str "> " (or (text-at i 'value) "") "\n\n"))
                               ((is? i "dropdown" "checkboxes")
-                               (str (apply string-append (map (lambda (o) (str "- [ ] " (option-label i o) "\n")) (keep (lambda (o) (option-shown? i o "form")) (options i)))) "\n"))
+                               (str (concat (map (lambda (o) (str "- [ ] " (option-label i o) "\n")) (keep (lambda (o) (option-shown? i o "form")) (options i)))) "\n"))
                               (else ""))))
                  shown))))
     (if (and (pair? shown) (is? (car (reverse shown)) "input")) (upto s (- (string-length s) 1)) s)))
@@ -82,7 +82,7 @@
                   (let* ((fence (cadr m)) (closing (str "^ {0,3}" (substring fence 0 1) "{" (number->string (string-length fence)) ",} *$")))
                     (let read ((j (+ i 1)) (body []))
                       (if (or (>= j size) (search closing (at j)))
-                        (add (+ j 1) 'code (string-ref fence 0) (trim (caddr m)) (apply string-append (map (lambda (x) (str x "\n")) (reverse body))))
+                        (add (+ j 1) 'code (string-ref fence 0) (trim (caddr m)) (concat (map (lambda (x) (str x "\n")) (reverse body))))
                         (read (+ j 1) (cons (at j) body)))))))
             ((search "^ {0,3}> ?" l)
              (let read ((j i) (body []))
@@ -171,7 +171,7 @@
                                 (let (l (map cons (options i) (or v (map (lambda (o) #f) (options i)))))
                                   (if (is? i "dropdown")
                                     (let (on (keep cdr l)) (if (null? on) (part none #f) (part (str (join (map (lambda (x) (option-label i (car x))) on) ", ") "\n\n") #t)))
-                                    (part (str (apply string-append (map (lambda (x) (str "- [" (if (cdr x) "x" " ") "] " (@ (car x) 'label) "\n")) (keep (lambda (x) (option-shown? i (car x) "content")) l))) "\n") #t)))))))
+                                    (part (str (concat (map (lambda (x) (str "- [" (if (cdr x) "x" " ") "] " (@ (car x) 'label) "\n")) (keep (lambda (x) (option-shown? i (car x) "content")) l))) "\n") #t)))))))
                      (keep (lambda (x) (shown? (car x) "content")) (map cons (items t) values))))
-         (s (apply string-append (map car parts))))
+         (s (concat (map car parts))))
     (if (and (pair? parts) (cdr (car (reverse parts)))) (upto s (- (string-length s) 1)) s)))

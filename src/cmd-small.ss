@@ -97,7 +97,7 @@
 (def (rust-duration s)   ; 1h2m3s; 0ns
   (if (= s 0) "0ns"
       (let* ((a (abs s)) (parts (list (cons (quotient a 86400) "d") (cons (quotient (modulo a 86400) 3600) "h") (cons (quotient (modulo a 3600) 60) "m") (cons (modulo a 60) "s"))))
-        (str (if (< s 0) "-" "") (apply str (map (lambda (p) (if (= 0 (car p)) "" (str (car p) (cdr p)))) parts))))))
+        (str (if (< s 0) "-" "") (str* (map (lambda (p) (if (= 0 (car p)) "" (str (car p) (cdr p)))) parts))))))
 (def (status-mark s)   ; of a task, run, job or step
   (def (mark colour c) (str (style colour) c (style 'reset)))
   (cond ((not fancy?) (or s "?")) ((not s) "?")

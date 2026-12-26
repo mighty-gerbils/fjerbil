@@ -329,7 +329,7 @@
          (title (or title (if (opt "autofill") gtitle (ask-title gtitle)))))
     (values title (or body (if (opt "autofill") gbody (editor gbody "md"))))))
 (def (commits-text l)
-  (apply str (map (lambda (c) (str (car c) "\n" (let loop ((l (lines (cdr c))) (lead ": ")) (if (null? l) "" (str lead (car l) "\n" (loop (cdr l) "  ")))) "\n")) l)))
+  (str* (map (lambda (c) (str (car c) "\n" (let loop ((l (lines (cdr c))) (lead ": ")) (if (null? l) "" (str lead (car l) "\n" (loop (cdr l) "  ")))) "\n")) l)))
 (def (split-message m) (let-values (((t b) (cut m #\newline))) (cons t (let loop ((b (or b ""))) (if (or (starts? b "\n") (starts? b "\r")) (loop (from b 1)) b)))))
 (def (template r) (template-file r (apply append pr-templates)))
 (def (create-from-branch r to base head head-branch body)
