@@ -6,7 +6,8 @@ It only does something when gxc gives gsc the whole program:
    keeps the C of each c-lambda, and with it what that calls in OpenSSL. INSTEAD is a list of definitions that are replaced, because
    what they need is for cases that don't occur here.
 2. Gambit's runtime (FJERBIL_GAMBIT, a folder made by gambit.sh). gsc compiles its modules again, each without the definitions
-   that nothing in the program needs: first with what the program names, then with what those need, until nothing is added."""
+   that nothing in the program needs: first with what the program names, then with what those need, until nothing is added.
+With FJERBIL_C, a folder, nothing is compiled by the C compiler: the C goes there, for other processors (compile.sh c)."""
 import collections, concurrent.futures, os, re, shutil, subprocess, sys
 
 GSC = os.environ.get('FJERBIL_GSC', 'gsc')
@@ -182,7 +183,7 @@ def shake_runtime(program, folder):
             done.update(now)
             for _, names in pool.map(lambda m: compile(m, now[m]), now): needed |= names
     print('less.py: definitions kept of the runtime:', ', '.join(f'{m} {len(variables(f"{lib}/{m}.c")[0])} of {len(defines[m])}' for m in MODULES))
-    run('make', '-f', 'makefile.small', f'-j{JOBS}', 'RC=:', *(x for m in MODULES for x in ('-o', m + '.c')), 'libgambit.a', cwd=lib)
+    run('make', '-f', 'makefile.small', f'-j{JOBS}', 'RC=:', *(x for m in MODULES for x in ('-o', m + '.c')), '_gambit.c' if os.environ.get('FJERBIL_C') else 'libgambit.a', cwd=lib)
 
 def main(arguments):
     program = next((a for a in arguments if a.endswith('__exe.scm')), None)
@@ -195,7 +196,8 @@ def main(arguments):
     if runtime:
         folder = os.path.dirname(os.path.dirname(os.path.abspath(program))) + '/gambit'; shutil.rmtree(folder, ignore_errors=True); shutil.copytree(runtime, folder)
         shake_runtime(c, folder); base = ['-l', folder + '/lib/_gambit']
-        shutil.copyfile(folder + '/lib/libgambit.a', os.environ['FJERBIL_LIBGAMBIT'])
+        if os.environ.get('FJERBIL_C'): shutil.copytree(folder, os.environ['FJERBIL_C'] + '/gambit', ignore=shutil.ignore_patterns('gsc-boot', '*.keep', '*.names'))
+        else: shutil.copyfile(folder + '/lib/libgambit.a', os.environ['FJERBIL_LIBGAMBIT'])
     run(GSC, '-link', '-o', linker, *base, c)
 
 if __name__ == '__main__': main(sys.argv[1:])

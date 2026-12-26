@@ -56,7 +56,7 @@
 (def our-version "0.20.0")
 (def machine (map (lambda (x) (if (symbol? x) (symbol->string x) x)) (system-type)))   ; ("x86_64" "pc" "linux-musl")
 (def mac? (string-prefix? "darwin" (caddr machine)))
-(def target (string-append (if (member (car machine) '("arm64" "aarch64")) "aarch64" (car machine)) (if mac? "-apple-darwin" "-unknown-linux-musl")))   ; in Rust's words
+(def target (string-append (cond ((assoc (car machine) '(("arm64" . "aarch64") ("riscv64" . "riscv64gc"))) => cdr) (else (car machine))) (if mac? "-apple-darwin" (string-append "-unknown-" (caddr machine)))))   ; in Rust's words
 (def program
   (let* ((path (car (command-line))) (n (string-length path)))
     (if (and (>= n 2) (string=? (substring path (- n 2) n) "fj") (or (= n 2) (char=? (string-ref path (- n 3)) #\/))) "fj" "fjerb")))

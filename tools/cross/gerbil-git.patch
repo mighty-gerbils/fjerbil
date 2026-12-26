@@ -1,0 +1,157 @@
+What :clan/git needs on a processor of 32 bits, where a number of 32 bits may be no fixnum. It belongs in that package: when tools/compile.sh takes a commit that has it, remove this.
+
+diff --git a/git/index.ss b/git/index.ss
+index e4a2402..a907d31 100644
+--- a/git/index.ss
++++ b/git/index.ss
+@@ -42,14 +42,16 @@
+   (fxior (fxarithmetic-shift-left (u8vector-ref v at) 8) (u8vector-ref v (fx1+ at))))
+ 
+ (def (get-u32 v at)
+-  => :fixnum
+-  (fxior (fxarithmetic-shift-left (get-u16 v at) 16) (get-u16 v (fx+ at 2))))
++  => :integer
++  (+ (* (get-u16 v at) 65536) (get-u16 v (fx+ at 2))))
+ 
+ (def (put-u32! v at n)
+-  (u8vector-set! v at (fxand 255 (fxarithmetic-shift-right n 24)))
+-  (u8vector-set! v (fx+ at 1) (fxand 255 (fxarithmetic-shift-right n 16)))
+-  (u8vector-set! v (fx+ at 2) (fxand 255 (fxarithmetic-shift-right n 8)))
+-  (u8vector-set! v (fx+ at 3) (fxand 255 n)))
++  ;; on a 32-bit machine such a number may be no fixnum, but its halves are
++  (let ((high (quotient n 65536)) (low (remainder n 65536)))
++    (u8vector-set! v at (fxarithmetic-shift-right high 8))
++    (u8vector-set! v (fx+ at 1) (fxand 255 high))
++    (u8vector-set! v (fx+ at 2) (fxarithmetic-shift-right low 8))
++    (u8vector-set! v (fx+ at 3) (fxand 255 low))))
+ 
+ (def (index-path repo)
+   (repository-file repo "index"))
+@@ -69,7 +71,7 @@
+ (def (parse-index (v : :u8vector))
+   => :list
+   (let (size (u8vector-length v))
+-    (unless (and (fx>= size 32) (fx= (get-u32 v 0) #x44495243))
++    (unless (and (fx>= size 32) (= (get-u32 v 0) #x44495243))
+       (damaged))
+     (let ((version (get-u32 v 4))
+           (count (get-u32 v 8))
+diff --git a/git/native.ss b/git/native.ss
+index be734ee..de01508 100644
+--- a/git/native.ss
++++ b/git/native.ss
+@@ -602,11 +602,11 @@ END-C
+ 
+ (def (map-u32 (m  : :foreign)
+               (at : :fixnum))
+-  => :fixnum
++  => :integer
+   (let (n (%map-get32 m at))
+     (when (< n 0)
+       (raise-git-error map-u32 "a pack ends too early"))
+-    (: n :fixnum)))
++    (: n :integer)))
+ 
+ ;; Fills `out` with what the zlib stream at `at` holds: exactly that much. Gives the size of the stream itself.
+ (def (map-inflate! (m   : :foreign)
+diff --git a/git/pack.ss b/git/pack.ss
+index 2e2a56d..b20275a 100644
+--- a/git/pack.ss
++++ b/git/pack.ss
+@@ -55,7 +55,7 @@
+ 
+ (def (pack-count (p : Pack))
+   => :fixnum
+-  (map-u32 p.index 1028))
++  (: (map-u32 p.index 1028) :fixnum))
+ 
+ (def (for-each-packed-id (f : :procedure)
+                          (p : Pack))
+@@ -69,6 +69,9 @@
+         (loop (fx1+ i))))
+     (void)))
+ 
++;; Seven bits more than this and a number is no fixnum: on a 32-bit machine an object has less than 16 MB anyway.
++(def +widest-shift+ (- (integer-length (##greatest-fixnum)) 7))
++
+ ;; An object begins with its kind and size, in groups of 7 bits. Three values: the kind, the size, where it goes on.
+ (def (read-entry-header m at)
+   (let* ((b (map-ref m at))
+@@ -76,7 +79,7 @@
+     (let loop ((b b) (at (fx1+ at)) (size (fxand b 15)) (shift 4))
+       (cond
+        ((fx< b 128) (values kind size at))
+-       ((fx> shift 50) (raise-git-error pack-read "damaged object in a pack, at" at))
++       ((fx> shift +widest-shift+) (raise-git-error pack-read "damaged object in a pack, at" at))
+        (else
+         (let (b (map-ref m at))
+           (loop b (fx1+ at) (fxior size (fxarithmetic-shift-left (fxand b 127) shift)) (fx+ shift 7))))))))
+@@ -87,7 +90,7 @@
+     (let loop ((b b) (at (fx1+ at)) (n (fxand b 127)))
+       (cond
+        ((fx< b 128) (values n at))
+-       ((fx> n (fxarithmetic-shift-left 1 50)) (raise-git-error pack-read "damaged object in a pack, at" at))
++       ((fx>= n (fxarithmetic-shift-right (##greatest-fixnum) 7)) (raise-git-error pack-read "damaged object in a pack, at" at))
+        (else
+         (let (b (map-ref m at))
+           (loop b (fx1+ at) (fxior (fxarithmetic-shift-left (fx1+ n) 7) (fxand b 127)))))))))
+@@ -157,12 +160,12 @@
+                (n (fxior n (fxarithmetic-shift-left (fxand b 127) shift))))
+           (cond
+            ((fx< b 128) (values n (fx1+ at)))
+-           ((fx> shift 42) (damaged))
++           ((fx> (fx+ shift 7) +widest-shift+) (damaged))
+            (else (loop (fx1+ at) n (fx+ shift 7)))))))
+     (let*-values (((from-size at) (size 0))
+                   ((to-size at) (size at)))
+       (unless (and (fx= from-size (u8vector-length base))
+-                   (fx<= to-size (fx* 16777216 (fx1+ end))))
++                   (<= to-size (* 16777216 (fx1+ end))))
+         (damaged))
+       (let (out (make-u8vector to-size))
+         (let loop ((at at :- :fixnum) (to 0 :- :fixnum))
+@@ -318,15 +321,24 @@
+     said))
+ 
+ (def (put-u32! v at n)
+-  (u8vector-set! v at (fxand 255 (fxarithmetic-shift-right n 24)))
+-  (u8vector-set! v (fx+ at 1) (fxand 255 (fxarithmetic-shift-right n 16)))
+-  (u8vector-set! v (fx+ at 2) (fxand 255 (fxarithmetic-shift-right n 8)))
+-  (u8vector-set! v (fx+ at 3) (fxand 255 n)))
++  ;; on a 32-bit machine such a number may be no fixnum, but its halves are
++  (put-halves! v at (quotient n 65536) (remainder n 65536)))
++
++(def (put-halves! v at high low)
++  (u8vector-set! v at (fxarithmetic-shift-right high 8))
++  (u8vector-set! v (fx+ at 1) (fxand 255 high))
++  (u8vector-set! v (fx+ at 2) (fxarithmetic-shift-right low 8))
++  (u8vector-set! v (fx+ at 3) (fxand 255 low)))
++
++;; Whether an offset needs more than 31 bits. Not (fx> at #x7fffffff): when a 64-bit machine makes the C for one of 32,
++;; that number passes for a fixnum here and is none there.
++(def (far? at)
++  (fx> (fxarithmetic-shift-right at 16) #x7fff))
+ 
+ (def (write-index path m entries sum)
+   (let* ((sorted (list-sort (lambda (a b) (string<? (Entry-id a) (Entry-id b))) (vector->list entries)))
+          (count (vector-length entries))
+-         (far (filter (lambda (e) (fx> (Entry-at e) #x7fffffff)) sorted))
++         (far (filter (lambda (e) (far? (Entry-at e))) sorted))
+          (v (make-u8vector (fx+ 1032 (fx* count 28) (fx* 8 (length far)) 40) 0))
+          (crcs (fx+ 1032 (fx* count 20)))
+          (offsets (fx+ crcs (fx* count 4)))
+@@ -343,10 +355,10 @@
+           (subu8vector-move! id 0 20 v (fx+ 1032 (fx* i 20)))
+           (put-u32! v (fx+ crcs (fx* 4 i)) (map-crc32 m at (fx- (Entry-end e) at)))
+           (cond
+-           ((fx> at #x7fffffff)
+-            (put-u32! v (fx+ offsets (fx* 4 i)) (fxior #x80000000 big))
+-            (put-u32! v (fx+ large (fx* 8 big)) (fxarithmetic-shift-right at 32))
+-            (put-u32! v (fx+ large (fx* 8 big) 4) (fxand at #xffffffff))
++           ((far? at)
++            (put-halves! v (fx+ offsets (fx* 4 i)) (fxior #x8000 (fxarithmetic-shift-right big 16)) (fxand #xffff big))
++            (put-u32! v (fx+ large (fx* 8 big)) (fxarithmetic-shift-right (fxarithmetic-shift-right at 16) 16))
++            (put-halves! v (fx+ large (fx* 8 big) 4) (fxand #xffff (fxarithmetic-shift-right at 16)) (fxand #xffff at))
+             (loop (cdr l) (fx1+ i) (fx1+ big)))
+            (else
+             (put-u32! v (fx+ offsets (fx* 4 i)) at)

@@ -21,6 +21,7 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 
 - `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. What they start in the container is `tools/compile.sh`, which also runs without one, and on a Mac.
 - What we give away is built on GitHub, not on Drew's machine (Drew, 2026-12-25): `.github/workflows/build.yml` in the mirror github.com/mighty-gerbils/fjerbil, for a tag, a branch `build/…`, or by hand. Linux on x86-64 and ARM64, macOS on both, and a start in WSL2 on Windows; `test.yml` runs the tests on each, on a machine without Gerbil. `gh run download RUN -n fjerb-linux-x86_64` gets a program. git.cons.io is the home: push to both, publish there. There is no native Windows program: `src/sys.ss`, `src/tls.ss` and Gerbil itself need Unix.
+- Other processors of Linux (`.github/workflows/linux-more.yml`): Gerbil has no image for them, and needs none. The C that it makes is the same for every processor, 32 or 64 bits, either byte order: `tools/compile.sh c` keeps it instead of compiling it, `tools/gambit.sh -c` makes that of Gambit's runtime, and `tools/cross.sh ARCH` makes the program in the image of `Containerfile.cross`, with Debian's cross compiler and Alpine's musl, zlib and headers for that processor (`tools/cross/sysroot.sh`). What each one needs is in `tools/cross/env.sh`. The tests run in an emulator (`emulate` in `test.yml`), against servers that aren't emulated. On 32 bits a fixnum has 30, but the C is made on a machine where it has 62: `(fx> x #x7fffffff)`, or `>` when Gerbil knows that x is a fixnum, compares with an address there, without an error. `tools/cross/narrow.py` finds these in the C, and the workflow stops at one. `tools/cross/gerbil-git.patch` is what `:clan/git` needed; it belongs there. Gambit has no byte vector of 16 MB or more on 32 bits, so a bigger download or a bigger file in a repository is an error.
 - Before a release: is there a newer OpenSSL (`tools/openssl.sh`)? Its faults are ours.
 - Before calling something done, run the tests on the program to give away: `test/server.sh FORGEJO && test/everywhere.sh $PWD/…/fjerb` (see Tests). After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
 - Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
@@ -55,6 +56,17 @@ What makes it small, in `build.ss` and `tools/`:
 
 - `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. An address in the data says how far it is from the one before: −201 KB (4.7%) on 0.19.0, −153 KB on a smaller program. `xz` has only the first, for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
+
+The other processors, 0.19.0 with the filter, compiled by GCC 14 (x86-64 and ARM64: 15). The filter's gain is measured with one frame:
+
+| Processor | Packed | Unpacked | The filter takes off |
+| --- | ---: | ---: | ---: |
+| riscv64 | 3,740,632 | 18,008,080 | 112 KB |
+| loongarch64 | 3,867,264 | 20,206,064 | 172 KB |
+| s390x | 4,109,072 | 22,966,792 | 192 KB |
+| armv7 | 4,117,212 | 14,450,040 | 160 KB |
+| x86 (with SSE2) | 4,403,884 | 17,949,412 | 154 KB |
+| ppc64le | 4,653,912 | 23,679,680 | 145 KB |
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 

@@ -1,0 +1,6 @@
+#!/bin/sh
+# keep-c: Gambit's compiler gsc for tools/compile.sh c. The whole program's C, which it would have compiled now, goes to $FJERBIL_C, with the options for the C compiler
+for last in "$@"; do :; done
+case "$1 $last" in "-obj "*__exe_.c) ;; *) exec "$REAL_GSC" "$@";; esac
+cp "${last%_.c}.c" "$FJERBIL_C/fjerb.c"; cp "$last" "$FJERBIL_C/fjerb_.c"
+while [ $# != 0 ]; do [ "$1" != -cc-options ] || { echo "$2" >> "$FJERBIL_C/cc-options"; shift; }; shift; done

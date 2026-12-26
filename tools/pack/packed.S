@@ -3,4 +3,4 @@
 	.balign 16
 packed:	.incbin "fj.zst"
 packed_end:
-	.section .note.GNU-stack,"",@progbits
+	.section .note.GNU-stack,""

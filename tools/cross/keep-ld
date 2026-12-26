@@ -1,0 +1,3 @@
+#!/bin/sh
+# keep-ld: the linker for tools/compile.sh c: only notes its options
+[ -n "$FJERBIL_C" ] && echo "$@" > "$FJERBIL_C/ld-options"

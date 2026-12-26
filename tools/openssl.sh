@@ -8,7 +8,7 @@ if command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum
 tar xzf openssl.tar.gz; cd "openssl-$v"
 case "$(uname -s)-$(uname -m)" in
   Darwin-*) target=darwin64-$(uname -m)-cc; flags=-Os;;
-  *) target=linux-$(uname -m); flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
+  *) target=${OPENSSL_TARGET:-linux-$(uname -m)}; flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
 esac
 perl "$here/openssl-less.pl"
 ./Configure "$target" --prefix="$1" --openssldir=/etc/ssl --libdir=lib no-shared no-module no-tests no-apps no-docs \
