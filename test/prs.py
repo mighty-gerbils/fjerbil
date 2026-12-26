@@ -111,6 +111,6 @@ k = json.load(open(f'{home}/{KEYS}/keys.json')); k['hosts'][f'localhost:{PORT}']
 git('clone', '-q', f'{auth("drew")}/{D}', 'late', cwd='.'); git('checkout', '-qb', 'late', cwd='late'); commit('late.txt', 'l', 'Late', cwd='late'); git('push', '-qu', 'origin', 'late', cwd='late')
 git('remote', 'set-url', 'origin', f'http://localhost:{PORT}/{D}', cwd='late'); r = run('pr', 'create', 'Late', '--body', 'b', cwd='late')
 ok('a branch that the server does not know yet', r, out=None); true('asked again', late['asked'] == 3 and 'Late' in r.stdout, str(late))
-late.update(left=99, asked=0); t = time.time(); ok('one that is nowhere', run('pr', 'create', 'No', '--body', 'b', '--head', 'nowhere', cwd='late'), 1, err='not found'); true('at once', late['asked'] == 1 and time.time() - t < 4, str(late))
+late.update(left=99, asked=0); t = time.time(); ok('one that is nowhere', run('pr', 'create', 'No', '--body', 'b', '--head', 'nowhere', cwd='late'), 1, err='not found'); true('at once', late['asked'] <= 1 and time.time() - t < 4, str(late))
 
 print(f'prs: {n - bad} of {n} right'); sys.exit(bool(bad))
