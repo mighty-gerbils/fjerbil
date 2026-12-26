@@ -28,7 +28,7 @@ jobs:
       # The same version of Forgejo everywhere. There are programs for Linux; its source archive has the web pages ready-made
       - name: Get Forgejo
         id: forgejo
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: forgejo
           key: forgejo-17.0.4-${{ inputs.name }}
@@ -53,7 +53,7 @@ jobs:
       - name: Keep the real fj
         if: runner.os == 'macOS'
         id: fj
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with: { path: real, key: "fj-0.7.0-${{ inputs.name }}" }
       - name: Get the real fj
         shell: bash
@@ -62,11 +62,22 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 "https://codeberg.org/forgejo-contrib/forgejo-cli/releases/download/v0.7.0/forgejo-cli-$(uname -m)-linux.tar.gz" | tar xz -C real
           elif [ ! -x real/fj ]; then cargo install --quiet --locked --features update-check --root "$RUNNER_TEMP/cargo" forgejo-cli@0.7.0 && mv "$RUNNER_TEMP/cargo/bin/fj" real/; fi
           echo "$PWD/real" >> "$GITHUB_PATH"; real/fj version
+      # right away: at the end they would only be kept when the tests are right
+      - if: steps.forgejo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with: { path: forgejo, key: "${{ steps.forgejo.outputs.cache-primary-key }}" }
+      - if: runner.os == 'macOS' && steps.fj.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with: { path: real, key: "${{ steps.fj.outputs.cache-primary-key }}" }
       - name: Every test
         shell: bash
         run: |
           python3 --version; command -v gpg ssh git
           test/server.sh "$PWD/forgejo/forgejo" && test/everywhere.sh "$PWD/got/fjerb"
+      - name: Many times at once
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python3 test/stress.py "$PWD/got/fjerb" 200 8
       - name: Every command of fj
         shell: bash
         env: { LC_ALL: C }
