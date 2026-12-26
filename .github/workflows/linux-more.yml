@@ -1,0 +1,42 @@
+# Programs for the processors of Linux that Gerbil has no image for. The C comes from a machine with x86-64 and is the same for all; then it's cross-compiled
+name: linux-more
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["check/linux-more"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # docker.io/gerbil/gerbil:0.19-alpine
+  GERBIL: docker.io/gerbil/gerbil@sha256:40d5593ee3c63c3023b2efe7b8979c2c91ddadc064a11250d23e4983e26e3d9d
+
+jobs:
+  c:
+    name: the C
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Keep Gambit's C
+        id: gambit
+        uses: actions/cache@v5
+        with:
+          path: gambit-c.tar.gz
+          key: gambit-c-${{ hashFiles('tools/gambit.sh') }}
+      - name: Gambit's C
+        if: steps.gambit.outputs.cache-hit != 'true'
+        run: |
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" sh -c 'apk add -q perl make curl linux-headers && tools/gambit.sh -c "$PWD/gambit-c"'
+          sudo tar czf gambit-c.tar.gz gambit-c
+      - name: The program's C
+        run: docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/compile.sh c
+      - run: mkdir -p program && sudo cp .c/c/* program && cat program/*-options && grep -h '^ *#include "' program/*.c | sort | uniq -c
+      - uses: actions/upload-artifact@v7
+        with: { name: c, path: "program\ngambit-c.tar.gz", if-no-files-found: error }

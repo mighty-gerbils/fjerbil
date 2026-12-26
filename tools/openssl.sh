@@ -8,7 +8,7 @@ if command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum
 tar xzf openssl.tar.gz; cd "openssl-$v"
 case "$(uname -s)-$(uname -m)" in
   Darwin-*) target=darwin64-$(uname -m)-cc; flags=-Os;;
-  *) target=linux-$(uname -m); flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
+  *) target=${OPENSSL_TARGET:-linux-$(uname -m)}; flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
 esac
 # a second AES-GCM for processors with AVX-512 only: 0.7 MB
 sed -i.old 's/^if (\$avx512vaes>0) {/if (0) {/' crypto/modes/asm/aes-gcm-avx512.pl

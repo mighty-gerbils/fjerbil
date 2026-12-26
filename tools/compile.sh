@@ -1,10 +1,10 @@
 #!/bin/sh
-# compile.sh [static|small]: compiles where Gerbil is installed: in the container (tools/build.sh starts it), on GitHub's machines, on a Mac.
-# Without a word: .gerbil/bin/fjerb. static, small: see tools/build.sh.
+# compile.sh [static|small|c]: compiles where Gerbil is installed: in the container (tools/build.sh starts it), on GitHub's machines, on a Mac.
+# Without a word: .gerbil/bin/fjerb. static, small: see tools/build.sh. c: the C of small, not compiled, in .c/c: tools/cross.sh makes programs for other processors of it.
 # FJERBIL_SSL names a folder with our own static OpenSSL (tools/openssl.sh): smaller than Alpine's. On a Mac, where a program always needs the system's own libraries, it needs no others then.
 set -e
 cd "$(dirname "$0")/.."
-case "$1" in static|small) out=.$1; export FJERBIL_STATIC=$1;; *) out=.gerbil;; esac
+case "$1" in static|small) out=.$1; export FJERBIL_STATIC=$1;; c) out=.c; export FJERBIL_STATIC=small;; *) out=.gerbil;; esac
 export GERBIL_PATH="$PWD/$out" GERBIL_BUILD_CORES="${GERBIL_BUILD_CORES:-4}"
 mac=; [ "$(uname)" = Darwin ] && mac=1
 mkdir -p $out; rm -f $out/bin/fjerb*
@@ -22,7 +22,7 @@ try() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }   # a server that 
 [ -d $d ] || try git clone -q https://git.cons.io/mighty-gerbils/gerbil-git.git $d
 (cd $d; [ "$(git rev-parse HEAD)" = $commit ] || { try git fetch -q origin && git checkout -q $commit; }; gxi build.ss compile >/dev/null) || { echo "could not build :clan/git" >&2; exit 1; }
 
-if [ "$1" = small ]; then
+if [ "$FJERBIL_STATIC" = small ]; then
   # All modules become one C file here. Two of Gerbil's define the same helper there, and one takes a struct from Linux that musl has too.
   f=$lib/std__os__file.scm
   if [ -z "$mac" ]; then
@@ -38,6 +38,10 @@ if [ "$1" = small ]; then
     grep -q GERBIL_PRINT_FLOAT "$f" || change 's/^\( *"\)\(\/\* Gambit sets the x87 FPU .* return r;\\n}\)/\1#ifndef GERBIL_PRINT_FLOAT\\n#define GERBIL_PRINT_FLOAT\\n\2\\n#endif/' "$f"
     grep -q GERBIL_PRINT_FLOAT "$f" || echo "$f has changed" >&2
   done
+fi
+if [ "$1" = c ]; then
+  rm -rf .c/c; mkdir -p .c/c; export FJERBIL_C="$PWD/.c/c" REAL_GSC="$(command -v gsc)" GERBIL_GSC="$PWD/tools/cross/keep-c" GERBIL_GCC="$PWD/tools/cross/keep-ld"
+  gxi build.ss compile; ls -l .c/c; exit
 fi
 gxi build.ss compile
 if [ -n "$1" ]; then

@@ -1,0 +1,7 @@
+#!/bin/sh
+# cc: Debian's cross compiler with Alpine's musl instead of glibc, for static programs. CROSS: its triple, CROSS_FLAGS, CROSS_LINK, SYSROOT.
+s=$SYSROOT/usr; link=1
+for a in "$@"; do case "$a" in -c|-S|-E|-M|-MM|--version|-v|-dump*|-print*) link=;; esac; done
+set -- $CROSS_FLAGS -nostdinc -isystem "$s/include" -isystem "$("$CROSS-gcc" -print-file-name=include)" "$@"
+[ -z "$link" ] || set -- "$s/lib/crt1.o" "$s/lib/crti.o" "$@" $CROSS_LINK -static -no-pie -nostdlib -nostartfiles -L"$s/lib" -Wl,--start-group -lc -lgcc -lgcc_eh -Wl,--end-group "$s/lib/crtn.o"
+exec "$CROSS-gcc" "$@"
