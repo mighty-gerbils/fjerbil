@@ -40,8 +40,8 @@
 (def (create r)
   (if (opt "web") (browse (url->string (add-path (parse-url (need (@ (ask r 'repo_get) 'html_url) "repo does not have html url")) "issues" "new")))
       (let* ((body (or (and (opt "body_file") (let (t (read-file-or-stdin (opt "body_file"))) (or (opt "body") t))) (opt "body")))
-             (templates? (rescue (lambda (e) #f) (lambda () (ask r 'repo_get_issue_templates) #t)))
-             (config (ask r 'repo_get_issue_config)) (blank-ok? (not (eq? #f (hash-ref config 'blank_issues_enabled #t)))) (name (opt "template")))
+             (known (together (lambda () (rescue (lambda (e) #f) (lambda () (ask r 'repo_get_issue_templates) #t))) (lambda () (ask r 'repo_get_issue_config)))) (templates? (car known))
+             (config (cadr known)) (blank-ok? (not (eq? #f (hash-ref config 'blank_issues_enabled #t)))) (name (opt "template")))
         (def (stop id) (bail id 'owner (Repo-owner r) 'repo (Repo-name r)))
         (let* ((o (if name
                     (begin (unless templates? (stop "issue-create-no_templates"))
