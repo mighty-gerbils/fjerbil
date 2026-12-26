@@ -1,74 +1,98 @@
-# A look at OpenBSD and NetBSD
+# fjerb for the BSDs. GitHub has none: they run in a virtual machine on its Linux machines
 name: bsd-others
-on: { push: { branches: ["check/bsd-others"] } }
-permissions: { contents: read }
-concurrency: { group: "${{ github.workflow }}", cancel-in-progress: true }
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["check/bsd-others"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   openbsd:
+    name: openbsd-x86_64
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v6
+      # Gerbil's tree, also a half-finished one: the next run goes on with it
       - uses: actions/cache/restore@v5
         with:
           path: gerbil.tar.zst
           key: gerbil-openbsd-x86_64-v0.19-${{ github.run_id }}
           restore-keys: gerbil-openbsd-x86_64-v0.19-
-      - uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3   # v1.4.9
+      - name: Keep OpenSSL and Gambit's runtime
+        uses: actions/cache@v5
+        with:
+          path: |
+            openssl*
+            libgambit*
+          key: libraries-openbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh') }}
+      # one step for everything: another one would start another machine
+      - name: Gerbil, and fjerb with it
+        uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3   # v1.4.9
         with:
           release: "7.9"
           mem: 14000
           run: |
-            mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 coreutils gsed sqlite3 pkgconf xz || pkg_info -Q openssl
-            here=$PWD; mkdir -p /opt/tree; df -h; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
-            f=/opt/tree/g/src/std/build-features.ss; [ ! -f $f ] || { sed 's/sqlite #f/sqlite #t/' $f > f.new; cat f.new > $f; }
-            tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
-            (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
-            ls -l gerbil.tar.zst; cat /opt/tree/done
+            export CC=egcc; mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 sqlite3 xz coreutils gsed
+            here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
+            ready=; grep -qx libgerbil /opt/tree/done 2>/dev/null && ready=1
+            tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
+            [ -n "$ready" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()
         with:
           path: gerbil.tar.zst
           key: gerbil-openbsd-x86_64-v0.19-${{ github.run_id }}
-      - run: test -f gerbil.right
-      - uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3
-        with:
-          run: |
-            rm -f gerbil.tar.zst; export CC=egcc
-            tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil
+      - run: test -f right && sha256sum out*/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-openbsd-x86_64, path: out, if-no-files-found: error }
+
   netbsd:
+    name: netbsd-x86_64
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v6
+      # Gerbil's tree, also a half-finished one: the next run goes on with it
       - uses: actions/cache/restore@v5
         with:
           path: gerbil.tar.zst
           key: gerbil-netbsd-x86_64-v0.19-${{ github.run_id }}
           restore-keys: gerbil-netbsd-x86_64-v0.19-
-      - uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d   # v1.5.3
+      - name: Keep OpenSSL and Gambit's runtime
+        uses: actions/cache@v5
+        with:
+          path: |
+            openssl*
+            libgambit*
+          key: libraries-netbsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh') }}
+      # one step for everything: another one would start another machine
+      - name: Gerbil, and fjerb with it
+        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d   # v1.5.3
         with:
           release: "11.1"
           mem: 14000
           run: |
-            export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin; /usr/sbin/pkg_add gmake bash git-base curl zstd perl coreutils gsed sqlite3 pkgconf; gcc --version | head -1; openssl version
-            here=$PWD; mkdir -p /opt/tree; df -h; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
-            f=/opt/tree/g/src/std/build-features.ss; [ ! -f $f ] || { sed 's/sqlite #f/sqlite #t/' $f > f.new; cat f.new > $f; }
-            tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
-            (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
-            ls -l gerbil.tar.zst; cat /opt/tree/done
+            export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin; /usr/sbin/pkg_add gmake bash git-base curl zstd perl sqlite3 pkgconf coreutils gsed
+            here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
+            ready=; grep -qx libgerbil /opt/tree/done 2>/dev/null && ready=1
+            tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
+            [ -n "$ready" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()
         with:
           path: gerbil.tar.zst
           key: gerbil-netbsd-x86_64-v0.19-${{ github.run_id }}
-      - run: test -f gerbil.right
-      - uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d
-        with:
-          run: |
-            rm -f gerbil.tar.zst; export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin
-            tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil
+      - run: test -f right && sha256sum out*/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-netbsd-x86_64, path: out, if-no-files-found: error }
+

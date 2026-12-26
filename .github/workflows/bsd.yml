@@ -25,60 +25,33 @@ jobs:
         with:
           path: gerbil.tar.zst
           key: gerbil-freebsd-x86_64-v0.19-${{ github.run_id }}
-          restore-keys: |
-            gerbil-freebsd-x86_64-v0.19-
-            gerbil-freebsd-x86_64-
-      - name: Gerbil
+          restore-keys: gerbil-freebsd-x86_64-v0.19-
+      - name: Keep OpenSSL and Gambit's runtime
+        uses: actions/cache@v5
+        with:
+          path: |
+            openssl*
+            libgambit*
+          key: libraries-freebsd-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh') }}
+      # one step for everything: another one would start another machine
+      - name: Gerbil, and fjerb with it
         uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
         with:
           release: "14.5"
           mem: 14000
-          prepare: pkg install -y gcc gmake bash git curl perl5 zstd sqlite3 pkgconf >/dev/null
           run: |
+            pkg install -y gcc gmake bash git curl perl5 zstd sqlite3 pkgconf coreutils gsed >/dev/null
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
             ready=; grep -qx libgerbil /opt/tree/done 2>/dev/null && ready=1
-            [ ! -d /opt/tree/g ] || sed -i '' 's/sqlite #f/sqlite #t/' /opt/tree/g/src/std/build-features.ss   # temporary: the kept tree was made without
-            tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
-            tail -3 /opt/tree/*.log > gerbil.logs
-            [ -n "$ready" ] || tar cf - -C /opt/tree . | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
-            ls -l gerbil.tar.zst; cat /opt/tree/done
+            tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
+            [ -n "$ready" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ -z "$ok" ] || { tools/bsd.sh && tools/bsd-arm64.sh && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()
         with:
           path: gerbil.tar.zst
           key: gerbil-freebsd-x86_64-v0.19-${{ github.run_id }}
-      - run: test -f gerbil.right
-      - name: Keep OpenSSL
-        id: openssl
-        uses: actions/cache@v5
-        with:
-          path: |
-            openssl
-            openssl.arm64
-          key: openssl-freebsd-x86_64-${{ hashFiles('tools/openssl.sh') }}
-      - name: Keep Gambit's runtime
-        id: gambit
-        uses: actions/cache@v5
-        with:
-          path: |
-            libgambit.a
-            libgambit.a.arm64
-          key: gambit-freebsd-x86_64-${{ hashFiles('tools/gambit.sh') }}
-      - name: Compile and pack
-        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
-        with:
-          run: |
-            [ -x /opt/gerbil/bin/gxi ] || { mkdir -p /opt/tree; zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree; tools/gerbil-bsd.sh /opt/tree; }
-            pkg install -y coreutils gsed binutils >/dev/null; rm -f gerbil.tar.zst
-            tools/bsd.sh
-      - name: The same for ARM64
-        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915   # v1.6.1
-        with:
-          run: |
-            tools/bsd-arm64.sh
-            # as the cache wants them
-            for f in openssl libgambit.a; do mv $f $f.arm64; mv $f.x86 $f; done
-      - run: sha256sum out/* out-arm64/*
+      - run: test -f right && sha256sum out*/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-freebsd-x86_64, path: out, if-no-files-found: error }
       - uses: actions/upload-artifact@v7
