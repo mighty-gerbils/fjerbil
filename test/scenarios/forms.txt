@@ -1,4 +1,4 @@
-$ git init -q p && cd p && mkdir -p .forgejo/issue_template && cp {T}/forms/full.yaml {T}/forms/small.yaml {T}/forms/broken.yaml {T}/forms/odd.yaml .forgejo/issue_template/ && cp {T}/forms/pull_request_template.yaml .forgejo/ && git add . && git commit -qm one
+$ git init -q p && cd p && mkdir -p .forgejo/issue_template && cp {T}/forms/full.yaml {T}/forms/small.yaml {T}/forms/broken.yaml {T}/forms/odd.yaml {T}/forms/name.yaml .forgejo/issue_template/ && cp {T}/forms/pull_request_template.yaml .forgejo/ && git add . && git commit -qm one
 -C p repo create forms --push
 $ sleep 4
 repo labels drew/forms create bug ff0000
@@ -37,6 +37,12 @@ S s/^~~~~~ shell/~~~~~ bash/
 issue create "Other language" -r drew/forms --template full
 S 20,$d
 issue create "Cut off" -r drew/forms --template full
+S s/x/x/
+issue create "Letters beyond ASCII" -r drew/forms --template name
+S s/^> José Ñandú/> José, Ñandú/
+issue create "No comma" -r drew/forms --template name
+S s/^> 日本-1/> 日1-1/
+issue create "No digit there" -r drew/forms --template name
 S s/^- .*/x/
 issue create "No list" -r drew/forms --template full
 S s/^>.*/x/

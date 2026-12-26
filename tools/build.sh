@@ -4,12 +4,11 @@
 # build.sh small: .small/bin/fjerb, the same without the code it never uses (a quarter of an hour, 8 GB of memory), and .small/bin/fjerb-packed, which unpacks itself into memory.
 cd "$(dirname "$0")/.." || exit 1
 podman container exists fjerbil-build || podman run -d --name fjerbil-build --network host --security-opt label=disable -v "$PWD:$PWD" -w "$PWD" localhost/forgerbil-gerbil:latest sleep infinity >/dev/null
-# packages of Gerbil's, at the commits that we were tested with: :clan/git and :clan/pregexp
-packages() { for p in gerbil-git=48297a0bebcf85255226a1afee0aa0942674c819 gerbil-pregexp=995b15a16f31f87030091e7e7645eb17b03fe89d; do
-  podman exec -e GERBIL_BUILD_CORES=8 -e GERBIL_PATH="$PWD/$1" -e P=${p%=*} -e COMMIT=${p#*=} -w "$PWD" fjerbil-build sh -c '
-    d=.packages/$P; [ -d $d ] || git clone -q https://git.cons.io/mighty-gerbils/$P.git $d || exit 1; cd $d
+# :clan/git, a package, at the commit that we were tested with
+packages() { podman exec -e GERBIL_BUILD_CORES=8 -e GERBIL_PATH="$PWD/$1" -e COMMIT=48297a0bebcf85255226a1afee0aa0942674c819 -w "$PWD" fjerbil-build sh -c '
+    d=.packages/gerbil-git; [ -d $d ] || git clone -q https://git.cons.io/mighty-gerbils/gerbil-git.git $d || exit 1; cd $d
     [ "$(git rev-parse HEAD)" = $COMMIT ] || { git fetch -q origin && git checkout -q $COMMIT; } || exit 1
-    gxi build.ss compile' >/dev/null || { echo "could not build $p" >&2; exit 1; }; done; }
+    gxi build.ss compile' >/dev/null || { echo "could not build :clan/git" >&2; exit 1; }; }
 case "$1" in
   static) mkdir -p .static; packages .static; rm -f .static/bin/fjerb; exec podman exec -e GERBIL_BUILD_CORES=8 -e GERBIL_PATH="$PWD/.static" -e FJERBIL_STATIC=1 -w "$PWD" fjerbil-build sh -c 'gxi build.ss compile && strip .static/bin/fjerb';;
   small) mkdir -p .small; packages .small; rm -f .small/bin/fjerb*
