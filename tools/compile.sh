@@ -41,6 +41,7 @@ if [ "$1" = small ]; then
 fi
 gxi build.ss compile
 if [ -n "$1" ]; then
+  cp $out/bin/fjerb $out/with-names   # throwaway: for perf
   strip $out/bin/fjerb
   [ -z "$mac" ] || { codesign -f -s - $out/bin/fjerb; codesign -v $out/bin/fjerb; }   # strip breaks the signature, and an arm64 Mac runs nothing without one
 fi
