@@ -19,7 +19,7 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 
 ## Working on it
 
-- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. Look at the size of it: see Size.
+- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. Drew wants full builds on GitHub's machines where possible, not on his (2026-12-25); fjerbil has no workflow for that yet. Look at the size of it: see Size.
 - Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fjerb test/play.sh -f`. After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
 - Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
 - A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
@@ -34,7 +34,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.17.1 | 5,117,288 | 23,974,184 | |
 | 0.18.0 | 5,154,152 | 24,191,944 | settings, accounts, certificates |
 | 0.18.1 | 5,178,728 | 24,330,408 | files on the server, quotas, times |
-| next (2026-12-25) | 5,137,768 | 23,956,200 | Gerbil v0.19, without C entries |
+| 0.18.2 | 5,170,536 | 24,283,784 | Gerbil v0.19, without C entries; `:std/text/rx` |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -42,6 +42,8 @@ What makes it small, in `build.ss` and `tools/`:
 - `-Os`, no unwind tables, and `-no-pie` (relocations were 9 MB).
 - `-no-c-entries`: Gambit in Gerbil v0.19 makes more C functions of each procedure (`-c-entries`, 192 by default), for speed. With them the C compiler wasn't done after 16 minutes instead of 4. Gerbil's own library is compiled with them, so the static program, which takes it as it is, went from 39 to 51 MB.
 - `tools/pack.sh`: zstd at its highest, with a launcher that unpacks into memory. Starting takes 43 ms.
+
+A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
 Not tried yet: finding out which modules take the most room, and what the texts, the endpoints and the manual of options cost.
 
@@ -83,6 +85,6 @@ We need v0.19, or its staging from #1679 on. The image `localhost/forgerbil-gerb
 
 Open there: #1686 (`packed: #t`: executables that unpack themselves, with a compressor in Gerbil), put off until after v0.19. Asked for on 2026-12-25: a scratch folder of its own instead of `<output>.pack`, `GERBIL_PACKED_EXECUTABLE` only for packed programs, and measurements (memory of several at once, speed once started). When it's in, `packed: #t` in `build.ss` can take the place of `tools/pack.sh` and `tools/pack`: 0.5 MB bigger and 20 ms slower to start, but no zstd and no image `fjerbil-pack`.
 
-`tools/build.sh small` works around two faults of v0.19's in single-file programs: `print-float.h` is included twice, and `std/os/file` takes `struct statx` from Linux's headers though musl has it. The fix is in the branch `single-c-file` (`~/.cache/fjerbil-scratch/gerbil-onefile`).
+`tools/build.sh small` works around two faults of v0.19's in single-file programs: `print-float.h` is included twice, and `std/os/file` takes `struct statx` from Linux's headers though musl has it. The fix is #1771, for v0.19.1: when the image has it, take the workaround out.
 
 Not reported there yet: the HTTP client doesn't follow a 308, and sends a POST again as a POST after a 302 (`fetch` in `src/api.ss` follows redirects itself, so it needs neither this nor #1679); Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).
