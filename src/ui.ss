@@ -178,7 +178,7 @@
 ;; ---- the browser
 (def (in-path? name) (ormap (lambda (d) (file-exists? (str d "/" name))) (split (or (getenv "PATH" #f) "") #\:)))
 (def (browse url)
-  (let (w (pick (lambda (w) (in-path? (car w))) '(("xdg-open") ("gio" "open") ("gnome-open") ("kde-open") ("wslview"))))
+  (let (w (pick (lambda (w) (in-path? (car w))) (if mac? '(("open")) '(("xdg-open") ("gio" "open") ("gnome-open") ("kde-open") ("wslview")))))
     (unless w (fail! "Failed to open URL" "No such file or directory (os error 2)"))
     (run-shown "/bin/sh" (append (list "-c" "\"$0\" \"$@\" </dev/null >/dev/null 2>&1 &") w (list url)))))
 

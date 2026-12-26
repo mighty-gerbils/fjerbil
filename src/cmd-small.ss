@@ -10,7 +10,7 @@
 (def (run-version _)
   (give (obj 'version our-version 'fj "0.7.0" 'user_agent user-agent))
   (if (equal? program "fj") (outln "fj v0.7.0") (outln "fjerb " our-version " (fj 0.7.0)"))
-  (when (opt "verbose") (outln "user agent: " user-agent) (outln "build type: from source") (outln "    target: x86_64-unknown-linux-musl")))
+  (when (opt "verbose") (outln "user agent: " user-agent) (outln "build type: from source") (outln "    target: " target)))
 
 (def (common missing) (open-repo (opt "repo") (opt "remote") missing))
 ;; ---- wiki

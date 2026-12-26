@@ -49,6 +49,9 @@
 
 ;; ---- our name. Started as fj, by a link of that name, it speaks of itself as fj, so that the tests can compare every word
 (def our-version "0.18.2")
+(def machine (map (lambda (x) (if (symbol? x) (symbol->string x) x)) (system-type)))   ; ("x86_64" "pc" "linux-musl")
+(def mac? (string-prefix? "darwin" (caddr machine)))
+(def target (string-append (if (member (car machine) '("arm64" "aarch64")) "aarch64" (car machine)) (if mac? "-apple-darwin" "-unknown-linux-musl")))   ; in Rust's words
 (def program
   (let* ((path (car (command-line))) (n (string-length path)))
     (if (and (>= n 2) (string=? (substring path (- n 2) n) "fj") (or (= n 2) (char=? (string-ref path (- n 3)) #\/))) "fj" "fjerb")))

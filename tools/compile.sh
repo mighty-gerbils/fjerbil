@@ -1,0 +1,41 @@
+#!/bin/sh
+# compile.sh [static|small]: compiles where Gerbil is installed: in the container (tools/build.sh starts it), on GitHub's machines, on a Mac.
+# Without a word: .gerbil/bin/fjerb. static, small: see tools/build.sh.
+# On a Mac a program always needs the system's own libraries; FJERBIL_SSL names a folder with a static OpenSSL (tools/mac-openssl.sh), so that it needs no others.
+set -e
+cd "$(dirname "$0")/.."
+case "$1" in static|small) out=.$1; export FJERBIL_STATIC=$1;; *) out=.gerbil;; esac
+export GERBIL_PATH="$PWD/$out" GERBIL_BUILD_CORES="${GERBIL_BUILD_CORES:-4}"
+mac=; [ "$(uname)" = Darwin ] && mac=1
+mkdir -p $out; rm -f $out/bin/fjerb*
+lib=$(gxi -e '(begin (display (path-expand "lib/static" (gerbil-home))) (newline))')
+change() { sed "$1" "$2" > "$out/changed"; cat "$out/changed" > "$2"; rm "$out/changed"; }   # sed -i differs between systems
+
+if [ -n "$mac" ] && [ -n "$FJERBIL_SSL" ]; then   # Gerbil's modules name the folder of their own OpenSSL, which is a shared one
+  for f in "$lib"/*.ldd; do if grep -q '"-L[^"]*openssl' "$f"; then change "s|\"-L[^\"]*openssl[^\"]*\"|\"-L$FJERBIL_SSL/lib\"|g" "$f"; fi; done
+fi
+
+# :clan/git, a package, at the commit that we were tested with
+commit=48297a0bebcf85255226a1afee0aa0942674c819; d=.packages/gerbil-git
+[ -d $d ] || git clone -q https://git.cons.io/mighty-gerbils/gerbil-git.git $d
+(cd $d; [ "$(git rev-parse HEAD)" = $commit ] || { git fetch -q origin && git checkout -q $commit; }; gxi build.ss compile >/dev/null) || { echo "could not build :clan/git" >&2; exit 1; }
+
+if [ "$1" = small ]; then
+  # All modules become one C file here. Two of Gerbil's define the same helper there, and one takes a struct from Linux that musl has too.
+  f=$lib/std__os__file.scm
+  if [ -z "$mac" ]; then
+    command -v apk >/dev/null && apk add -q linux-headers
+    grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
+    grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
+  fi
+  for f in "$lib/std__format__writer.scm" "$lib/std__encoding__json__writer.scm"; do
+    grep -q GERBIL_PRINT_FLOAT "$f" || change 's/^\( *"\)\(\/\* Gambit sets the x87 FPU .* return r;\\n}\)/\1#ifndef GERBIL_PRINT_FLOAT\\n#define GERBIL_PRINT_FLOAT\\n\2\\n#endif/' "$f"
+    grep -q GERBIL_PRINT_FLOAT "$f" || echo "$f has changed" >&2
+  done
+fi
+gxi build.ss compile
+if [ -n "$1" ]; then
+  strip $out/bin/fjerb
+  [ -z "$mac" ] || { codesign -f -s - $out/bin/fjerb; codesign -v $out/bin/fjerb; }   # strip breaks the signature, and an arm64 Mac runs nothing without one
+fi
+ls -l $out/bin/fjerb

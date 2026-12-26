@@ -4,7 +4,7 @@
 
 (defstruct Keys (hosts aliases default-ssh others names))   ; tables by host; default-ssh: a list; others, names: of several accounts, see below
 (def (data-dir name var fallback) (let (x (getenv var #f)) (in (if (and x (starts? x "/")) x (in (need (getenv "HOME" #f) (T "project-dir-not-found")) fallback)) name)))
-(def (keys-file) (in (data-dir "forgejo-cli" "XDG_DATA_HOME" ".local/share") "keys.json"))
+(def (keys-file) (in (if mac? (in (home) "Library/Application Support/forgejo-cli.forgejo-cli") (data-dir "forgejo-cli" "XDG_DATA_HOME" ".local/share")) "keys.json"))
 (def (load-keys)
   (let* ((t (read-text (keys-file))) (j (if t (with-catch (lambda (e) (fail! (str "cannot read " (keys-file) ": not the JSON expected"))) (lambda () (parse-json t))) (make-hash-table))))
     (when (and t (not (hash-table? (@ j 'hosts)))) (fail! (str "missing field `hosts` in " (keys-file))))
