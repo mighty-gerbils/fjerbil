@@ -1,7 +1,7 @@
 #!/bin/sh
-# openssl.sh FOLDER: a static OpenSSL of our own, with only what a TLS client needs and what Gerbil's modules name. For Macs, whose Gerbil has a shared one, and for Linux, where Alpine's has everything: that was 0.4 MB more in the packed program.
+# openssl.sh FOLDER: a static OpenSSL of our own, with only what a TLS client needs (openssl-less.pl) and what fjerb's code names. For Macs, whose Gerbil has a shared one, and for Linux, where Alpine's has everything: that was 0.4 MB more in the packed program.
 # Look for a new version before each release: its faults are ours. On a Mac it takes the certificates of macOS.
-set -e
+set -e; here=$(cd "$(dirname "$0")" && pwd)
 v=4.1.1; sum=cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62; work=$(mktemp -d); cd "$work"
 curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-$v/openssl-$v.tar.gz"
 if command -v sha256sum >/dev/null; then echo "$sum  openssl.tar.gz" | sha256sum -c -; else echo "$sum  openssl.tar.gz" | shasum -a 256 -c -; fi
@@ -10,11 +10,12 @@ case "$(uname -s)-$(uname -m)" in
   Darwin-*) target=darwin64-$(uname -m)-cc; flags=-Os;;
   *) target=linux-$(uname -m); flags="-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -ffunction-sections -fdata-sections";;
 esac
-# a second AES-GCM for processors with AVX-512 only: 0.7 MB
-sed -i.old 's/^if (\$avx512vaes>0) {/if (0) {/' crypto/modes/asm/aes-gcm-avx512.pl
+perl "$here/openssl-less.pl"
 ./Configure "$target" --prefix="$1" --openssldir=/etc/ssl --libdir=lib no-shared no-module no-tests no-apps no-docs \
   no-quic no-dtls no-cmp no-cms no-ts no-ocsp no-ct no-srp no-srtp no-gost no-comp no-async no-ssl-trace no-nextprotoneg no-legacy no-ec2m \
-  no-aria no-idea no-seed no-rc2 no-rc5 no-md2 no-md4 no-mdc2 no-sm2 no-sm3 no-sm4 no-ml-dsa no-slh-dsa no-lms $flags >configured 2>&1 || { tail -20 configured; exit 1; }
+  no-aria no-idea no-seed no-rc2 no-rc5 no-md2 no-md4 no-mdc2 no-sm2 no-sm3 no-sm4 no-ml-dsa no-slh-dsa no-lms \
+  no-argon2 no-bf no-blake2 no-camellia no-cast no-cmac no-dsa no-hmac-drbg-kdf no-ikev2kdf no-kbkdf no-krb5kdf no-ocb no-pvkkdf no-rc4 no-rmd160 no-siphash no-siv \
+  no-snmpkdf no-srtpkdf no-sshkdf no-sskdf no-x942kdf no-x963kdf no-whirlpool no-ech no-rfc3779 no-multiblock no-http no-dgram no-psk no-secure-memory no-thread-pool no-integrity-only-ciphers $flags >configured 2>&1 || { tail -20 configured; exit 1; }
 [ -z "$CONFIGURE_ONLY" ] || exit 0
 make -j"$(getconf _NPROCESSORS_ONLN)" >made 2>&1 || { tail -40 made; exit 1; }
 make install_dev >/dev/null; ls -l "$1/lib"
