@@ -23,7 +23,7 @@ get() {
   rm -rf g new; mkdir new; tar xzf gerbil.tar.gz -C new && mv new/* g && rmdir new
 }
 # What is wrong in v0.19 on a BSD: edit FILE SED-SCRIPT WHAT-HAS-TO-BE-THERE-THEN
-edit() { sed "$2" "$1" > new && cat new > "$1" && rm new; grep -q "$3" "$1" || { echo "$1 has changed"; return 1; }; }
+edit() { ! grep -q "$3" "$1" || return 0; sed "$2" "$1" > new && cat new > "$1" && rm new; grep -q "$3" "$1" || { echo "$1 has changed"; return 1; }; }
 # AF_INET and in6_addr come with <arpa/inet.h> on Linux and macOS only
 headers() { edit g/src/std/net/ssl/libssl.ss 's|^(C-include "<arpa/inet.h>"$|(C-include "<sys/types.h>" "<sys/socket.h>" "<netinet/in.h>" "<arpa/inet.h>"|' '"<netinet/in.h>" "<arpa/inet.h>"'; }
 # NetBSD and OpenBSD have no struct ip_mreq_source. Only its size is asked for; the options that use it are left out there by themselves
