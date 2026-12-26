@@ -4,12 +4,13 @@
    tools/pack.sh puts it together; packed.S holds the frames. */
 #define _GNU_SOURCE
 #include <errno.h>
-#include <pthread.h>
 #include <sched.h>
 #include <stdatomic.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/wait.h>
 #include <unistd.h>
+#define ZSTD_STATIC_LINKING_ONLY
 #include <zstd.h>
 #include "filter.h"
 
@@ -33,9 +34,12 @@ static atomic_int next, wrong;        /* wrong: an errno */
 static void say(const char *s) { if (write(2, s, strlen(s)) < 0) return; }   /* printf would be 10 KB */
 static int fail(const char *what) { int e = errno; say("fjerb: cannot start: "); say(what); say(": "); say(strerror(e)); say("\n"); return 126; }
 
-static void *unpack(void *unused) {
-  (void)unused;
-  ZSTD_DCtx *context = ZSTD_createDCtx();
+/* No pthread and no malloc: 12 KB less. The others are processes that share our memory; they call nothing that sets errno. */
+void free(void *p) { (void)p; }         /* zstd names it */
+static struct { _Alignas(16) char stack[128 << 10], context[256 << 10]; int id; } worker[THREADS];
+
+static int unpack(void *own) {
+  ZSTD_DCtx *context = ZSTD_initStaticDCtx(own, sizeof worker[0].context);
   if (!context) { wrong = ENOMEM; return 0; }
   for (int i; (i = next++) < frames;) {
     if (ZSTD_decompressDCtx(context, frame[i].out, frame[i].size, frame[i].in, frame[i].length) != frame[i].size) wrong = EINVAL;
@@ -71,11 +75,10 @@ int main(int argc, char **argv) {
   if (threads > THREADS) threads = THREADS;
   /* Large pages, or all pages at once, instead of a fault for each. Only faster: it doesn't matter when the kernel says no. */
   madvise(out, total, threads > 1 ? MADV_HUGEPAGE : MADV_POPULATE_WRITE);
-  pthread_t others[THREADS];
   int started = 0;
-  while (started < threads - 1 && !pthread_create(&others[started], 0, unpack, 0)) started++;
-  unpack(0);                          /* all of it, when there are no others */
-  while (started) pthread_join(others[--started], 0);
+  while (started < threads - 1 && (worker[started].id = clone(unpack, worker[started].context, CLONE_VM | CLONE_FS | CLONE_FILES, worker[started].context)) > 0) started++;
+  unpack(worker[THREADS - 1].context);     /* all of it, when there are no others */
+  while (started--) while (waitpid(worker[started].id, 0, __WALL) < 0 && errno == EINTR);
   if (wrong) { errno = wrong; return fail(wrong == EINVAL ? "damaged program" : "memory"); }
   munmap(out, total);
   fexecve(fd, argv, environ);         /* by /proc or execveat */
