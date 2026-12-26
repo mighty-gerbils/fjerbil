@@ -4,16 +4,16 @@
 # Each has its checksum, so that a damaged download says so instead of running: about half a millisecond.
 set -e
 in=$1; out=$2; here=$(dirname "$0"); work=$(mktemp -d); cd "$work"
-gcc -O2 "$here/filter.c" -o filter
-# Where in the file the code is and the data (from .rodata to the end of .data), and the addresses of the whole program: each a start and a size
+gcc -O2 "$here/filter.c" -o filter; gcc -O2 "$here/flat.c" -o lay
+# Where from the first byte the code is and the data (from .rodata to the end of .data), and the addresses of the whole program: each a start and a size
 places=$( (readelf -SW "$in"; readelf -lW "$in") | awk '
   function n(x,  i, v) { v = 0; x = tolower(x); sub(/^0x/, "", x); for (i = 1; i <= length(x); i++) v = v * 16 + index("0123456789abcdef", substr(x, i, 1)) - 1; return v }
   { sub(/^ *\[ *[0-9]+\] */, "") }
-  $1 == ".text" { code = n($4); size = n($5) } $1 == ".rodata" { data = n($4) } $1 == ".data" { end = n($4) + n($5) }
+  $1 == ".text" { code = n($3); size = n($5) } $1 == ".rodata" { data = n($3) } $1 == ".data" { end = n($3) + n($5) }
   $1 == "LOAD" { if (!base) base = n($3); last = n($3) + n($6) }
-  END { printf "%d %d %d %d %d %d", code, size, data, end - data, base, last - base }')
+  END { printf "%d %d %d %d %d %d", code - base, size, data - base, end - data, base, last - base }')
 set -- $places; base=$5; span=$6; case "$(uname -m)" in aarch64) page=65536;; *) page=4096;; esac   # how large the machine's pages can be
-original=$in; ./filter "$in" whole $places; in=$PWD/whole   # to find the cuts; then each part by itself
+./lay "$in" flat; in=$PWD/flat; original=$in; ./filter "$in" whole $places; in=$PWD/whole   # to find the cuts; then each part by itself
 size=$(stat -c %s "$in"); [ "$span" -ge "$size" ] || span=$size; jobs=$(nproc); [ "$jobs" -le 6 ] || jobs=6
 packed() { zstd -q --ultra -22 | wc -c; }
 i=0; for p in $(seq 12 72); do
