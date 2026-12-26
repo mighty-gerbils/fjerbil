@@ -1,7 +1,7 @@
 #!/bin/sh
 # program.sh C GAMBIT SSL OUT: the program for $ARCH of the C of tools/compile.sh c, Gambit's runtime (gambit.sh) and OpenSSL
 set -e
-here=$(cd "$(dirname "$0")" && pwd); . "$here/env.sh"; c=$1 gambit=$2 ssl=$3 out=$4; . "$gambit/options"
+here=$(cd "$(dirname "$0")" && pwd); . "$here/env.sh"; c=$1 gambit=$2 ssl=$3 out=$4; . "$gambit/options"; FLAGS_OBJ=$(echo "$FLAGS_OBJ" | sed "s/-fPIC//")
 work=$(mktemp -d)
 while read -r o; do case "$o" in -I*/static*) ;; *) set -- "$@" $o;; esac; done < "$c/cc-options"; shift 4   # its folders are those of the image
 echo "$*" "$FLAGS_OBJ" "$DEFS_OBJ"
