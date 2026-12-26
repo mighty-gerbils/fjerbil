@@ -44,7 +44,7 @@ jobs:
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
             before=$(cksum < /opt/tree/done || true)
             tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
-            [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ -n "$ok" ] && [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
             [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()
@@ -86,7 +86,7 @@ jobs:
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
             before=$(cksum < /opt/tree/done || true)
             tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
-            [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ -n "$ok" ] && [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
             [ -z "$ok" ] || { tools/bsd.sh && .small/bin/fjerb version --verbose && .small/bin/fjerb repo view git.cons.io/mighty-gerbils/fjerbil && echo yes > right; } || true
       - uses: actions/cache/save@v5
         if: always()

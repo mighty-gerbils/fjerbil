@@ -35,6 +35,8 @@ lengths() {
 }
 # OpenBSD, as the other two, has no libdl, and wants -lpthread
 libraries() { for f in g/src/build/build-bach.ss g/src/gerbil/compiler/driver.ss; do edit $f 's/((or freebsd netbsd)/((or freebsd openbsd netbsd)/' 'freebsd openbsd netbsd' || return 1; done; }
+# OpenBSD: Gerbil's modules find LibreSSL when they are loaded there, not OpenSSL, and cannot be. We only link with them; the index of the documentation is made by loading them
+index() { edit g/src/build.sh 's/^  build_doc_index$/  : # no index/' '# no index'; }
 build() { (cd g && ./build.sh "$1"); }
 step get get
 # no march: the machine that runs it isn't this one. We don't use SQLite, but without it v0.19 doesn't compile (std/ensemble/client/util wants std/ensemble/ucan/context)
@@ -43,6 +45,7 @@ for s in prepare gambit boot-gxi stage0; do step $s build $s; done
 [ "$(uname)" != OpenBSD ] || step libraries libraries
 step stage1 build stage1
 for s in headers sockopt lengths; do step $s $s; done
+[ "$(uname)" != OpenBSD ] || step index index
 for s in stdlib libgerbil; do step $s build $s; done
 echo "== install"; (cd g && ./install.sh > ../install.log 2>&1) || { tail -20 install.log; exit 1; }
 /opt/gerbil/bin/gxi --version

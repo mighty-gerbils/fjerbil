@@ -44,7 +44,7 @@ jobs:
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
             before=$(cksum < /opt/tree/done || true)
             tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
-            [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
+            [ -n "$ok" ] && [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
             [ -z "$ok" ] || { tools/bsd.sh && echo yes > right; tools/bsd-arm64.sh; } || true
       - uses: actions/cache/save@v5
         if: always()
@@ -68,6 +68,9 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
         with: { name: fjerb-freebsd-x86_64, path: got }
+      - name: Keep the real fj
+        uses: actions/cache@v5
+        with: { path: real, key: fj-0.7.0-freebsd-15.2 }
       - name: Keep the real fj
         uses: actions/cache@v5
         with: { path: real, key: fj-0.7.0-freebsd-15.2 }
