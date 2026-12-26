@@ -1,0 +1,164 @@
+diff --git a/src/gerbil/test/gxc-test.ss b/src/gerbil/test/gxc-test.ss
+index fbd4fe1a3..f7268a979 100644
+--- a/src/gerbil/test/gxc-test.ss
++++ b/src/gerbil/test/gxc-test.ss
+@@ -921,7 +921,10 @@
+         (setenv "GERBIL_PACKED_EXECUTABLE" "/nowhere")
+         (unwind-protect
+           (begin
+-            (check (execute packed) => (string-append (path-normalize packed) " unset"))
++            ;; on macOS it doesn't run from memory, and is like any other
++            (check (execute packed)
++                   => (string-append (path-normalize packed)
++                                     (cond-expand (darwin " /nowhere") (else " unset"))))
+             (check (execute ordinary) => (string-append (path-normalize ordinary) " /nowhere")))
+           (setenv "GERBIL_PACKED_EXECUTABLE"))))
+ 
+diff --git a/src/std/make.ss b/src/std/make.ss
+index 948ebcfdd..3db0080a6 100644
+--- a/src/std/make.ss
++++ b/src/std/make.ss
+@@ -1311,6 +1311,12 @@ exec \"$@\" \"$dir/lock\" /bin/sh -c 'echo locked; IFS= read -r line || :'"
+    (else
+     (compile-exe mod opts config))))
+ 
++;; The linker of macOS signs what it makes: a program stripped later would lose that.
++(def link-without-symbols
++  (cond-expand
++   (darwin "-Wl,-x,-S")
++   (else "-s")))
++
+ (def (compile-exe (mod : :string)
+                   (opts : List)
+                   (config : settings))
+@@ -1318,7 +1324,7 @@ exec \"$@\" \"$dir/lock\" /bin/sh -c 'echo locked; IFS= read -r line || :'"
+   (def binpath (binary-path mod opts config))
+   (def packed? (and (pgetq packed: opts) (can-pack-executables?)))
+   ;; Symbols would only be packed too: nothing can read them there.
+-  (def gsc-opts (append (compile-exe-gsc-opts opts) (if packed? ["-ld-options" "-s"] [])))
++  (def gsc-opts (append (compile-exe-gsc-opts opts) (if packed? ["-ld-options" link-without-symbols] [])))
+   (def gxc-opts
+     [invoke-gsc: #t
+      output-file: binpath
+diff --git a/src/std/make/pack-test.ss b/src/std/make/pack-test.ss
+index 76e8d9a9a..34f01005e 100644
+--- a/src/std/make/pack-test.ss
++++ b/src/std/make/pack-test.ss
+@@ -52,7 +52,9 @@
+ 
+ (def pack-test
+   (test-suite "test :std/make/pack"
+-    (when (can-pack-executables?)
++    ;; the unpacker, and files in memory, are for Linux only
++    (cond-expand
++     (linux
+       (test-case "compressed bytes come out unchanged"
+         (call-with-temporary-directory "gerbil-pack-test-"
+           (lambda (directory)
+@@ -60,7 +62,9 @@
+               (lambda (bytes)
+                 (check (equal? (compress-and-read directory bytes) bytes) => #t))
+               [(u8vector) (u8vector 65) (string->utf8 "abababababab")
+-               (make-u8vector 200000 0) (mixed-bytes 300000)]))))
++               (make-u8vector 200000 0) (mixed-bytes 300000)])))))
++     (else (void)))
++    (when (can-pack-executables?)
+       (test-case "a packed executable gets its arguments and gives its status"
+         (call-with-temporary-directory "gerbil-pack-test-"
+           (lambda (directory)
+@@ -70,7 +74,13 @@
+             (check (directory-files directory) => ["sh"])
+             ;; in place, and packed twice
+             (pack-executable packed packed)
+-            (check (run packed "-c" "echo again") => ["again\n" 0]))))
++            (check (run packed "-c" "echo again") => ["again\n" 0])
++            ;; the file system has the bytes themselves, but keeps them compressed
++            (cond-expand
++             (darwin
++              (check (run "/usr/bin/stat" "-f" "%Sf" packed) => ["compressed\n" 0])
++              (check (equal? (read-file-u8vector packed) (read-file-u8vector "/bin/sh")) => #t))
++             (else (void))))))
+       (test-case "packing leaves the files next to the output alone"
+         (call-with-temporary-directory "gerbil-pack-test-"
+           (lambda (directory)
+diff --git a/src/std/make/pack.ss b/src/std/make/pack.ss
+index 81fa7673d..6c1aeaee6 100644
+--- a/src/std/make/pack.ss
++++ b/src/std/make/pack.ss
+@@ -1,6 +1,7 @@
+ ;;; -*- Gerbil -*-
+ ;;; © Gerbil contributors
+-;;; Packed executables: a program compressed inside a small one that unpacks it into memory
++;;; Packed executables: a program compressed inside a small one that unpacks it into memory.
++;;; On macOS, which can't run a program from memory, the file system compresses the file instead.
+ (import (only-in :std/text/include include-text))
+ (export pack-executable
+         can-pack-executables?
+@@ -327,11 +328,11 @@
+       (loop length (fx+ symbol 1) (fx+ code 1)))
+      (else (loop length (fx+ symbol 1) code)))))
+ 
+-;; Whether a packed executable can run here: it needs a file in memory.
++;; Whether executables can be packed here: it needs a file in memory, or a file system that compresses.
+ (def (can-pack-executables?)
+   => :boolean
+   (cond-expand
+-   (linux #t)
++   ((or linux darwin) #t)
+    (else #f)))
+ 
+ ;; Write input, an executable, as a packed one to output, which may be the same file.
+@@ -339,19 +340,32 @@
+ (def (pack-executable (input : :string) (output : :string) static?: (static? : :boolean := #f))
+   => :void
+   (def directory (create-scratch-directory output))
+-  (def data (path-expand "program" directory))
+-  (def source (path-expand "unpack.c" directory))
+   (def result (path-expand "result" directory))
+   (unwind-protect
+     (begin
+-      (write-file-u8vector data (compress-u8vector (read-file-u8vector input)))
+-      (write-file-string source unpack-source)
+-      (run-compiler
+-       [(if static? ["-static"] []) ...
+-        "-O2" "-s" (string-append "-DPACKED_FILE=" (object->string data)) source "-o" result])
++      (cond-expand
++       (darwin (compress-file input result))
++       (else (write-packed input result directory static?)))
+       (rename-file result output #t))
+     (delete-file-or-directory directory #t)))
+ 
++;; The unpacker with the compressed input inside it.
++(def (write-packed (input : :string) (result : :string) (directory : :string) (static? : :boolean))
++  => :void
++  (def data (path-expand "program" directory))
++  (def source (path-expand "unpack.c" directory))
++  (write-file-u8vector data (compress-u8vector (read-file-u8vector input)))
++  (write-file-string source unpack-source)
++  (run-program "Cannot compile the unpacker"
++    (getenv "GERBIL_GCC" "gcc")
++    [(if static? ["-static"] []) ...
++     "-O2" "-s" (string-append "-DPACKED_FILE=" (object->string data)) source "-o" result]))
++
++;; A copy with the same bytes, signature included, that the file system of macOS keeps compressed.
++(def (compress-file (input : :string) (result : :string))
++  => :void
++  (run-program "Cannot compress the executable" "/usr/bin/ditto" ["--hfsCompression" input result]))
++
+ ;; A new directory next to output, only for this invocation: what is already there stays.
+ ;; Another name is tried when one is taken.
+ (def (create-scratch-directory (output : :string))
+@@ -363,9 +377,10 @@
+         directory
+         (loop)))))
+ 
+-(def (run-compiler arguments)
+-  (let* ((process (open-process [path: (getenv "GERBIL_GCC" "gcc") arguments: arguments stdout-redirection: #f]))
++(def (run-program (failure : :string) (program : :string) arguments)
++  => :void
++  (let* ((process (open-process [path: program arguments: arguments stdout-redirection: #f]))
+          (status (process-status process)))
+     (close-port process)
+     (unless (zero? status)
+-      (error "Cannot compile the unpacker" status))))
++      (error failure status))))

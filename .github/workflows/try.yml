@@ -1,12 +1,18 @@
-name: mac-compressed
-on: { push: { branches: ["check/mac-compressed"] } }
-permissions: { contents: read, actions: read }
+name: mac-packed
+on: { push: { branches: ["check/mac-packed"] } }
+permissions: { contents: read }
+env: { HOMEBREW_NO_ANALYTICS: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
 jobs:
   try:
-    runs-on: macos-15-intel
-    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with: { name: fjerb-macos-x86_64, path: ., run-id: 51917233485, github-token: "${{ github.token }}" }
-      - run: sh try.sh
+      - run: |
+          for i in 1 2 3; do brew tap mighty-gerbils/gerbil https://git.cons.io/mighty-gerbils/homebrew-gerbil && break; sleep 30; done
+          brew trust --formula mighty-gerbils/gerbil/gerbil-scheme-with-ssl
+          brew install mighty-gerbils/gerbil/gerbil-scheme-with-ssl
+          for i in 1 2 3; do git clone -q --depth 1 -b packed-exe https://git.cons.io/mighty-gerbils/gerbil.git src && break; sleep 30; done
+          cd src && git apply ../packed.patch
+      - run: bash packed.sh src
