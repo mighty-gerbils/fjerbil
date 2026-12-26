@@ -15,4 +15,4 @@
     ;; No C entries: they copy the code of a procedure for each place where it can be entered, for speed. See Size in AGENTS.md
     (mac? [(if small? optimized-exe: exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os" "-ld-options" "-Wl,-dead_strip"])
     ;; no pie: its relocations are 9 MB. OpenBSD wants a mark at each place where code jumps to, on newer processors, or this option
-    (else [(if small? optimized-static-exe: static-exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" "-ld-options" (string-append "-no-pie -Wl,--gc-sections" (cond-expand (openbsd " -Wl,-z,nobtcfi") (else "")))])))))
+    (else [(if small? optimized-static-exe: static-exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" "-ld-options" (cond-expand (openbsd "-nopie -Wl,-no-pie -Wl,--gc-sections -Wl,-z,nobtcfi") (else "-no-pie -Wl,--gc-sections"))])))))
