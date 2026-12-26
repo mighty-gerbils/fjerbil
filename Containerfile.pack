@@ -1,2 +1,6 @@
 FROM docker.io/library/alpine:3.24
-RUN apk add --no-cache gcc musl-dev zstd zstd-dev zstd-static xz
+RUN apk add --no-cache gcc musl-dev zstd
+# The source of zstd's decoder: compiled with only what we need, it is 25 KB smaller than the library's
+RUN wget -qO /zstd.tar.gz https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz \
+ && echo "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8  /zstd.tar.gz" | sha256sum -c - \
+ && mkdir /zstd && tar xzf /zstd.tar.gz -C /zstd --strip-components=1 && rm /zstd.tar.gz
