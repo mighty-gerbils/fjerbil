@@ -55,7 +55,10 @@
 ;; ---- view
 (def (sum l k) (apply + (map (lambda (x) (@n x k)) l)))
 (def (view r n)
-  (let*-values (((x) (give (pull r n))) ((n) (need (@ x 'number) "pr does not have number")) ((r) (base-repo r x)) ((info) (ask r 'repo_get)) ((files) (ask-all r 'repo_get_pull_request_files n)))
+  (def (more r n) (list (lambda () (ask r 'repo_get)) (lambda () (ask-all r 'repo_get_pull_request_files n))))
+  (let*-values (((x more) (if (and n (not (opt "json"))) (with ([x . l] (apply together (lambda () (pull r n)) (more r n))) (values x l))
+                              (let (x (give (pull r n))) (values x (apply together (more (base-repo r x) (need (@ x 'number) "pr does not have number")))))))
+                ((n) (need (@ x 'number) "pr does not have number")) ((info files) (values (car more) (cadr more))))
     (let* ((title (need (@ x 'title) "pr does not have title")) (plain (or (strip-prefix title "WIP: ") (strip-prefix title "WIP:"))) (state (need (@ x 'state) "pr does not have state"))
            (state (if (equal? state "open") (if plain "draft" "open") (if (@ x 'merged) "merged" "closed")))
            (repo-of (lambda (side) (need (@ (need (@ x side 'repo) (str side " does not have repo")) 'full_name) (str side " repo does not have name"))))

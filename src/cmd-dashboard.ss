@@ -50,6 +50,3 @@
         (when (and news (> news 0)) (unless first? (newline)) (say "dashboard-notifications" 'count news))
         (when (and first? (or (not news) (= news 0))) (say-err "dashboard-nothing"))))))
 (def (failed s) (keep (lambda (c) (member (@ c 'status) '("failure" "error"))) (@l s 'statuses)))
-(def (all-at-once f l)   ; like map, in threads; what goes wrong in one is raised here
-  (let (threads (map-in-order (lambda (x) (thread-start! (make-thread (lambda () (with-catch (lambda (e) (cons 'wrong e)) (lambda () (cons 'right (f x)))))))) l))
-    (map-in-order (lambda (t) (let (x (thread-join! t)) (if (eq? (car x) 'right) (cdr x) (raise (cdr x))))) threads)))

@@ -76,3 +76,9 @@
 (def (ask/total r endpoint . args) (apply hit/total (Repo-api r) endpoint (Repo-owner r) (Repo-name r) args))
 (def (ask-all r endpoint . args) (apply hit-all (Repo-api r) endpoint (Repo-owner r) (Repo-name r) args))
 (def (open-host (remote #f)) (let (i (get-current #f remote)) (values (api-for keys (Info-url i)) i)))
+
+;; ---- several questions at the same time
+(def (all-at-once f l)   ; like map, in threads; what goes wrong in one is raised here
+  (let (threads (map-in-order (lambda (x) (thread-start! (make-thread (lambda () (with-catch (lambda (e) (cons 'wrong e)) (lambda () (cons 'right (f x)))))))) l))
+    (map-in-order (lambda (t) (let (x (thread-join! t)) (if (eq? (car x) 'right) (cdr x) (raise (cdr x))))) threads)))
+(def (together . asks) (all-at-once (lambda (f) (f)) asks))   ; the answers, in this order; the first that fails is the error

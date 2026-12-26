@@ -22,7 +22,8 @@
                 (if (and (>= n 0) (>= n size)) (loop (cdr l) (cdar l) n) (loop (cdr l) best size))))))))
 (def contexts (make-hash-table))   ; one for each set of files
 (def (tls-context url)
-  (or (own-context url) (default-client-ssl-context)))
+  (if (starts? url "http://") (insecure-client-ssl-context)   ; not used then; the default one reads the system's whole list of authorities, 7 ms
+      (or (own-context url) (default-client-ssl-context))))
 (def (git-uses-ours!) (git/current-ssl-context own-context))   ; for cloning, fetching and pushing
 (def (own-context url)   ; or #f
   (if (starts? url "http://") #f

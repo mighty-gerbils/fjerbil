@@ -66,7 +66,7 @@
 ;; ---- view, search
 (def view-pull (box #f))   ; set by cmd-pr: an issue can be a pull request
 (def (view-issue r n)
-  (let* ((x (ask r 'issue_get_issue n)) (info (ask r 'repo_get)))
+  (with ([x info] (together (lambda () (ask r 'issue_get_issue n)) (lambda () (ask r 'repo_get))))
     (if (@ x 'pull_request) ((unbox view-pull) r n)
         (let ((title (title-of (give x) "issue")) (author (login-of x "issue")) (state (need (@ x 'state) "pr does not have state")) (body (@s x 'body)))
           (say "issue-view-header" 'title title 'number n 'author author 'state state)
