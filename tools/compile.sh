@@ -28,6 +28,8 @@ if [ "$1" = small ]; then
     command -v apk >/dev/null && apk add -q linux-headers
     grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
     grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
+    # Gambit's runtime made for size (tools/gambit.sh)
+    [ -z "$FJERBIL_GAMBIT" ] || cp "$FJERBIL_GAMBIT" "$lib/../libgambit.a"
     # C's unwind tables: our own code has none, by an option in build.ss, but these libraries do: 1 MB, for C++ and debuggers
     for f in "$lib/../libgambit.a" /usr/lib/libc.a /usr/lib/libz.a /usr/lib/libssl.a /usr/lib/libcrypto.a; do [ ! -f "$f" ] || objcopy --remove-section .eh_frame "$f"; done
   fi

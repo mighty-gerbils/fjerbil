@@ -19,8 +19,10 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 
 ## Working on it
 
-- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. Drew wants full builds on GitHub's machines where possible, not on his (2026-12-25); fjerbil has no workflow for that yet. Look at the size of it: see Size.
-- Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fjerb test/play.sh -f`. After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
+- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. What they start in the container is `tools/compile.sh`, which also runs without one, and on a Mac.
+- What we give away is built on GitHub, not on Drew's machine (Drew, 2026-12-25): `.github/workflows/build.yml` in the mirror github.com/mighty-gerbils/fjerbil, for a tag, a branch `build/…`, or by hand. Linux on x86-64 and ARM64, macOS on both, and a start in WSL2 on Windows; `test.yml` runs the tests on each, on a machine without Gerbil. `gh run download RUN -n fjerb-linux-x86_64` gets a program. git.cons.io is the home: push to both, publish there. There is no native Windows program: `src/sys.ss`, `src/tls.ss` and Gerbil itself need Unix.
+- Before a release: is there a newer OpenSSL (`tools/openssl.sh`)? Its faults are ours.
+- Before calling something done, run the tests on the program to give away: `test/server.sh FORGEJO && test/everywhere.sh $PWD/…/fjerb` (see Tests). After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
 - Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
 - A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
 - JSON objects are tables with symbols as keys: `(@ x 'user 'login)`, `#f` when it isn't there.
@@ -41,17 +43,26 @@ What makes it small, in `build.ss` and `tools/`:
 - `optimized-static-exe:` leaves out the code that is never used; it is one C file for the whole program.
 - `-Os`, no unwind tables, and `-no-pie` (relocations were 9 MB).
 - `-no-c-entries`: Gambit in Gerbil v0.19 makes more C functions of each procedure (`-c-entries`, 192 by default), for speed. With them the C compiler wasn't done after 16 minutes instead of 4. Gerbil's own library is compiled with them, so the static program, which takes it as it is, went from 39 to 51 MB.
-- `tools/pack.sh`: zstd at its highest, with a launcher that unpacks into memory. Starting takes 43 ms.
+- `tools/openssl.sh`: our own OpenSSL, with only what a TLS client needs and what Gerbil's modules name. Without QUIC, DTLS, CMP, old ciphers, and a 0.7 MB AES-GCM for AVX-512 only. Alpine's has everything. On GitHub only, as the next one.
+- `tools/gambit.sh`: Gambit's runtime made for size: no C entries, `-Os`. −156 KB packed, and no slower that we could measure. For Gerbil v0.19 only: a new Gerbil needs its version and checksum in there.
+- The unwind tables of the libraries, taken out with `objcopy` in `tools/compile.sh`: −241 KB packed.
+- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs. Starting takes about 30 ms, 15 of them for unpacking (0.18.2: 47 to 62).
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
-Not tried yet: finding out which modules take the most room, and what the texts, the endpoints and the manual of options cost.
+Whenever we find another way to make programs smaller, write it down everywhere at once (Drew, 2026-12-25): in this section, in the sizes in `README.md`, and in Gerbil's guide to small programs (`src/guide/small-programs.md` there, by a pull request; Drew says yes to each). With a measurement: what it takes off, and what it costs in time to build, to start and to run. If Gerbil itself can do it for everybody, propose that too. The branch `measure/size` on GitHub measures each step with two small programs.
+
+What is in it (0.18.2, packed, measured by leaving it out): our code with Gerbil's library 1.47 MB, OpenSSL and other C 1.18, Gambit's runtime 1.0, C's constants 0.36, unwind tables 0.24, names of symbols 0.24, texts in three languages 0.13, `cli-spec` 0.01.
+
+Tried and not taken: xz (−544 KB, but unpacking takes 0.25 s at each start), a smaller window for zstd (bigger, no faster), leaving out German and Chinese (−33 KB). Not tried: Gambit's `_eval` and `_repl`, which are never used (about −140 KB, a guess), and the names of symbols.
 
 ## Tests
 
 They run ours through a link named `fj` (`test/as-fj.sh`), so the outputs can be compared. `FJERB_HELP=fj` leaves out our own help texts, and the tests set it: what is `fj`'s must stay the same to the letter.
 
-The real `fj` runs in the container `fjerbil-real` (`Containerfile.test`, host network); it needs the image `localhost/fj:0.7.0`.
+Without containers, and what GitHub does on each platform: `test/server.sh FORGEJO` starts the program Forgejo (17.0.4) twice, on 3117 and 3118, and `test/everywhere.sh PROGRAM` runs everything at the same time, in a minute; with the real `fj` 0.7.0 in PATH (its authors' program) it compares with that too. `HERE=1` before one of the scripts below does the same for that one. `test/known-differences.txt`: the steps that may differ; another one is an error. Not in there: `test/runs.py`, which needs a runner, `test/login.py`, and `--pty` and `--lang`.
+
+With containers: the real `fj` runs in `fjerbil-real` (`Containerfile.test`, host network); it needs the image `localhost/fj:0.7.0`, which was built without `version --check`.
 
 - `tools/ref.sh`: two new Forgejos with the same data, localhost:3117 (SSH 3127) for the real one and 3118 (3128) for ours; users drew (administrator), ann and bob, password `password1`.
 - `test/play.sh [-f] [--pty] [--lang de] [scenario …]`: plays `test/scenarios/*.txt` with both at once and compares step by step, ours without a `git` in its PATH; `-f` starts from new servers, `--pty` gives them a terminal. `--lang` needs `--pty`: without a terminal `fj` always speaks English. 20 seconds. What still differs is in the manual (Differences from fj), or is a random id, or the server being a moment late.
