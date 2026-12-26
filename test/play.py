@@ -45,6 +45,11 @@ def on_pty(cmd, env, cwd, inp):
         else: break
     if code is None: os.kill(pid, 9); os.waitpid(pid, 0); code = 'TIMEOUT'
     os.close(fd); return code, out.decode('utf8', 'replace').replace('\r\n', '\n')
+def run(cmd, input=b'', **a):   # as subprocess.run, but after 60 seconds it stops what cmd started, too
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True, **a)
+    try: out, err = p.communicate(input, 60)
+    except subprocess.TimeoutExpired: os.killpg(p.pid, 9); p.communicate(); raise
+    return p.returncode, out.decode('utf8', 'replace'), err.decode('utf8', 'replace')
 # The real fj may start the editor before its text is in the file (main.rs: write_all and drop, without flush), so its editor waits a moment for that
 WAIT = 'i=0; while [ ! -s "$1" ] && [ $i -lt 6 ]; do sleep 0.05; i=$((i+1)); done\n' if FJ == 'fj' else ''
 def play(f):
@@ -53,7 +58,7 @@ def play(f):
     open(home + '/bin/ed', 'w').write('#!/bin/sh\n' + WAIT + '(echo "editor saw .${1##*.}:"; cat "$1"; echo "<end>") >> $HOME/opened\nif [ -f $HOME/ed-sed ]; then sed -f $HOME/ed-sed "$1" > $HOME/ed-new; cat $HOME/ed-new > "$1"; rm $HOME/ed-sed $HOME/ed-new; elif [ -f $HOME/ed-text ]; then cat $HOME/ed-text > "$1"; fi\n'); os.chmod(home + '/bin/ed', 0o755)
     open(home + '/.gitconfig', 'w').write('[user]\nname=Drew\nemail=drew@example.com\n[init]\ndefaultBranch=main\n[advice]\ndetachedHead=false\n[credential]\nhelper=store\n')
     open(home + '/.git-credentials', 'w').write(''.join(f'http://{u}:{t}@localhost%3a{PORT}\n' for u, t in tokens.items()))
-    env = {'HOME': home, 'PATH': home + '/bin:' + os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'FJERB_HELP': 'fj', 'EDITOR': home + '/bin/ed', 'FJ_FALLBACK_HOST': f'http://localhost:{PORT}/', 'GIT_AUTHOR_DATE': '2025-03-04T05:06:07Z', 'GIT_COMMITTER_DATE': '2025-03-04T05:06:07Z', 'GIT_TERMINAL_PROMPT': '0', 'GIT_SSH_COMMAND': f'ssh -i {home}/.ssh/id_ed25519 -o UserKnownHostsFile={home}/.ssh/known_hosts'}
+    env = {'HOME': home, 'PATH': home + '/bin:' + os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'FJERB_HELP': 'fj', 'EDITOR': home + '/bin/ed', 'FJ_FALLBACK_HOST': f'http://localhost:{PORT}/', 'GIT_AUTHOR_DATE': '2025-03-04T05:06:07Z', 'GIT_COMMITTER_DATE': '2025-03-04T05:06:07Z', 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_SSH_COMMAND': f'ssh -i {home}/.ssh/id_ed25519 -o UserKnownHostsFile={home}/.ssh/known_hosts'}
     fj_env = dict(env, PATH=home + '/bin:' + (os.environ['PATH'] if FJ == 'fj' else nogit))
     def sign(u): open(home + f'/{KEYS}/keys.json', 'w').write(json.dumps({'hosts': {f'localhost:{PORT}': {'type': 'Application', 'token': tokens[u]}} if u != '-' else {}, 'aliases': {}, 'default_ssh': []}))
     sign('drew'); out = []; inp = ''
@@ -61,7 +66,9 @@ def play(f):
         if not line.strip() or line.startswith('#'): continue
         line = line.replace('{B}', f'http://localhost:{PORT}').replace('{P}', PORT).replace('{S}', str(int(PORT) + 10)).replace('{T}', os.path.abspath('test')); out.append('» ' + line)
         if line.startswith('$ '):
-            r = subprocess.run(['sh', '-c', line[2:]], cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True); out.append(r.stdout + r.stderr + (f'[{r.returncode}]\n' if r.returncode else ''))
+            try: code, o, e = run(['sh', '-c', line[2:]], cwd=work, env=env)
+            except subprocess.TimeoutExpired: out.append('TIMEOUT'); print(f'stopped: {os.path.basename(f)}: {line}', file=sys.stderr); continue
+            out.append(o + e + (f'[{code}]\n' if code else ''))
         elif line.startswith('@ '): sign(line[2:].strip())
         elif line.startswith('< '): inp = line[2:].replace('\\n', '\n') + '\n'
         elif line[:2].strip() == 'S': open(home + '/ed-sed', 'w').write(line[2:] + '\n')
@@ -70,9 +77,9 @@ def play(f):
             cmd = [FJ] + shlex.split(line); t = time.time()
             if tty: code, text = on_pty(cmd, fj_env, work, inp); out.append(text)
             else:
-                try: r = subprocess.run(cmd, cwd=work, env=fj_env, input=inp.encode(), capture_output=True, timeout=40)
-                except subprocess.TimeoutExpired: out.append('TIMEOUT'); continue
-                code = r.returncode; e = r.stderr.decode('utf8', 'replace'); out.append(r.stdout.decode('utf8', 'replace') + (('--- err\n' + e) if e else ''))
+                try: code, o, e = run(cmd, inp.encode(), cwd=work, env=fj_env)
+                except subprocess.TimeoutExpired: out.append('TIMEOUT'); print(f'stopped: {os.path.basename(f)}: {line}', file=sys.stderr); continue
+                out.append(o + (('--- err\n' + e) if e else ''))
             if time.time() - t > 3: print(f'slow: {time.time() - t:.1f} s: {line}', file=sys.stderr)
             if code: out.append(f'[{code}]')
             inp = ''

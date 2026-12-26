@@ -14,7 +14,7 @@ def check(what, remote, hosts, want, aliases={}, args=()):
     global n, bad
     n += 1; asked.clear(); home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}'); os.makedirs(f'{home}/p')
     json.dump({'hosts': {h: {'type': 'Application', 'token': 'x'} for h in hosts}, 'aliases': aliases}, open(f'{home}/{KEYS}/keys.json', 'w'))
-    subprocess.run(['git', 'init', '-q', f'{home}/p'], check=True, env={'PATH': '/bin:/usr/bin', 'HOME': home}); open(f'{home}/p/.git/config', 'a').write(f'[remote "origin"]\n\turl = {remote}\n')
+    subprocess.run(['git', 'init', '-q', f'{home}/p'], check=True, env={'GIT_CONFIG_NOSYSTEM': '1', 'PATH': '/bin:/usr/bin', 'HOME': home}); open(f'{home}/p/.git/config', 'a').write(f'[remote "origin"]\n\turl = {remote}\n')
     r = subprocess.run([OURS, 'repo', 'view', *args], cwd=f'{home}/p', capture_output=True, text=True, timeout=30, env={'HOME': home, 'PATH': '/nothing'})
     if (set(asked) != {want} if want else asked) or r.returncode != 1 or not r.stderr.startswith('Error: '): bad += 1; print('WRONG', what, asked, r)
 W, S, O = f'127.0.0.1:{web}', f'127.0.0.1:{ssh}', f'127.0.0.1:{other}'

@@ -7,7 +7,7 @@ tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp()
 json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 ENV = {'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H}; auth = lambda u: H.replace('//', f'//{u}:{tokens[u]}@')
 def run(*a, cwd='p'): return subprocess.run([OURS, *a], cwd=f'{home}/{cwd}', stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40, env=ENV)
-def git(*a, cwd='p'): return subprocess.run(['git', '-c', 'user.name=d', '-c', 'user.email=d@example.com', *a], cwd=f'{home}/{cwd}', check=True, capture_output=True, text=True, env={**ENV, 'PATH': os.environ['PATH']}).stdout.strip()
+def git(*a, cwd='p'): return subprocess.run(['git', '-c', 'user.name=d', '-c', 'user.email=d@example.com', *a], cwd=f'{home}/{cwd}', check=True, capture_output=True, text=True, env={'GIT_CONFIG_NOSYSTEM': '1', **ENV, 'PATH': os.environ['PATH']}).stdout.strip()
 def ok(what, r, status=0, out='', err=''):   # out: all of it, err: a part; None: whatever
     global n, bad
     n += 1
