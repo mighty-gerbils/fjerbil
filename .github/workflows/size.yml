@@ -3,7 +3,7 @@ on: { push: { branches: ["measure/size"] } }
 permissions: { contents: read }
 jobs:
   size:
-    strategy: { fail-fast: false, matrix: { program: [hello, fetch], step: [plain, full, noentries, os, unwind, all] } }
+    strategy: { fail-fast: false, matrix: { program: [hello, fetch], step: [plain, full, noentries, os, unwind, all, libs] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
