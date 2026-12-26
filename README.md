@@ -6,7 +6,7 @@ It's a child of `fj`: it has and keeps `fj`'s commands, and adds what they lack 
 
 - **The same commands.** Every command and option of `fj` 0.7.0, with the same output, errors and exit codes, in English, German and Chinese, and the same help where `fj` has any.
 - **The same files.** It reads and writes `fj`'s own `keys.json` and `client_ids`: if you are signed in with `fj`, you are with `fjerb`. A program or link named `fj` calls itself `fj`.
-- **One file.** A static program for Linux, on x86-64 and ARM64, that needs no libraries, and one for macOS that needs only the system's. In Windows the Linux one runs in WSL2. It does the git work itself, so `git` needn't be installed. `ssh` and `gpg` are used by the commands that need them.
+- **One file.** A static program for Linux and one for FreeBSD, on x86-64 and ARM64, that need no libraries, and one for macOS that needs only the system's. In Windows the Linux one runs in WSL2. It does the git work itself, so `git` needn't be installed. `ssh` and `gpg` are used by the commands that need them.
 - **Checked against the original.** The tests do the same things with the real `fj` and with this one, each on its own Forgejo, and compare every answer.
 
 ## Install
@@ -16,6 +16,8 @@ Take a program from the [releases](https://git.cons.io/mighty-gerbils/fjerbil/re
 ```sh
 # Linux; or fjerb-linux-arm64
 install -m755 fjerb-linux-x86_64 ~/.local/bin/fjerb
+# FreeBSD 14 or later; or fjerb-freebsd-arm64
+install -m755 fjerb-freebsd-x86_64 ~/.local/bin/fjerb
 # macOS 15 or later, downloaded with curl; or fjerb-macos-x86_64.tar.xz
 tar --hfsCompression -xf fjerb-macos-arm64.tar.xz -C ~/.local/bin
 ```

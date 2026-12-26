@@ -68,7 +68,7 @@
             (else (let (l (obj 'type "Application" 'token (@ x 'sha1))) (say "token-made" 'name name)
                     (if (opt "add") (settle url l) (begin (reload! keys) (add-login! url l) (save-keys! keys) (say "token-signed_in" 'host (host-name url))))))))))
 (def (ask-secret id . args)
-  (let (p (current-error-port)) (force-output) (display (ftl* (str "msg-" id) args) p) (force-output p) (let (s (secret-line)) (when in-tty? (newline p)) s)))
+  (let (p (current-error-port)) (force-output) (force-output p) (let (s (secret-line (ftl* (str "msg-" id) args))) (when in-tty? (newline p)) s)))
 
 ;; ---- git asks us: https://git-scm.com/docs/git-credential
 (def (git-credential)

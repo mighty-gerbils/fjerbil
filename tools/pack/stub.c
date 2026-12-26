@@ -10,6 +10,7 @@
 #ifdef __FreeBSD__
 #include <sys/param.h>
 #include <sys/cpuset.h>
+#include <pthread_np.h>
 #endif
 #include <sched.h>
 #include <stdatomic.h>
@@ -26,11 +27,9 @@
 #ifdef __FreeBSD__
 #include "freebsd.h"
 #define MAP_FIXED_NOREPLACE (MAP_FIXED | MAP_EXCL)
-#define CPUS cpuset_t
 typedef Elf64_Auxinfo auxv;
 #else
 #include <link.h>
-#define CPUS cpu_set_t
 typedef ElfW(auxv_t) auxv;
 #endif
 #if FILTER_WORD == 4
@@ -179,7 +178,7 @@ int main(int argc, char **argv) {
   size_t at = 0;
   for (int i = 0; i < frames; i++) { frame[i].out = program + at; at += frame[i].size; }
 
-  CPUS cpus;
+  cpu_set_t cpus;
   int threads = sched_getaffinity(0, sizeof cpus, &cpus) ? 1 : CPU_COUNT(&cpus);
   if (threads > frames) threads = frames;
   if (threads > THREADS) threads = THREADS;

@@ -1,6 +1,6 @@
 $ git init -q p && cd p && mkdir -p .forgejo/issue_template && cp {T}/forms/full.yaml {T}/forms/small.yaml {T}/forms/broken.yaml {T}/forms/odd.yaml {T}/forms/name.yaml .forgejo/issue_template/ && cp {T}/forms/pull_request_template.yaml .forgejo/ && git add . && git commit -qm one
 -C p repo create forms --push
-$ for i in $(seq 30); do curl -sf -u drew:password1 {B}/api/v1/repos/drew/forms/issue_templates | grep -q Both && break; sleep 1; done
+$ for i in $(seq 30); do curl -sf -u drew:password1 {B}/api/v1/repos/drew/forms/issue_templates | grep -q "Full form" && break; sleep 1; done
 repo labels drew/forms create bug ff0000
 issue templates -r drew/forms
 S

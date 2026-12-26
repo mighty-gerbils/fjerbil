@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 case "$1" in static|small) out=.$1; export FJERBIL_STATIC=$1;; c) out=.c; export FJERBIL_STATIC=small;; *) out=.gerbil;; esac
 export GERBIL_PATH="$PWD/$out" GERBIL_BUILD_CORES="${GERBIL_BUILD_CORES:-4}"
 mac=; [ "$(uname)" = Darwin ] && mac=1
+linux=; [ "$(uname)" = Linux ] && linux=1
 mkdir -p $out; rm -f $out/bin/fjerb*
 lib=$(gxi -e '(begin (display (path-expand "lib/static" (gerbil-home))) (newline))')
 change() { sed "$1" "$2" > "$out/changed"; cat "$out/changed" > "$2"; rm "$out/changed"; }   # sed -i differs between systems
@@ -29,10 +30,11 @@ if [ "$FJERBIL_STATIC" = small ]; then
   f=$lib/std__os__file.scm
   if [ -z "$mac" ]; then
     command -v apk >/dev/null && apk add -q linux-headers
-    grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
-    grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
+    [ -z "$linux" ] || grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
+    [ -z "$linux" ] || grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
     # C's unwind tables: our own code has none, by an option in build.ss, but these libraries do: 1 MB, for C++ and debuggers
-    for f in "$lib/../libgambit.a" /usr/lib/libc.a /usr/lib/libz.a /usr/lib/libssl.a /usr/lib/libcrypto.a; do [ ! -f "$f" ] || objcopy --remove-section .eh_frame "$f"; done
+    [ "$(uname)" = OpenBSD ] ||   # its objcopy is of 2006, and breaks them
+    for f in "$lib/../libgambit.a" $FJERBIL_ROOT/usr/lib/libc.a $FJERBIL_ROOT/usr/lib/libz.a $FJERBIL_ROOT/usr/lib/libssl.a $FJERBIL_ROOT/usr/lib/libcrypto.a; do [ ! -f "$f" ] || objcopy --remove-section .eh_frame "$f"; done
   fi
   for f in "$lib/std__format__writer.scm" "$lib/std__encoding__json__writer.scm"; do
     grep -q GERBIL_PRINT_FLOAT "$f" || change 's/^\( *"\)\(\/\* Gambit sets the x87 FPU .* return r;\\n}\)/\1#ifndef GERBIL_PRINT_FLOAT\\n#define GERBIL_PRINT_FLOAT\\n\2\\n#endif/' "$f"
