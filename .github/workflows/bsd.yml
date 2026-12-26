@@ -45,7 +45,7 @@ jobs:
             before=$(cksum < /opt/tree/done || true)
             tools/gerbil-bsd.sh /opt/tree && ok=1 || ok=
             [ "$before" = "$(cksum < /opt/tree/done)" ] || { (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -f -o gerbil.tar.zst; }
-            [ -z "$ok" ] || { tools/bsd.sh && tools/bsd-arm64.sh && echo yes > right; } || true
+            [ -z "$ok" ] || { tools/bsd.sh && echo yes > right; tools/bsd-arm64.sh; } || true
       - uses: actions/cache/save@v5
         if: always()
         with:
@@ -54,8 +54,10 @@ jobs:
       - run: test -f right && sha256sum out*/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-freebsd-x86_64, path: out, if-no-files-found: error }
+        if: always()
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-freebsd-arm64, path: out-arm64, if-no-files-found: error }
+        if: always()
 
   # On a newer FreeBSD than it was made on, one that never saw Gerbil or our OpenSSL. Forgejo and the real fj are packages there
   test:

@@ -54,6 +54,7 @@ jobs:
       - run: test -f right && sha256sum out*/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-openbsd-x86_64, path: out, if-no-files-found: error }
+        if: always()
 
   netbsd:
     name: netbsd-x86_64
@@ -95,4 +96,5 @@ jobs:
       - run: test -f right && sha256sum out*/*
       - uses: actions/upload-artifact@v7
         with: { name: fjerb-netbsd-x86_64, path: out, if-no-files-found: error }
+        if: always()
 
