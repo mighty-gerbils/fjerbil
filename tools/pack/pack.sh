@@ -29,8 +29,9 @@ from=0; k=0; for to in $cuts $size; do
   from=$to; k=$((k + 1))
 done; wait
 cat part.0.zst part.1.zst part.2.zst part.3.zst > fj.zst; cat part.0 part.1 part.2 part.3 | cmp - "$in"; zstd -dqc fj.zst | cmp - "$in"
+z=-Wl,-z,noseparate-code; [ "$CROSS_LINK" != -fuse-ld=gold ] || z=   # gold never separates it
 cp "$here/stub.c" "$here/filter.h" "$here/packed.S" .; l=/zstd/lib
-${CC:-gcc} -O2 -DCODE=${code% *} -DCODE_SIZE=${code#* } -s -static -no-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wl,--gc-sections -Wl,-z,noseparate-code -Wl,--build-id=none \
+${CC:-gcc} -O2 -DCODE=${code% *} -DCODE_SIZE=${code#* } -s -static -no-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wl,--gc-sections $z -Wl,--build-id=none \
   -I$l -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -DZSTD_STRIP_ERROR_STRINGS=1 -DHUF_FORCE_DECOMPRESS_X1 -DZSTD_FORCE_DECOMPRESS_SEQUENCES_SHORT \
   stub.c packed.S $l/common/entropy_common.c $l/common/error_private.c $l/common/fse_decompress.c $l/common/xxhash.c $l/common/zstd_common.c $l/decompress/*.c $l/decompress/huf_decompress_amd64.S -o "$out"
 echo "frames:$(for f in part.?.zst; do printf ' %s' "$(stat -c %s $f)"; done), launcher: $(($(stat -c %s "$out") - $(stat -c %s fj.zst)))"
