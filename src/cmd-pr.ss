@@ -238,13 +238,14 @@
     (let* ((url (norm (need (@ x 'html_url) "pr does not have url"))) (m (opt "method")) (how (cond ((equal? m "manual") "manually-merged") (m m) (else (or (@ info 'default_merge_style) "merge")))) (title (opt "title")))
       (when title (let (w (assoc how '(("rebase" . "rebase") ("fast-forward-only" . "ff-only") ("manually-merged" . "manually merged")))) (when w (fail! (str (cdr w) " does not support commit title")))))
       (let* ((said (opt "message")) (usual (lambda () (T "pr-merge-default_message" 'pr_url url))) (message (cond ((eq? said 'empty) (editor (usual) "md")) (else (or said (usual))))))
-        (when-checked (lambda () (ask r (if (opt "auto") 'repo_merge_when_ready 'repo_merge_pull_request) n body: (obj 'Do how 'MergeMessageField message 'MergeTitleField title 'delete_branch_after_merge (bool (opt "delete"))
+        (when-checked (and (not (@ x 'merged)) (equal? (@ x 'state) "open")) (lambda () (ask r (if (opt "auto") 'repo_merge_when_ready 'repo_merge_pull_request) n body: (obj 'Do how 'MergeMessageField message 'MergeTitleField title 'delete_branch_after_merge (bool (opt "delete"))
                                                                                                                       'head_commit_id (opt "head_commit") 'merge_when_checks_succeed (and (opt "auto") #t)))))
         (say (if (and (opt "auto") (not (@ (ask r 'repo_get_pull_request n) 'merged))) "pr-merge-scheduled" "pr-merge-success") 'number n 'title (need (@ x 'title) "pr does not have title") 'base_branch (need (@ (need (@ x 'base) "pr does not have base") 'label) "base does not have label"))
         (when (opt "auto") (let* ((to (@s (@ x 'base) 'ref)) (b (rescue (lambda (e) #f) (lambda () (ask r 'repo_get_branch to))))) (when (and b (not (@ b 'enable_status_check))) (say-err "pr-merge-auto_first" 'branch to))))))))
-;; For a moment after a push Forgejo doesn't know yet whether a pull request can be merged, and says "Please try again later"
-(def (when-checked thunk (tries 8))
-  (rescue (lambda (e) (if (and (> tries 0) (index-of (fail->string e) "try again later")) (begin (thread-sleep! 0.7) (when-checked thunk (- tries 1))) (raise e))) thunk))
+;; For a moment after a push, or after another merge, Forgejo doesn't know yet whether a pull request can be merged. It says "Please try again later", or 405 and nothing else, as it does when there are conflicts or it's merged already
+(def (when-checked open? thunk (tries 8))
+  (def (soon? s) (or (index-of s "try again later") (and open? (equal? (trim s) "Error: status code 405 Method Not Allowed"))))
+  (rescue (lambda (e) (if (and (> tries 0) (soon? (fail->string e))) (begin (thread-sleep! 0.7) (when-checked open? thunk (- tries 1))) (raise e))) thunk))
 (def (cancel-auto r n)
   (let-values (((x r n) (pull* r n)))
     (rescue (lambda (e) (if (not-found? e) (bail "pr-merge-not_scheduled" 'number n) (raise e))) (lambda () (ask r 'repo_cancel_auto_merge n)))

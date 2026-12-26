@@ -1,5 +1,5 @@
 ;;; settings.ss: our settings, kept in git's: [fjerb] host = …, or [fjerb "git.example.com"] account = … for one server.
-(import (prefix-in :std/git git/) (prefix-in (only-in :std/git/config config-unset-section!) git/) ./text ./ftl ./fail ./url ./git)
+(import (prefix-in :clan/git git/) (prefix-in (only-in :clan/git/config config-unset-section!) git/) ./text ./ftl ./fail ./url ./git)
 (export #t)
 
 (def user-settings (let (l #f) (lambda () (or l (begin (set! l (gitting git/read-config)) l)))))

@@ -1,5 +1,5 @@
 ;;; form.ss: YAML issue forms: written out as Markdown to be filled in, read back and checked, and made into the text of the issue.
-(import :std/text/pregexp ./text ./fail ./json)
+(import :clan/pregexp ./text ./fail ./json)
 (export make-form parse-form form-content)
 
 (def +required+ "Required.") (def +number+ "Must be a number.")

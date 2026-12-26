@@ -1,5 +1,5 @@
-;;; git.ss: repositories, by :std/git; no program git is needed. Errors as fj has them.
-(import (prefix-in :std/git git/) :std/misc/ports ./text ./fail)
+;;; git.ss: repositories, by :clan/git; no program git is needed. Errors as fj has them.
+(import (prefix-in :clan/git git/) :std/misc/ports ./text ./fail)
 (export #t)
 
 (def (read-text f) (and (file-exists? f) (eq? (file-type f) 'regular) (call-with-input-file (list path: f char-encoding: 'UTF-8) read-all-as-string)))

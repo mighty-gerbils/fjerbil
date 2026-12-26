@@ -1,5 +1,5 @@
 ;;; tls.ss: certificates of our own, and authorities, for servers that want them: git's settings http.sslCert, sslKey and sslCAInfo, also for one address.
-(import :std/net/ssl (prefix-in :std/git git/) ./text ./fail ./url ./git ./settings)
+(import :std/net/ssl (prefix-in :clan/git git/) ./text ./fail ./url ./git ./settings)
 (export tls-context git-uses-ours!)
 (extern %tls-files)
 (begin-foreign

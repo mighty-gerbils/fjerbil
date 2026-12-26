@@ -10,20 +10,40 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 - `src/endpoints.scm`: the API's addresses (made by `tools/endpoints-from-rust.py` from forgejo-api 0.12; `repo_get_release_attachment` was added by hand, the script misses it). `src/api.ss`: asks them. `src/repo-info.ss`: which forge, which repository, who asks: `(ask r 'endpoint arg … body: query: page: limit:)`, `ask-all`, `hit` (by address, without a repository), `(opt "name")` for an option.
 - `src/messages.ss` holds `data/locale/*.ftl`, fj's own texts; `src/ftl.ss` is Fluent. `(say "issue-create-success" 'number n)` prints `msg-issue-create-success`. `src/date.ss`: dates as ICU writes them.
 - `src/fail.ss`: errors, written like eyre: `fail!`, `need`, `bail`, `rescue`.
-- `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: a thin layer over `:std/git`, whose errors it turns into ours; the program `git` is never run. `src/settings.ss`: `fjerb config`, in git's settings; `default-host`. `src/keys.ss`, `client-ids.ss`: who is signed in, `token-for` a server, several accounts. `src/cmd-setup.ss`: `config`, and what `fj auth` lacks. `src/tls.ss`: certificates. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
+- `src/ui.ss`: Markdown on a terminal, colours, questions, the editor. `src/git.ss`: a thin layer over `:clan/git`, whose errors it turns into ours; the program `git` is never run. `src/settings.ss`: `fjerb config`, in git's settings; `default-host`. `src/keys.ss`, `client-ids.ss`: who is signed in, `token-for` a server, several accounts. `src/cmd-setup.ss`: `config`, and what `fj auth` lacks. `src/tls.ss`: certificates. `src/yaml.ss`, `form.ss`, `template.ss`: templates and issue forms.
 - `src/cmd-*.ss`: the commands. Our version is `our-version` in `src/sys.ss`; the manual names it too. `src/main.ss`: which file has which group.
-- `vendor/std/`: `:std/git`, a copy of what is meant for Gerbil's own library (its page is `src/std/git.md` there). Change it in a Gerbil checkout, then `tools/vendor.sh CHECKOUT`. `tools/build.sh` builds it first, unless Gerbil has it already.
+- `:clan/git` (`mighty-gerbils/gerbil-git`, ours) and `:clan/pregexp` are packages of Gerbil's. `tools/build.sh` fetches them into `.packages`, at the commits that are written there. After a change to one: push it there, then take its new commit in `tools/build.sh`.
 - `src/cmd-api.ss`: `fjerb api`. `--json`: a command gets the option with `json: #t` in `cli-spec.scm`, and its code says `(give x)` as soon as it has the answer: with `--json` that prints x and ends the program, otherwise it gives x back. Whatever else is printed goes to standard error then. A command or option that isn't fj's has `own: #t`. New commands that show or make something get `--json` too, and a line in `test/json-output.py`, which fails when one is left out.
 - `src/cmd-runs.ss`: `actions runs` and `actions artifacts`. `src/cmd-runners.ss`: `actions runners`, `--org` and `--mine`. `src/cmd-notifications.ss`: `notifications`. `src/cmd-dashboard.ss`: `dashboard`. `src/cmd-issue-more.ss`: what `fj issue` lacks. `src/cmd-repo-more.ss`: `branch`, and what `fj repo` and `fj tag` lack. `src/cmd-extras.ss`: `package`, and what `fj wiki`, `org` and `user` lack. `src/cmd-admin.ss`: `admin`.
 - `src/sys.ss`: C. Standard input is read here, never through Gambit's console port: on an empty, closed pipe that hangs. SIGPIPE ends the program only when a reader of its output has gone (`fj_pipe`).
 
 ## Working on it
 
-- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. It works around two faults of Gerbil's in the container: `fix_client` (headers sent twice) and, for `small`, a helper defined twice. Take them out when Gerbil has the fixes.
+- `tools/build.sh` compiles in the container `fjerbil-build`: `.gerbil/bin/fjerb`. `tools/build-loop.sh` is the same and prints nothing unless something is wrong. `tools/build.sh static`: `.static/bin/fjerb`, to give away. `tools/build.sh small`: the same without unused code, and packed (`tools/pack.sh`), in `.small/bin`; it takes a quarter of an hour. One build at a time. Look at the size of it: see Size.
 - Before calling something done, run the tests on the static program: `FJ=$PWD/.static/bin/fjerb test/play.sh -f`. After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
 - Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
 - A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
 - JSON objects are tables with symbols as keys: `(@ x 'user 'login)`, `#f` when it isn't there.
+
+## Size
+
+A small program is one of our goals: Drew wants what we give away as small as it can be, and this table kept up to date. Add a row for each release (`ls -l .small/bin`), and when it grows, find out why before releasing. We give away only the packed one.
+
+| Version | Packed | Unpacked | What changed |
+| --- | ---: | ---: | --- |
+| 0.17.1 | 5,117,288 | 23,974,184 | |
+| 0.18.0 | 5,154,152 | 24,191,944 | settings, accounts, certificates |
+| 0.18.1 | 5,178,728 | 24,330,408 | files on the server, quotas, times |
+| next (2026-12-25) | 5,137,768 | 23,956,200 | Gerbil v0.19, without C entries |
+
+What makes it small, in `build.ss` and `tools/`:
+
+- `optimized-static-exe:` leaves out the code that is never used; it is one C file for the whole program.
+- `-Os`, no unwind tables, and `-no-pie` (relocations were 9 MB).
+- `-no-c-entries`: Gambit in Gerbil v0.19 makes more C functions of each procedure (`-c-entries`, 192 by default), for speed. With them the C compiler wasn't done after 16 minutes instead of 4. Gerbil's own library is compiled with them, so the static program, which takes it as it is, went from 39 to 51 MB.
+- `tools/pack.sh`: zstd at its highest, with a launcher that unpacks into memory. Starting takes 43 ms.
+
+Not tried yet: finding out which modules take the most room, and what the texts, the endpoints and the manual of options cost.
 
 ## Tests
 
@@ -51,14 +71,18 @@ Drew picks what comes next; the numbers are the order they were listed in on 202
 10. Releases: done.
 11. Wikis, packages, organisations: done, but for access tokens (Forgejo wants the password for them), OAuth applications, webhooks of organisations and users, and whom an organisation blocks.
 12. Server admin: `admin` has users, tokens, organisations, addresses, runners, cron and unadopted folders. Left out: quota, webhooks of the whole forge, jobs that wait, and making a repository, an organisation or a key for somebody else.
-13. Setup: done: default host (#809), from the environment (#444), settings per repository (#763), several accounts per host (#621), login without a browser (#689), scope of the token (#812, for `auth create-token`; Forgejo gives OAuth logins everything), token from a command (#452), git credential helper (#434), client certificates (#682; `:std/git` gets them from `src/tls.ss` by its `current-ssl-context`), the right web address when SSH is on another port.
+13. Setup: done: default host (#809), from the environment (#444), settings per repository (#763), several accounts per host (#621), login without a browser (#689), scope of the token (#812, for `auth create-token`; Forgejo gives OAuth logins everything), token from a command (#452), git credential helper (#434), client certificates (#682; `:clan/git` gets them from `src/tls.ss` by its `current-ssl-context`), the right web address when SSH is on another port.
 
 Projects (#487) have no API.
 
 Bugs of `fj`'s, looked at in ours on 2026-12-24. Fixed: `issue create --milestone` without a template (#788), `org visibility --set public`. Ours hasn't them: a release on an existing tag (#772), `issue search --all` with a query (#675), PR status without CI (#506), `org list` (#540). Fixed too: a forge below a path, such as example.com/forge (#249, #433; `base-of` in `src/url.ss`). Fixed: a sign-in that two programs renew at once, or a login while another is renewed (#751: `refresh!` locks `keys.json.lock` and reads again), and several remotes without a branch, as with jj (#769: `origin`).
 
-## Waiting for Gerbil
+## Gerbil
 
-Merged, not in our image yet (it's bcb9d38f): #1664 (a helper defined twice), #1669 (chunked answers cut short), #1678 (headers sent twice), #1679 (credentials sent on to another host by a redirect). Our open pull requests there: #1668 (`:std/git`), #1686 (`packed: #t`: executables that unpack themselves, with a compressor in Gerbil). When all of them are merged and the image has them: take `fix_client` and the `small` workaround out of `tools/build.sh`, and drop `vendor/std`. With #1686 `packed: #t` in `build.ss` can take the place of `tools/pack.sh` and `tools/pack`: 0.5 MB bigger and 20 ms slower to start, but no zstd and no image `fjerbil-pack`.
+We need v0.19, or its staging from #1679 on. The image `localhost/forgerbil-gerbil` is made by Forgerbil; when it's new, remove the container `fjerbil-build` and the folders `.gerbil`, `.static` and `.small`.
+
+Open there: #1686 (`packed: #t`: executables that unpack themselves, with a compressor in Gerbil), put off until after v0.19. Asked for on 2026-12-25: a scratch folder of its own instead of `<output>.pack`, `GERBIL_PACKED_EXECUTABLE` only for packed programs, and measurements (memory of several at once, speed once started). When it's in, `packed: #t` in `build.ss` can take the place of `tools/pack.sh` and `tools/pack`: 0.5 MB bigger and 20 ms slower to start, but no zstd and no image `fjerbil-pack`.
+
+`tools/build.sh small` works around two faults of v0.19's in single-file programs: `print-float.h` is included twice, and `std/os/file` takes `struct statx` from Linux's headers though musl has it. The fix is in the branch `single-c-file` (`~/.cache/fjerbil-scratch/gerbil-onefile`).
 
 Not reported there yet: the HTTP client doesn't follow a 308, and sends a POST again as a POST after a 302 (`fetch` in `src/api.ss` follows redirects itself, so it needs neither this nor #1679); Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).

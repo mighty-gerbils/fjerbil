@@ -11,14 +11,14 @@ It's a child of `fj`: it has and keeps `fj`'s commands, and adds what they lack 
 
 ## Build
 
-You need Linux, `podman` and the image `localhost/forgerbil-gerbil` (Gerbil from source on Alpine), made by [Forgerbil](https://git.cons.io/mighty-gerbils/forgerbil)'s `Containerfile.gerbil`.
+You need Linux, `podman` and the image `localhost/forgerbil-gerbil` (Gerbil v0.19 from source on Alpine), made by [Forgerbil](https://git.cons.io/mighty-gerbils/forgerbil)'s `Containerfile.gerbil`.
 
 ```sh
-tools/build.sh static      # three minutes
+tools/build.sh static      # a few minutes
 cp .static/bin/fjerb ~/.local/bin/
 ```
 
-That is 35 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` is 20 MB, and `.small/bin/fjerb-packed` 4.5 MB. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that allows running programs from memory (`vm.memfd_noexec` below 2, as is usual). The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
+That is 51 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` is 24 MB, and `.small/bin/fjerb-packed` 5.1 MB. A small program is a goal: [AGENTS.md](AGENTS.md#size) has the size of each version. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that allows running programs from memory (`vm.memfd_noexec` below 2, as is usual). The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
 
 Then as with `fj`: `fjerb auth login`, `fjerb repo view`, `fjerb issue search`, `fjerb completion bash`.
 

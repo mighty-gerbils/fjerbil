@@ -1,5 +1,5 @@
 ;;; cmd-setup.ss: fjerb config …, and what fj auth lacks: several accounts, signing in without a browser here, and git's passwords.
-(import :std/encoding/base64 (prefix-in :std/git git/) ./sys ./text ./ftl ./style ./fail ./url ./json ./api ./git ./settings ./keys ./repo-info ./ui ./cmd-auth)
+(import :std/encoding/base64 (prefix-in :clan/git git/) ./sys ./text ./ftl ./style ./fail ./url ./json ./api ./git ./settings ./keys ./repo-info ./ui ./cmd-auth)
 (export run-auths run-config)
 
 (def (run-auths cmd)

@@ -7,5 +7,5 @@
 (def how (getenv "FJERBIL_STATIC" #f))
 (defbuild-script
   (append modules (list (if how
-    [(if (equal? how "small") optimized-static-exe: static-exe:) "src/main" bin: "fjerb" "-cc-options" "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" "-ld-options" "-no-pie"]   ; no pie: its relocations are 9 MB
+    [(if (equal? how "small") optimized-static-exe: static-exe:) "src/main" bin: "fjerb" "-no-c-entries" "-cc-options" "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" "-ld-options" "-no-pie"]   ; no pie: its relocations are 9 MB. No C entries: they copy the code of every procedure to each of its callers, for speed: a third bigger. See Size in AGENTS.md
     '(exe: "src/main" bin: "fjerb" "-cc-options" "-O0")))))   ; -O0: the C compiler takes most of the time
