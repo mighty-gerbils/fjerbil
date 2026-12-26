@@ -4,7 +4,7 @@ name: linux-more
 on:
   workflow_dispatch:
   push:
-    branches: ["check/linux-more"]
+    branches: ["check/linux-more**"]
 
 permissions:
   contents: read
@@ -58,6 +58,11 @@ jobs:
       matrix:
         include:
           - { arch: riscv64, triple: riscv64-linux-gnu }
+          - { arch: armv7, triple: arm-linux-gnueabihf }
+          - { arch: x86, triple: i686-linux-gnu }
+          - { arch: ppc64le, triple: powerpc64le-linux-gnu }
+          - { arch: s390x, triple: s390x-linux-gnu }
+          - { arch: loongarch64, triple: loongarch64-linux-gnu }
     name: ${{ matrix.arch }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -89,8 +94,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        include:
-          - { arch: riscv64 }
+        arch: [riscv64, armv7, x86, ppc64le, s390x, loongarch64]
     name: ${{ matrix.arch }}
     uses: ./.github/workflows/test.yml
     with: { name: "linux-${{ matrix.arch }}", os: ubuntu-24.04, emulate: true }
