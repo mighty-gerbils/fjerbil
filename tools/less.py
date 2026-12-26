@@ -3,7 +3,8 @@
 It only does something when gxc gives gsc the whole program:
 1. The program's Scheme. A top-level (bind-method! CLASS 'name PROCEDURE) keeps PROCEDURE and all that it uses, though nothing makes a CLASS
    or no one calls a method of that name. Such forms are taken out. So are definitions that nobody needs: gsc does that too, but it
-   keeps the C of each c-lambda, and with it what that calls in OpenSSL.
+   keeps the C of each c-lambda, and with it what that calls in OpenSSL. INSTEAD is a list of definitions that are replaced, because
+   what they need is for cases that don't occur here.
 2. Gambit's runtime (FJERBIL_GAMBIT, a folder made by gambit.sh). gsc compiles its modules again, each without the definitions
    that nothing in the program needs: first with what the program names, then with what those need, until nothing is added."""
 import collections, concurrent.futures, os, re, shutil, subprocess, sys
@@ -133,7 +134,10 @@ def shake_scheme(path):
         for f in fs:
             if id(f) in out: result.append(text[at:f.start]); at = f.end
         result.append(text[at:])
-    with open(path, 'w', encoding='utf-8') as f: f.write(''.join(result))
+    # gxc lets gsc make the code 4.5 times as long by inlining. Without, fjerb is smaller, starts sooner and renders Markdown as fast
+    result = ''.join(result).replace('(inlining-limit 350)', '(inlining-limit 0)')
+    if '(inlining-limit 0)' not in result: sys.exit('less.py: gxc has another inlining-limit')
+    with open(path, 'w', encoding='utf-8') as f: f.write(result)
     print(f'less.py: {len(out)} of {sum(map(len, every))} definitions and bindings left out')
 
 # ---- 2. Gambit's runtime
