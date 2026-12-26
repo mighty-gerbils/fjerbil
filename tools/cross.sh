@@ -7,4 +7,4 @@ cd "$(dirname "$0")/.."; export ARCH=$1; c=$(realpath "$2"); mkdir -p "$3"; out=
 [ -d "$d/ssl/lib" ] || CC="$PWD/tools/cross/cc" AR="$CROSS-ar" RANLIB="$CROSS-ranlib" OPENSSL_TARGET=$ssl tools/openssl.sh "$d/ssl"
 [ -f "$d/gambit/libgambit.a" ] || tools/cross/gambit.sh "$c/gambit-c" "$d/gambit"
 tools/cross/program.sh "$c/program" "$d/gambit" "$d/ssl" "$out/fjerb-unpacked"
-CC="$PWD/tools/cross/cc" FILTER="$filter" sh tools/pack/pack.sh "$out/fjerb-unpacked" "$out/fjerb"; ls -l "$out"
+CC="$PWD/tools/cross/cc" FILTER="$filter" sh "$PWD/tools/pack/pack.sh" "$out/fjerb-unpacked" "$out/fjerb"; ls -l "$out"
