@@ -19,5 +19,5 @@ for k in bad[:3]:
         if x!=y: print('\n'.join(list(difflib.unified_diff(x.split('\n'),y.split('\n'),k,'ours',lineterm='',n=1))[:20])); break
 P
 # where in its source the published fj failed isn't for us to say
-for x in real ours; do awk '/^Location:$/ { skip = 2 } skip > 0 { skip--; next } { print }' .out/errors-$x.txt | cat -s > .out/errors-$x; done
+for x in real ours; do awk '/^Location:$/ { skip = 2 } skip > 0 { skip--; next } { print }' .out/errors-$x.txt | grep -v '^$' > .out/errors-$x; done
 diff .out/errors-real .out/errors-ours > .out/errors.diff && echo "errors: the same" || { echo "errors:"; head -${1:-80} .out/errors.diff; }
