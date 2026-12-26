@@ -10,7 +10,7 @@ def api(m, p, b=None, who=drew):
 api('POST', '/admin/users', {'username': U, 'email': f'{U}@example.com', 'password': 'password1', 'must_change_password': False})
 token = api('POST', f'/users/{U}/tokens', {'name': 't', 'scopes': ['all']}, 'Basic ' + base64.b64encode(f'{U}:password1'.encode()).decode())['sha1']; me = 'token ' + token
 json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
-os.mkdir(f'{home}/bin'); open(f'{home}/bin/xdg-open', 'w').write(f'#!/bin/sh\necho "$1" > {home}/opened\n'); os.chmod(f'{home}/bin/xdg-open', 0o755)
+os.mkdir(f'{home}/bin'); open(f'{home}/bin/xdg-open', 'w').write(f'#!/bin/sh\necho "$1" > {home}/opened\n'); os.chmod(f'{home}/bin/xdg-open', 0o755); os.link(f'{home}/bin/xdg-open', f'{home}/bin/open')   # open: on a Mac
 def run(*a): return subprocess.run([OURS, 'notifications', *a], cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40, env={'HOME': home, 'PATH': f'{home}/bin:/bin:/usr/bin', 'FJ_FALLBACK_HOST': H})
 def ok(what, r, status=0, out='', err=''):   # out: all of it, err: a part; None: whatever
     global n, bad
