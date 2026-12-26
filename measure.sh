@@ -23,7 +23,8 @@ case $2 in
  noentries) make ne "no C entries" -static -full-program-optimization -gsc-flag -no-c-entries; strip out/ne; row "strip" out/ne 0;;
  os) make os "-Os" -static -full-program-optimization -gsc-flag -no-c-entries -cc-options "-Os"; strip out/os; row "strip" out/os 0;;
  unwind) make uw "no unwind tables" -static -full-program-optimization -gsc-flag -no-c-entries -cc-options "-Os -fno-asynchronous-unwind-tables -fno-unwind-tables"; strip out/uw; row "strip" out/uw 0;;
- all) make all "no pie" -static -full-program-optimization -gsc-flag -no-c-entries -cc-options "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" -ld-options "-no-pie"; strip out/all; row "strip" out/all 0
+ all|libs) if [ $2 = libs ]; then for f in $lib/../libgambit.a /usr/lib/libc.a /usr/lib/libz.a /usr/lib/libssl.a /usr/lib/libcrypto.a; do objcopy --remove-section .eh_frame $f; done; echo "ROW $p | (libraries without unwind tables) |"; fi
+  make all "no pie" -static -full-program-optimization -gsc-flag -no-c-entries -cc-options "-Os -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables" -ld-options "-no-pie"; strip out/all; row "strip" out/all 0
   cd pack; zstd -q --ultra -22 ../out/all -o fj.zst; gcc -Os -s -static -no-pie -ffunction-sections -Wl,--gc-sections -Wl,-z,noseparate-code -Wl,--build-id=none stub.c packed.S -lzstd -o ../out/packed; cd ..; row "packed, zstd" out/packed 0
   xz -9e -k -c out/all > out/all.xz; echo "ROW $p | xz file | $(stat -c %s out/all.xz)"
   if command -v upx >/dev/null; then upx -q --best --lzma -o out/upx out/all >/dev/null && row "upx --lzma" out/upx 0; fi;;
