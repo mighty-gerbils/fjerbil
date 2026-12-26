@@ -19,7 +19,7 @@ jobs:
           release: "7.9"
           mem: 14000
           run: |
-            pkg_add -I gcc%11 gmake bash git curl zstd openssl%3.5 coreutils gsed || pkg_info -Q openssl
+            mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 coreutils gsed || pkg_info -Q openssl
             here=$PWD; mkdir -p /opt/tree; df -h; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
             tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
             (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f

@@ -5,6 +5,7 @@ set -e
 cd "$(dirname "$0")/.."; here=$PWD
 # the scripts want GNU's programs, which have a g before their names here
 gnu=$(mktemp -d); for p in make sed stat readlink sha256sum nproc seq head tail sort cp; do ln -s "$(command -v g$p)" "$gnu/$p"; done
+echo 'sysctl -n hw.ncpu' > "$gnu/getconf"; chmod +x "$gnu/getconf"   # only asked for the number of processors
 export PATH="$gnu:/opt/gerbil/bin:$PATH" CC=gcc
 [ -d openssl/lib ] || tools/openssl.sh "$here/openssl"
 [ -f libgambit.a ] || tools/gambit.sh "$here/libgambit.a"
