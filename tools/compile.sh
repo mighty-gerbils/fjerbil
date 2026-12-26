@@ -20,7 +20,9 @@ fi
 commit=48297a0bebcf85255226a1afee0aa0942674c819; d=.packages/gerbil-git
 try() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }   # a server that doesn't answer for a moment
 [ -d $d ] || try git clone -q https://git.cons.io/mighty-gerbils/gerbil-git.git $d
-(cd $d; [ "$(git rev-parse HEAD)" = $commit ] || { try git fetch -q origin && git checkout -q $commit; }; gxi build.ss compile >/dev/null) || { echo "could not build :clan/git" >&2; exit 1; }
+(cd $d; [ "$(git rev-parse HEAD)" = $commit ] || { try git fetch -q origin && git checkout -q $commit; }
+  p=../../tools/cross/gerbil-git.patch; [ "$1" != c ] || git apply -R --check $p 2>/dev/null || git apply $p   # for 32 bits
+  gxi build.ss compile >/dev/null) || { echo "could not build :clan/git" >&2; exit 1; }
 
 if [ "$FJERBIL_STATIC" = small ]; then
   # All modules become one C file here. Two of Gerbil's define the same helper there, and one takes a struct from Linux that musl has too.

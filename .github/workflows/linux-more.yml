@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: program
-          key: program-c-${{ hashFiles('src/**', 'data/**', 'build.ss', 'gerbil.pkg', 'tools/compile.sh', 'tools/cross/keep-*') }}
+          key: program-c-${{ hashFiles('src/**', 'data/**', 'build.ss', 'gerbil.pkg', 'tools/compile.sh', 'tools/cross/keep-*', 'tools/cross/gerbil-git.patch') }}
       - name: The program's C
         if: steps.program.outputs.cache-hit != 'true'
         run: |
@@ -82,7 +82,7 @@ jobs:
           path: |
             cross/${{ matrix.arch }}/ssl
             cross/${{ matrix.arch }}/gambit
-          key: cross-${{ matrix.arch }}-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh', 'tools/cross/*', 'Containerfile.cross') }}
+          key: cross-${{ matrix.arch }}-${{ hashFiles('tools/openssl.sh', 'tools/gambit.sh', 'tools/cross/env.sh', 'tools/cross/cc', 'tools/cross/gambit.sh', 'Containerfile.cross') }}
       - name: Compile and pack
         run: docker run --rm -v "$PWD:$PWD" -w "$PWD" cross tools/cross.sh ${{ matrix.arch }} c out
       - uses: actions/upload-artifact@v7
