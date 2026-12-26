@@ -8,6 +8,8 @@ mkdir -p "$tree/bin"; cd "$tree"; touch done; export PATH="$tree/bin:$PATH" GERB
 if [ "$(uname)" = OpenBSD ]; then   # GCC has another name, its own TLS library is not OpenSSL, and a process gets little memory
   export CC=egcc; ulimit -d "$(ulimit -Hd)"
   d=$(ls -d /usr/local/lib/eopenssl3* | tail -1); export PKG_CONFIG_PATH="$d/pkgconfig" LD_LIBRARY_PATH="$d"
+  [ -f /usr/local/lib/libdl.a ] || ar rc /usr/local/lib/libdl.a   # v0.19 links with -ldl on every BSD but FreeBSD and NetBSD (src/build/build-bach.ss, src/gerbil/compiler/driver.ss): an empty one
+  export LIBRARY_PATH=/usr/local/lib
 fi
 ln -sf "$(command -v gmake)" bin/make   # Gerbil and Gambit want GNU's
 step() { name=$1; shift; grep -qx "$name" done && return; echo "== $name: $(date +%T)"; "$@" > "$name.log" 2>&1 || { tail -60 "$name.log"; echo "$name: failed" >&2; exit 1; }; echo "$name" >> done; }
