@@ -2,7 +2,7 @@
 # everywhere.sh PROGRAM: all tests without containers, with the servers of test/server.sh, new ones. For Linux and Macs. What compares with the real fj runs when fj (0.7.0) is in PATH.
 cd "$(dirname "$0")/.." || exit 1
 export HERE=1 FJ=$1 GIT_CONFIG_NOSYSTEM=1; bad=0; mkdir -p .out; rm -f .out/e-* .out/helps-*.json .out/errors-*
-limit() { perl -e 'alarm shift; exec @ARGV or die' 480 "$@"; echo "$(date +%T) $* ended: $?" >> .out/everywhere.log; }   # a Mac has no timeout
+limit() { perl -e 'alarm shift; exec @ARGV or die' 480 "$@"; local s=$?; echo "$(date +%T) $* ended: $s" >> .out/everywhere.log; }   # a Mac has no timeout
 : > .out/everywhere.log
 many=20; [ "$(uname)" = Darwin ] && many=4   # how many suites at once: GitHub's Macs are slow, and then a command takes longer than its test allows
 compare=; case "$(fj version 2>/dev/null)" in "fj v0.7.0"*) compare=1;; *) echo "without the real fj";; esac
