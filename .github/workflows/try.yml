@@ -4,7 +4,7 @@ permissions: { contents: read }
 env: { HOMEBREW_NO_ANALYTICS: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
 jobs:
   try:
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-14, macos-26] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
