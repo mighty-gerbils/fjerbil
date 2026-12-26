@@ -90,6 +90,7 @@ jobs:
 
   test:
     needs: build
+    if: ${{ !cancelled() }}   # one that cannot be built does not keep the others from their tests
     strategy:
       fail-fast: false
       max-parallel: 3
