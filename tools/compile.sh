@@ -29,8 +29,6 @@ if [ "$1" = small ]; then
     command -v apk >/dev/null && apk add -q linux-headers
     grep -q STATX_TYPE "$f" || change 's/#include <linux\/stat.h>\\n/#include <sys\/stat.h>\\n#ifndef STATX_TYPE\\n#include <linux\/stat.h>\\n#endif\\n/' "$f"
     grep -q "ifndef STATX_TYPE" "$f" || echo "std/os/file has changed" >&2
-    # Gambit's runtime made for size (tools/gambit.sh)
-    [ -z "$FJERBIL_GAMBIT" ] || cp "$FJERBIL_GAMBIT" "$lib/../libgambit.a"
     # C's unwind tables: our own code has none, by an option in build.ss, but these libraries do: 1 MB, for C++ and debuggers
     for f in "$lib/../libgambit.a" /usr/lib/libc.a /usr/lib/libz.a /usr/lib/libssl.a /usr/lib/libcrypto.a; do [ ! -f "$f" ] || objcopy --remove-section .eh_frame "$f"; done
   fi
@@ -38,6 +36,12 @@ if [ "$1" = small ]; then
     grep -q GERBIL_PRINT_FLOAT "$f" || change 's/^\( *"\)\(\/\* Gambit sets the x87 FPU .* return r;\\n}\)/\1#ifndef GERBIL_PRINT_FLOAT\\n#define GERBIL_PRINT_FLOAT\\n\2\\n#endif/' "$f"
     grep -q GERBIL_PRINT_FLOAT "$f" || echo "$f has changed" >&2
   done
+fi
+if [ "$1" = small ]; then   # less.py sees the whole program before gsc does, and leaves out what it can't use. With FJERBIL_GAMBIT, a folder made by tools/gambit.sh, of Gambit's runtime too
+  bin=$(cd "$lib/../../bin"; pwd); command -v apk >/dev/null && apk add -q python3
+  if [ -x "$bin/gsc" ]; then export FJERBIL_GSC="$bin/gsc"; fi
+  cc=$(sed -n 's/^C_COMPILER="\([^" ]*\)"$/\1/p' "$bin/gambuild-C" 2>/dev/null || true); [ -z "$cc" ] || export GERBIL_GCC="${GERBIL_GCC:-$cc}"
+  export FJERBIL_LIBGAMBIT="$lib/../libgambit.a" GERBIL_GSC="$PWD/tools/less.py"
 fi
 gxi build.ss compile
 if [ -n "$1" ]; then

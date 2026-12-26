@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""less.py ARGUMENT…: stands in for gsc (GERBIL_GSC, set by compile.sh small) and leaves out of the program what it can't use.
+It only does something when gxc gives gsc the whole program:
+1. Method tables. A top-level (bind-method! CLASS 'name PROCEDURE) keeps PROCEDURE and all that it uses, though nothing makes a CLASS
+   or no one calls a method of that name. Such forms are taken out. gsc removes definitions that nobody needs by itself.
+2. Gambit's runtime (FJERBIL_GAMBIT, a folder made by gambit.sh). gsc compiles its modules again, each without the definitions
+   that nothing in the program needs: first with what the program names, then with what those need, until nothing is added."""
+import collections, concurrent.futures, os, re, shutil, subprocess, sys
+
+GSC = os.environ.get('FJERBIL_GSC', 'gsc')
+JOBS = int(os.environ.get('GERBIL_BUILD_CORES') or os.cpu_count())
+
+def run(*command, **more):
+    r = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **more)
+    if r.returncode: sys.exit(f'less.py: {" ".join(command)[:300]}\n{r.stdout[-5000:]}')
+    return r.stdout
+
+# ---- 1. The program's Scheme
+
+TOKEN = re.compile(r'''\s+|;[^\n]*|(?P<open>\#?[ufs]?(?:8|16|32|64)?\()|(?P<close>\))|(?P<string>"(?:[^"\\]|\\.)*")|(?P<char>\#\\(?:x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9-]*|.))|(?P<quote>'|`|,@|,)|(?P<name>(?:[^\s()'"`,;|]|\|(?:[^|\\]|\\.)*\|)+)''', re.S)
+BIND = {'bind-method!', 'bind-method!__%', 'bind-method!__0', '__bind-method!__%', '__bind-method!__0'}
+CALLS = BIND | {'bind-specializer!', 'create-prototype', 'class-type-properties-put!'}
+
+def forms(text):
+    """Start, end and tokens of the top-level forms, those inside of (begin …) too"""
+    at = depth = base = 0; start = None; tokens = []
+    while at < len(text):
+        m = TOKEN.match(text, at)
+        if not m: sys.exit(f'less.py: what is {text[at:at + 60]!r}?')
+        at = m.end(); kind = m.lastgroup
+        if not kind: continue
+        if start is None:
+            if kind == 'close': depth -= 1; base -= 1; continue   # of a (begin
+            start = m.start()
+        tokens.append((kind, m[0])); depth += (kind == 'open') - (kind == 'close')
+        if len(tokens) == 2 and tokens[0][0] == 'open' and tokens[1][1] == 'begin': base += 1; start = None; tokens = []
+        elif depth == base and kind != 'quote': yield start, at, tokens; start = None; tokens = []
+    if depth or base: sys.exit('less.py: a form without an end')
+
+class Form:
+    """names: all that it mentions. defines: its name. needs: what has to be in use for it to matter, or None when it always does"""
+    def __init__(self, start, end, tokens):
+        self.start, self.end, self.size = start, end, end - start
+        self.names = {t for k, t in tokens if k == 'name'}; self.defines = None; self.needs = None
+        words = [t for _, t in tokens]; kinds = [k for k, _ in tokens]
+        head = words[1] if kinds[0] == 'open' and len(words) > 1 else ''
+        if head in ('define', 'define-c-lambda'):
+            self.defines = words[2] if kinds[2] == 'name' else words[3]; return
+        calls = [i for i, w in enumerate(words) if w in CALLS]
+        if head not in CALLS | {'##fast-call', 'let', 'let*'} or len(calls) != 1: return
+        i = calls[0]; opens = i - 2 if words[i - 1] == '##fast-call' else i - 1; depth = 0
+        for end in range(opens, len(words)):
+            depth += (kinds[end] == 'open') - (kinds[end] == 'close')
+            if not depth: break
+        # the call is the last thing that the form does, and its class, procedure or interface is given by its name
+        if kinds[opens] != 'open' or set(kinds[end + 1:]) - {'close'} or kinds[i + 1] != 'name': return
+        if words[i] in BIND: self.needs = {words[i + 1], words[i + 3]} if words[i + 2] == "'" else None
+        elif words[i] == 'create-prototype': self.needs = set(words[i + 1:end])
+        else: self.needs = {words[i + 1]}
+
+def shake_scheme(path):
+    """The program at path, a list of (include "module"), as one file without the forms that don't matter"""
+    parts = re.split(r'\(include "([^"]+)"\)', open(path, encoding='utf-8').read())   # even: Scheme, odd: a file
+    texts = [open(p, encoding='utf-8').read() if i % 2 else p for i, p in enumerate(parts)]
+    every = [[Form(*f) for f in forms(t)] for t in texts]
+    definitions = collections.defaultdict(list); waiting = []; todo = []; used = set()
+    def use(form):
+        for n in form.names:
+            if n not in used: used.add(n); todo.append(n)
+    for form in sum(every, []):
+        if form.defines: definitions[form.defines].append(form); form.names.discard(form.defines)
+        elif form.needs: waiting.append(form)
+        else: use(form)
+    while True:
+        while todo:
+            for form in definitions.pop(todo.pop(), ()): use(form)
+        found = [f for f in waiting if f.needs <= used]
+        if not found: break
+        waiting = [f for f in waiting if not f.needs <= used]
+        for form in found: use(form)
+    dead = set(map(id, waiting)); out = []
+    for text, fs in zip(texts, every):
+        at = 0
+        for f in fs:
+            if id(f) in dead: out.append(text[at:f.start]); at = f.end
+        out.append(text[at:])
+    with open(path, 'w', encoding='utf-8') as f: f.write(''.join(out))
+    print(f'less.py: {len(waiting)} method tables and prototypes of {sum(1 for fs in every for f in fs if f.needs)} left out')
+
+# ---- 2. Gambit's runtime
+
+MODULES = '_kernel _system _num _std _eval _module _io _nonstd _thread _repl'.split()   # in the order in which they start
+def plain(name): return re.sub(r'_([0-9a-f]*)_', lambda m: chr(int(m[1], 16)) if m[1] else '_', name)   # ___G__23__23_car is ##car
+
+def variables(c):
+    """The global variables that gsc's C file defines, and the others that it names"""
+    text = open(c, encoding='latin-1').read(); n = int(re.search(r'#define ___SUPCOUNT (\d+)', text)[1])
+    names = [re.sub(r'\\(.)', r'\1', x) for x in re.findall(r'^___DEF_GLO\(\d+,"((?:[^"\\]|\\.)*)"\)', text, re.M)]
+    return set(names[:n]), set(names[n:])
+
+def shake_runtime(program, folder):
+    """Compiles the runtime in folder for the C file program"""
+    lib = folder + '/lib'
+    make = open(lib + '/makefile.small').read()
+    prelude = re.search(r'^PRELUDE_OPT = -prelude "(.*)"$', make, re.M)[1].replace('\\#', '#').replace('\\"', '"').replace('$(srcdirpfx)', '').replace('|enable-sharp-dot|', '|disable-sharp-dot|')
+    defines = {m: set(open(f'{lib}/{m}.names').read().split('\n')) for m in MODULES} if os.path.exists(lib + '/_kernel.names') else {}
+    def compile(m, keep=None):
+        more = ''
+        if keep is not None:
+            with open(f'{lib}/{m}.keep', 'w') as f:
+                f.write('(##declare (optimize-dead-definitions))\n')
+                if keep: f.write('(##declare (not optimize-dead-definitions %s))\n' % ' '.join('|%s|' % re.sub(r'([\\|])', r'\\\1', k) for k in sorted(keep)))
+            more = f'(##include "{m}.keep")'
+        run(GSC, '-:~~bin=../bin,~~lib=.,~~include=../include', '-f', '-c', '-no-c-entries', '-o', m + '.c', '-prelude', prelude + more, m + '.scm', cwd=lib)
+        return variables(f'{lib}/{m}.c')
+    with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
+        if not defines:   # gambit.sh, once
+            for m, (d, _) in zip(MODULES, pool.map(compile, MODULES)): open(f'{lib}/{m}.names', 'w').write('\n'.join(sorted(d)))
+            return
+        # what is written in C names some, too
+        needed = {'##kernel-handlers', '##dynamic-env-bind'} | variables(program)[1]
+        for m in MODULES: needed |= {plain(x) for x in re.findall(r'___(?:G|GLO|PRM)_(\w+)', open(f'{lib}/{m}.scm', encoding='latin-1').read())}
+        done = {}
+        while True:
+            now = {m: needed & defines[m] for m in MODULES if done.get(m) != needed & defines[m]}
+            if not now: break
+            done.update(now)
+            for _, names in pool.map(lambda m: compile(m, now[m]), now): needed |= names
+    print('less.py: definitions kept of the runtime:', ', '.join(f'{m} {len(variables(f"{lib}/{m}.c")[0])} of {len(defines[m])}' for m in MODULES))
+    run('make', '-f', 'makefile.small', f'-j{JOBS}', 'RC=:', *(x for m in MODULES for x in ('-o', m + '.c')), 'libgambit.a', cwd=lib)
+
+def main(arguments):
+    program = next((a for a in arguments if a.endswith('__exe.scm')), None)
+    if '-link' not in arguments or not program: os.execvp(GSC, [GSC] + arguments)
+    shake_scheme(program)
+    c = program[:-4] + '.c'; linker = arguments[arguments.index('-o') + 1]
+    options = [a for i, a in enumerate(arguments) if a not in ('-link', '-o', program) and arguments[i - 1] != '-o']
+    run(GSC, '-c', '-o', c, *options, program)
+    runtime = os.environ.get('FJERBIL_GAMBIT'); base = []
+    if runtime:
+        folder = os.path.dirname(os.path.dirname(os.path.abspath(program))) + '/gambit'; shutil.rmtree(folder, ignore_errors=True); shutil.copytree(runtime, folder)
+        shake_runtime(c, folder); base = ['-l', folder + '/lib/_gambit']
+        shutil.copyfile(folder + '/lib/libgambit.a', os.environ['FJERBIL_LIBGAMBIT'])
+    run(GSC, '-link', '-o', linker, *base, c)
+
+if __name__ == '__main__': main(sys.argv[1:])
