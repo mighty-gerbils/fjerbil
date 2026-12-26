@@ -51,7 +51,7 @@ What makes it small, in `build.ss` and `tools/`:
 - `tools/gambit.sh`: Gambit's runtime made for size: no C entries, `-Os`, and in `tools/gambit-less.py` smaller procedures instead of some of Gambit's: `random-integer` is a simple generator (nothing secret comes from it: OpenSSL makes that), and there is no `read`. For Gerbil v0.19 only: a new Gerbil needs its version and checksum in there.
 - `tools/openssl.sh`: our own OpenSSL, with only what a TLS client needs and what Gerbil's modules name. Alpine's has everything. `tools/openssl-less.pl` edits its source where there is no option: no tables of multiples of P-256 and Curve25519 (a key costs 0.1 ms instead of 0.03), no server's side, no code that is for AVX only (AES-GCM still does more than 2 GB/s, ChaCha20 0.8), no names of objects that nothing uses. Whatever a system's `openssl.cnf` can name stays: X448, Ed448, CCM. −401 KB packed. It stops when a new version has something elsewhere.
 - The unwind tables of the libraries, taken out with `objcopy` in `tools/compile.sh`: −241 KB packed.
-- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs, and neither threads of the C library (`clone` with shared memory) nor `malloc`. Starting takes about 20 ms (0.19.0: 30; with one processor 23 and 38).
+- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs, and neither threads of the C library (`clone` with shared memory) nor `malloc`. See Speed.
 
 - `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. An address in the data says how far it is from the one before: −201 KB (4.7%) on 0.19.0, −153 KB on a smaller program. `xz` has only the first, for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
@@ -65,6 +65,19 @@ What is in it now, packed, in KB, without inlining and before the last of OpenSS
 A Mac can't run a program from memory, but APFS keeps a file compressed: `tar --hfsCompression -xf …` or `ditto --hfsCompression` make 20.8 MB into 7.1 on the disk, and the signature stays right (0.19.0 for Intel). `mv` keeps it so, `cp` and `install` don't. Windows has the same for its own programs: `compact /c /exe:lzx` makes 20.5 MB into 7.7, starting as fast, and a copy isn't compressed. Neither makes the download smaller.
 
 Tried and not taken: of the C compiler `-Oz` (−4 KB), `-fno-crossjumping -fno-tree-tail-merge` (−33 KB packed, but 467 KB more unpacked), and `-fno-peephole2`, `-fno-tree-pre`, `-fno-ipa-ra -fno-caller-saves`, `-fno-tree-coalesce-vars`, `-fno-jump-tables` (each 4 to 20 KB bigger); splitting the tables of 8-byte words by byte, or addresses in them relative or highest byte first (0 to 60 KB bigger), xz (−544 KB, but unpacking takes 0.25 s at each start), a smaller window for zstd (bigger, no faster), leaving out German and Chinese (−33 KB). Texts as UTF-8 instead of 4 bytes a character: −11 KB, but they have to be decoded at each start. Not tried: short names for symbols and globals (it would make errors in the program hard to read), and compressing the launcher itself, which needs memory that is written and then executed.
+
+## Speed
+
+What a start costs, measured on 2026-12-26 with programs taken in turn, because the PC is busy: compare medians of 100, and `perf stat -e instructions:u,page-faults`, which hardly change. What makes it fast:
+
+- The launcher (`tools/pack/stub.c`) unpacks the program to the addresses where it wants to be, and jumps into it. Before, it wrote a file in memory and started that: nearly all data of a program by Gambit is addresses, which it corrects when it starts, so 2,600 pages were copied one by one. Where making memory executable isn't allowed (SELinux without `execmem`, systemd's `MemoryDenyWriteExecute`) it still takes the file.
+- The longest of the four frames is what a start waits for, so `tools/pack/pack.sh` makes them even: 20 KB bigger, paid for by a smaller launcher (`-Os` but for the two files that do the work, no relro, no second copy of the decoder for BMI2: 20 KB for 1 ms).
+- Pages are asked for at once (`MADV_POPULATE_WRITE`), not as large pages: with scattered memory `MADV_HUGEPAGE` made a start 10 ms slower.
+- Gambit's heap begins with 16 MB instead of 2 (`fj_heap` in `src/sys.ss`, by `GAMBOPT`, which wins when the user sets it): no garbage collection in most commands. Each one reads all globals of the program, 1.2 ms.
+- `%find-entry` in `src/sys.ss` looks for a text in C: 126,000 characters for each, and a page of help has 30.
+- Connections stay open (`src/api.ss`): each new one costs a trip to the server, two with TLS. What only reads is asked again when the server has closed it.
+- Templates (`looker` in `src/template.ss`): the folders' lists say which of the 24 possible files are there, so `pr create` in a repository without them asks 4 questions instead of 27.
+- Of the system's 150 authorities only those that a server's certificate names are made (`src/tls.ss`).
 
 ## Tests
 
