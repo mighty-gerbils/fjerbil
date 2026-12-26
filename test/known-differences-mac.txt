@@ -1,0 +1,12 @@
+More of them on a Mac: there fj starts /usr/bin/open, not the test's own, which says what was opened.
+» issue create --web -r drew/issues
+» issue browse drew/issues#1
+» pr create -r drew/prs --head two --web
+» pr browse drew/prs#1
+» -C p pr browse
+» repo browse drew/proj
+» -C proj repo browse
+» release browse -r drew/tags
+» release browse Third -r drew/tags
+» user browse
+» user browse ann

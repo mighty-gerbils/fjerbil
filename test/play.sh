@@ -9,6 +9,7 @@ inside python3 test/play.py "$(test/as-fj.sh)" 3118 $opts $files > .out/play-our
 python3 - $opts <<'P'
 import difflib,os,re,sys
 known=set(open("test/known-differences.txt").read().split("\n"))
+if sys.platform=="darwin": known|=set(open("test/known-differences-mac.txt").read().split("\n"))
 def cut(f):
     d={}
     for s in re.split(r'^===== ',open(f).read(),flags=re.M)[1:]:
