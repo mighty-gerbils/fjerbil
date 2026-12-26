@@ -67,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macos-arm64, os: macos-15 }
+          - { name: macos-arm64, os: macos-26 }
           - { name: macos-x86_64, os: macos-15-intel }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -99,6 +99,12 @@ jobs:
           otool -L .small/bin/fjerb
           ! otool -L .small/bin/fjerb | tail -n +2 | grep -v '^[[:space:]]*\(/usr/lib/\|/System/\)'
           mkdir out && cp .small/bin/fjerb out/ && shasum -a 256 out/*
+      # GitHub has hardly any Apple Silicon with macOS 15, so that one is made on 26. It has to be for 15 all the same: in what it says itself, and in what it asks of the system
+      - name: For macOS 15 and later
+        run: |
+          vtool -show-build .small/bin/fjerb; [ "$(vtool -show-build .small/bin/fjerb | awk '$1 == "minos" { print $2 }')" = 15.0 ]
+          nm -um .small/bin/fjerb | sed 's/.*external //; s/ (from.*//; s/[$].*//' | LC_ALL=C sort -u > names; wc -l < names   # tools/mac-names.txt: what programs made on macOS 15 asked for, one for each processor
+          LC_ALL=C comm -23 names tools/mac-names.txt > new; cat new; [ ! -s new ]
       # an artifact forgets that a file can be executed, tar doesn't
       # xz has a filter for the code of each processor, as tools/pack/filter.h. What macOS's own tar takes out has to be the program again, compressed on the disk
       - name: Pack
@@ -129,7 +135,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macos-arm64, os: macos-15 }
+          - { name: macos-arm64, os: macos-26 }
           - { name: macos-x86_64, os: macos-15-intel }
     name: ${{ matrix.name }}
     uses: ./.github/workflows/test.yml
