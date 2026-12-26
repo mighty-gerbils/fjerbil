@@ -1,0 +1,12 @@
+name: mac-compressed
+on: { push: { branches: ["check/mac-compressed"] } }
+permissions: { contents: read, actions: read }
+jobs:
+  try:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with: { name: fjerb-macos-x86_64, path: ., run-id: 51917233485, github-token: "${{ github.token }}" }
+      - run: sh try.sh
