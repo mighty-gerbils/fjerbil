@@ -5,7 +5,7 @@
 (begin-foreign
   (namespace ("fjerbil/src/tls#" %tls-files %no-tls %trust))
   (c-declare "#include <openssl/ssl.h>\n#include <openssl/err.h>\nstatic int fj_tls(SSL_CTX*c,char*cert,char*key,char*ca){int r=0; if(*cert&&SSL_CTX_use_certificate_chain_file(c,cert)!=1) r=1; else if(*cert&&SSL_CTX_use_PrivateKey_file(c,*key?key:cert,SSL_FILETYPE_PEM)!=1) r=2; else if(*ca&&SSL_CTX_load_verify_locations(c,ca,0)!=1) r=3; ERR_clear_error(); return r;}\n")
-  ;; the system's authorities, 150 certificates in one file: OpenSSL makes all of them at once, 7 ms. This makes those that a server's certificate asks for: the names are enough to find them.
+  ;; the system's authorities, 150 certificates in one file: OpenSSL makes all of them at once, 7 ms. This makes those that a server's certificate asks for.
   ;; What isn't a plain list of certificates OpenSSL reads itself
   (c-declare #<<END-C
 #include <openssl/pem.h>
@@ -13,49 +13,64 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-static struct fj_ca { const unsigned char *der; long size; X509_NAME *name; } *fj_cas;
+static struct fj_ca { const unsigned char *der, *name; long size; unsigned sum; } *fj_cas;
 static int fj_count;
 static char *fj_pem;
-static X509_NAME *fj_subject(const unsigned char *p, long n) {
+/* Names are the same when their words are, whatever the case, the spaces and the kind of string. Making a name to compare it is slow, so first a sum of letters and digits: 0 when only OpenSSL can tell */
+static unsigned fj_sum(const unsigned char *p, long n) {
   const unsigned char *end = p + n;
+  long len; int tag, class, form; unsigned sum = 1;
+  while (p < end) {
+    form = ASN1_get_object(&p, &len, &tag, &class, end - p);
+    if (form & 0x80 || tag == V_ASN1_BMPSTRING || tag == V_ASN1_UNIVERSALSTRING) return 0;
+    if (form & V_ASN1_CONSTRUCTED) continue;
+    for (; len--; p++) if (tag != V_ASN1_OBJECT && (*p - '0' < 10u || (*p | 32) - 'a' < 26u)) sum = sum * 31 + (*p | 32);
+  }
+  return sum;
+}
+static int fj_subject(struct fj_ca *c) {   /* where it is in the certificate */
+  const unsigned char *p = c->der, *end = p + c->size;
   long len; int tag, class, i;
   for (i = 0; i < 2; i++) if (ASN1_get_object(&p, &len, &tag, &class, end - p) & 0x80) return 0;   /* the certificate, what is signed in it */
   for (i = 0; i < 5;) {   /* serial number, algorithm, issuer, validity; a version may be before them */
     const unsigned char *start = p;
-    if (i == 4) return d2i_X509_NAME(0, &start, end - start);
     if (ASN1_get_object(&p, &len, &tag, &class, end - p) & 0x80) return 0;
-    if (class == V_ASN1_UNIVERSAL) i++;
     p += len;
+    if (i == 4) { c->name = start; c->sum = fj_sum(start, p - start); return 1; }
+    if (class == V_ASN1_UNIVERSAL) i++;
   }
   return 0;
 }
 static void fj_names(void) {
-  static const char begin[] = "-----BEGIN CERTIFICATE-----";
-  char *p, *end; int room = 0;
-  unsigned char *der = malloc(strlen(fj_pem));
-  if (!der) return;
-  for (p = fj_pem; (p = strstr(p, begin)) && (end = strstr(p, "-----END")); p = end) {
-    EVP_ENCODE_CTX *c = EVP_ENCODE_CTX_new();
-    int n = 0, last = 0;
-    p += sizeof begin - 1;
-    EVP_DecodeInit(c);
-    if (EVP_DecodeUpdate(c, der, &n, (unsigned char *)p, end - p) >= 0 && EVP_DecodeFinal(c, der + n, &last) >= 0) {
-      if (fj_count == room) fj_cas = realloc(fj_cas, (room = room * 2 + 200) * sizeof *fj_cas);
-      fj_cas[fj_count].der = der; fj_cas[fj_count].size = n + last;
-      if ((fj_cas[fj_count].name = fj_subject(der, n + last))) { fj_count++; der += n + last; }
-    }
-    EVP_ENCODE_CTX_free(c);
-  }
+  static const char digits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", begin[] = "-----BEGIN CERTIFICATE-----";
+  unsigned char *der = malloc(strlen(fj_pem)), value[256] = {0};
+  char *p = fj_pem, *end; int room = 0, i;
   fj_pem = 0;
+  if (!der) return;
+  for (i = 0; i < 64; i++) value[(unsigned char)digits[i]] = i + 1;
+  for (; (p = strstr(p, begin)) && (end = strstr(p, "-----END")); p = end) {
+    struct fj_ca c = {der};
+    unsigned bits = 0, k = 0;
+    for (p += sizeof begin - 1; p < end; p++) {   /* OpenSSL's own takes 1 ms for all of them */
+      unsigned v = value[(unsigned char)*p];
+      if (!v) continue;   /* the ends of lines, and = */
+      bits = bits << 6 | (v - 1);
+      if (k++ & 3) *der++ = bits >> (6 - 2 * ((k - 1) & 3));
+    }
+    c.size = der - c.der;
+    if (fj_count == room) { void *more = realloc(fj_cas, (room = room * 2 + 200) * sizeof *fj_cas); if (!more) return; fj_cas = more; }
+    if (fj_subject(&c)) fj_cas[fj_count++] = c;
+  }
 }
 static int fj_by_subject(X509_LOOKUP *l, X509_LOOKUP_TYPE type, const X509_NAME *name, X509_OBJECT *found) {
+  const unsigned char *p; size_t n; unsigned sum;
   int i, r = 0;
-  if (type != X509_LU_X509) return 0;
+  if (type != X509_LU_X509 || !X509_NAME_get0_der(name, &p, &n)) return 0;
+  sum = fj_sum(p, n);
   if (fj_pem) fj_names();
-  for (i = 0; i < fj_count; i++) if (!X509_NAME_cmp(name, fj_cas[i].name)) {
-    const unsigned char *p = fj_cas[i].der;
-    X509 *x = d2i_X509(0, &p, fj_cas[i].size);
-    if (!x) continue;
+  for (i = 0; i < fj_count; i++) if (!sum || !fj_cas[i].sum || sum == fj_cas[i].sum) {
+    X509 *x = d2i_X509(0, (p = fj_cas[i].der, &p), fj_cas[i].size);
+    if (!x || X509_NAME_cmp(name, X509_get_subject_name(x))) { X509_free(x); continue; }
     X509_STORE_add_cert(X509_LOOKUP_get_store(l), x);
     if (!r) r = X509_OBJECT_set1_X509(found, x);
     X509_free(x);
