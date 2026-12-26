@@ -3,12 +3,12 @@
 cd "$(dirname "$0")/.." || exit 1
 . test/inside.sh; R=inside
 export FJERB_HELP=fj   # without our own help texts
-# the errors not in here: this repository has a remote
+# the errors not in here: this repository has a remote. In ( ), or a Mac's sh keeps AT
 [ -n "$HERE" ] || podman container exists fjerbil-real || podman run -d --name fjerbil-real --init --network host --security-opt label=disable -v "$PWD:$PWD" -v "$HOME/.cache/fjerbil-scratch:$HOME/.cache/fjerbil-scratch" -w "$PWD" localhost/fjerbil-test sleep infinity >/dev/null
 [ -f .out/helps-real.json ] || $R python3 test/helps.py fj .out/helps-real.json
-[ -f .out/errors-real.txt ] || AT=/tmp inside sh "$PWD/test/cli-errors.sh" fj > .out/errors-real.txt 2>&1
+[ -f .out/errors-real.txt ] || (AT=/tmp; inside sh "$PWD/test/cli-errors.sh" fj) > .out/errors-real.txt 2>&1
 $R python3 test/helps.py "$(test/as-fj.sh)" .out/helps-ours.json &
-AT=/tmp inside sh "$PWD/test/cli-errors.sh" "$(test/as-fj.sh)" > .out/errors-ours.txt 2>&1 &
+(AT=/tmp; inside sh "$PWD/test/cli-errors.sh" "$(test/as-fj.sh)") > .out/errors-ours.txt 2>&1 &
 wait
 python3 - <<'P'
 import json,difflib

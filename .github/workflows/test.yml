@@ -48,17 +48,19 @@ jobs:
             mkdir forgejo-src && tar xzf src.tar.gz -C forgejo-src --strip-components 1 && cd forgejo-src
             TAGS="bindata sqlite sqlite_unlock_notify" make backend && cp "$(ls gitea forgejo 2>/dev/null | head -1)" ../forgejo/forgejo
           fi
-      # The original, 0.7.0, to compare with: its authors' program, or on a Mac the one of Homebrew (compiled there for Intel, which has none)
+      # The original, 0.7.0, to compare with: its authors' program, or on a Mac compiled with the same features as theirs (Homebrew's has no `version --check`)
+      - name: Keep the real fj
+        if: runner.os == 'macOS'
+        id: fj
+        uses: actions/cache@v5
+        with: { path: real, key: "fj-0.7.0-${{ inputs.name }}" }
       - name: Get the real fj
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/fj"
-          case "$RUNNER_OS-$(uname -m)" in
-            Linux-*) curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 "https://codeberg.org/forgejo-contrib/forgejo-cli/releases/download/v0.7.0/forgejo-cli-$(uname -m)-linux.tar.gz" | tar xz -C "$RUNNER_TEMP/fj";;
-            macOS-arm64) brew install forgejo-cli && ln -s "$(brew --prefix)/bin/fj" "$RUNNER_TEMP/fj/fj";;
-            *) cargo install --quiet --locked --root "$RUNNER_TEMP/cargo" forgejo-cli@0.7.0 && mv "$RUNNER_TEMP/cargo/bin/fj" "$RUNNER_TEMP/fj/";;
-          esac
-          echo "$RUNNER_TEMP/fj" >> "$GITHUB_PATH"; "$RUNNER_TEMP/fj/fj" version
+          mkdir -p real
+          if [ "$RUNNER_OS" = Linux ]; then curl -sSfL --retry 5 --retry-all-errors --retry-delay 20 "https://codeberg.org/forgejo-contrib/forgejo-cli/releases/download/v0.7.0/forgejo-cli-$(uname -m)-linux.tar.gz" | tar xz -C real
+          elif [ ! -x real/fj ]; then cargo install --quiet --locked --features update-check --root "$RUNNER_TEMP/cargo" forgejo-cli@0.7.0 && mv "$RUNNER_TEMP/cargo/bin/fj" real/; fi
+          echo "$PWD/real" >> "$GITHUB_PATH"; real/fj version
       - name: Every test
         shell: bash
         run: |
