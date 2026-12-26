@@ -1,0 +1,11 @@
+name: win-compressed
+on: { push: { branches: ["check/win-compressed"] } }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - shell: pwsh
+        run: ./try.ps1
