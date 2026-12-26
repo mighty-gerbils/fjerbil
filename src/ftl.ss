@@ -14,12 +14,7 @@
 (def (sources) (case locale ((de) [de en]) ((zh) [zh en]) (else [en])))
 
 ;; ---- the parser: a pattern is a list of strings and expressions
-(def (find-entry text id)   ; where its value begins, or #f
-  (let (key (string-append "\n" id))
-    (let loop ((at 0))
-      (let (i (index-of text key at))
-        (and i (let skip ((j (+ i (string-length key))))
-                 (case (string-ref text j) ((#\space) (skip (+ j 1))) ((#\=) (+ j 1)) (else (loop (+ i 1))))))))))
+(def (find-entry text id) (let (i (%find-entry text id)) (and (>= i 0) i)))   ; where its value begins, or #f
 
 (def (our-name s)   ; the texts say fj
   (if (string=? program "fj") s
