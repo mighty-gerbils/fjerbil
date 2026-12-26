@@ -1,14 +1,14 @@
 #!/bin/sh
 # cli.sh: help pages and command-line errors of ours beside those recorded from the real fj (.out/*-real*)
 cd "$(dirname "$0")/.." || exit 1
-R="podman exec -e FJERB_HELP=fj -w $PWD fjerbil-real"
+. test/inside.sh; R=inside
 export FJERB_HELP=fj   # without our own help texts
-E="podman exec -e FJERB_HELP -w /tmp fjerbil-real sh"   # not in here: this repository has a remote
-podman container exists fjerbil-real || podman run -d --name fjerbil-real --init --network host --security-opt label=disable -v "$PWD:$PWD" -v "$HOME/.cache/fjerbil-scratch:$HOME/.cache/fjerbil-scratch" -w "$PWD" localhost/fjerbil-test sleep infinity >/dev/null
+# the errors not in here: this repository has a remote
+[ -n "$HERE" ] || podman container exists fjerbil-real || podman run -d --name fjerbil-real --init --network host --security-opt label=disable -v "$PWD:$PWD" -v "$HOME/.cache/fjerbil-scratch:$HOME/.cache/fjerbil-scratch" -w "$PWD" localhost/fjerbil-test sleep infinity >/dev/null
 [ -f .out/helps-real.json ] || $R python3 test/helps.py fj .out/helps-real.json
-[ -f .out/errors-real.txt ] || $E "$PWD/test/cli-errors.sh" fj > .out/errors-real.txt 2>&1
+[ -f .out/errors-real.txt ] || AT=/tmp inside sh "$PWD/test/cli-errors.sh" fj > .out/errors-real.txt 2>&1
 $R python3 test/helps.py "$(test/as-fj.sh)" .out/helps-ours.json &
-$E "$PWD/test/cli-errors.sh" "$(test/as-fj.sh)" > .out/errors-ours.txt 2>&1 &
+AT=/tmp inside sh "$PWD/test/cli-errors.sh" "$(test/as-fj.sh)" > .out/errors-ours.txt 2>&1 &
 wait
 python3 - <<'P'
 import json,difflib
@@ -18,4 +18,6 @@ for k in bad[:3]:
     for x,y in zip(a[k],b.get(k,['',''])):
         if x!=y: print('\n'.join(list(difflib.unified_diff(x.split('\n'),y.split('\n'),k,'ours',lineterm='',n=1))[:20])); break
 P
-diff .out/errors-real.txt .out/errors-ours.txt > .out/errors.diff && echo "errors: the same" || { echo "errors:"; head -${1:-80} .out/errors.diff; }
+# where in its source the published fj failed isn't for us to say
+for x in real ours; do awk '/^Location:$/ { skip = 2 } skip > 0 { skip--; next } { print }' .out/errors-$x.txt | cat -s > .out/errors-$x; done
+diff .out/errors-real .out/errors-ours > .out/errors.diff && echo "errors: the same" || { echo "errors:"; head -${1:-80} .out/errors.diff; }

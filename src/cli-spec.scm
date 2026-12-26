@@ -1166,7 +1166,8 @@
                 ("repo" long: "repo" short: #\r type: repo own-help: "own-help-api-repo")
                 ("remote" long: "remote" short: #\R own-help: "help-arg-remote")))
         ("version" json: #t own-about: "own-help-cmd-version"
-         args: (("verbose" long: "verbose" short: #\v kind: flag own-help: "own-help-version-verbose")))
+         args: (("check" long: "check" kind: flag help: "help-arg-version-check")
+                ("verbose" long: "verbose" short: #\v kind: flag own-help: "own-help-version-verbose")))
         ("completion" own-about: "own-help-cmd-completion"
          args: (("shell" required: #t type: (("bash") ("elvish") ("fish") ("power-shell") ("zsh") ("nushell")) own-help: "own-help-completion-shell")
                 ("bin_name" long: "bin-name" own-help: "own-help-completion-bin_name")))))

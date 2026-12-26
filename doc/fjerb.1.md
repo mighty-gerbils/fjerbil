@@ -5885,6 +5885,9 @@ Print the version.
 
 `fjerb version [OPTIONS]`
 
+`--check`
+:   Checks for updates
+
 `-v, --verbose`
 :   Also how it was built, and what it calls itself to servers
 
@@ -5955,7 +5958,7 @@ fjerb needs no other programs, not even git. It uses `ssh` for SSH addresses, `g
 
 fjerb keeps fj's commands and adds its own. When it's started under the name `fj`, through a link, it calls itself that.
 
-`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.18.2 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does.
+`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.18.2 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
 
 Better, on purpose:
 

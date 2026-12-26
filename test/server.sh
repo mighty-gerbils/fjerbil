@@ -1,29 +1,30 @@
 #!/bin/sh
-# server.sh FORGEJO: starts the program FORGEJO (17.0.4) as the test server at localhost:3118, new each time, with the users of tools/ref.sh, without containers: for GitHub's machines. test/everywhere.sh uses it.
+# server.sh FORGEJO: starts the program FORGEJO (17.0.4) twice, new each time and with the same data: localhost:3117 for the real fj, 3118 for ours, as tools/ref.sh does with containers. For GitHub's machines.
 set -e
-cd "$(dirname "$0")/.."; forgejo=$1; w=$(mktemp -d); mkdir -p .out "$w/custom/conf" "$w/home"
-[ ! -d "$2" ] || export FORGEJO__server__STATIC_ROOT_PATH="$2"
-cat > "$w/app.ini" <<C
-APP_DATA_PATH = $w/data
-WORK_PATH = $w
+cd "$(dirname "$0")/.."; forgejo=$1; top=$(mktemp -d); mkdir -p .out; export TZ=UTC   # as in the containers
+f() { w=$1; shift; HOME="$w/home" "$forgejo" --config "$w/app.ini" --work-path "$w" "$@"; }
+config() {   # folder port sshport
+  mkdir -p "$1/home"; cat > "$1/app.ini" <<C
+APP_DATA_PATH = $1/data
+WORK_PATH = $1
 RUN_MODE = prod
 [database]
 DB_TYPE = sqlite3
-PATH = $w/data/forgejo.db
+PATH = $1/data/forgejo.db
 [repository]
-ROOT = $w/repos
+ROOT = $1/repos
 [security]
 INSTALL_LOCK = true
 SECRET_KEY = fjerbil
 [server]
-ROOT_URL = http://localhost:3118/
-HTTP_PORT = 3118
+ROOT_URL = http://localhost:$2/
+HTTP_PORT = $2
 SSH_DOMAIN = localhost
-SSH_PORT = 3128
-SSH_LISTEN_PORT = 3128
+SSH_PORT = $3
+SSH_LISTEN_PORT = $3
 START_SSH_SERVER = true
 OFFLINE_MODE = true
-APP_DATA_PATH = $w/data
+APP_DATA_PATH = $1/data
 [migrations]
 ALLOW_LOCALNETWORKS = true
 [actions]
@@ -32,16 +33,16 @@ ENABLED = true
 ENABLED = true
 [log]
 LEVEL = Warn
-ROOT_PATH = $w/log
+ROOT_PATH = $1/log
 C
-f() { HOME="$w/home" "$forgejo" --config "$w/app.ini" --work-path "$w" "$@"; }
-f migrate >"$w/migrate.log" 2>&1 || { tail -20 "$w/migrate.log"; exit 1; }
+}
+a=$top/a b=$top/b; config "$a" 3117 3127
+f "$a" migrate >"$top/migrate.log" 2>&1 || { tail -20 "$top/migrate.log"; exit 1; }
 : > .out/tokens
 for u in drew ann bob; do
-  f admin user create --username $u --password password1 --email $u@example.com --must-change-password=false $([ $u = drew ] && echo --admin) >/dev/null 2>&1
-  echo "$u $(f admin user generate-access-token --username $u --token-name test --scopes all --raw 2>/dev/null | tail -1)" >> .out/tokens
+  f "$a" admin user create --username $u --password password1 --email $u@example.com --must-change-password=false $([ $u = drew ] && echo --admin) >/dev/null 2>&1
+  echo "$u $(f "$a" admin user generate-access-token --username $u --token-name test --scopes all --raw 2>/dev/null | tail -1)" >> .out/tokens
 done
-export TZ=UTC   # as in the containers
-HOME="$w/home" nohup "$forgejo" --config "$w/app.ini" --work-path "$w" web > "$w/web.log" 2>&1 & echo $! > .out/server.pid
-i=0; until curl -fs http://localhost:3118/api/v1/version; do i=$((i+1)); [ $i -lt 100 ] || { tail -20 "$w/web.log"; exit 1; }; sleep 0.3; done; echo
-curl -fsS -u drew:password1 -H 'Content-Type: application/json' -d '{"name":"one","auto_init":true}' http://localhost:3118/api/v1/user/repos >/dev/null   # the one that some tests look at
+cp -R "$a" "$b"; config "$b" 3118 3128; : > .out/server.pid
+for w in "$a" "$b"; do HOME="$w/home" nohup "$forgejo" --config "$w/app.ini" --work-path "$w" web > "$w/web.log" 2>&1 & echo $! >> .out/server.pid; done
+for p in 3117 3118; do i=0; until curl -fs http://localhost:$p/api/v1/version; do i=$((i+1)); [ $i -lt 100 ] || { tail -20 "$top"/?/web.log; exit 1; }; sleep 0.3; done; done; echo

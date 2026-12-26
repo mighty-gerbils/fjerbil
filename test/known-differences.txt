@@ -1,0 +1,43 @@
+Steps of test/scenarios where ours may differ from fj 0.7.0. Most are in the manual (Differences from fj); the others are random ids, or a server that is a moment late.
+» $ cd p && git checkout -qb topic && echo new >> a.txt && git commit -qam "Add a line" && git push -qu origin topic
+» $ sleep 1; cd p && git checkout -q main && git pull -q && git log --format=%s
+» actions variables create ONE 2 -r drew/tags
+» actions variables create ONE 3 --force -r drew/tags
+» actions variables list -r drew/tags
+» actions variables list --verbose -r drew/tags
+» auth list
+» -C empty repo view
+» -C f pr create "Fork" --base ^main --autofill
+» -C p pr create "Again" --body "x"
+» -C p pr create --autofill
+» -C p pr create "Formed" --base main --head topic
+» -C p repo view
+» -C proj repo readme
+» issue create "Broken" -r drew/forms --template broken
+» issue depend list drew/issues#1
+» issue edit drew/issues#1 labels --rm bug --add nothing
+» issue edit drew/issues#1 labels --rm nothing
+» org team list team-one
+» pr merge drew/prs#2 --method squash
+» repo clone drew/overssh c1 --ssh
+» repo clone drew/overssh c2 --ssh --identity-file k.pub
+» repo clone drew/overssh c3 --ssh -I other
+» repo clone drew/overssh c4
+» repo edit drew/one --avatar nothing.png
+» user following ann
+» user following bob
+» user orgs
+» user repos ann --starred
+» user repos bob --page 2
+» version --verbose
+» wiki clone -r drew/tags
+» wiki clone -r drew/tags --path w2
+» -C p pr status
+» -C p repo view --remote a
+» pr status drew/prs#1
+» issue create "Odd" -r drew/forms --template odd
+» repo view localhost:PORT/drew/one
+» -C p repo create overssh --push --ssh
+» -C c4 repo view
+» -C c4 pr create "Two" --base main --head t
+» -C c1 pr checkout 1

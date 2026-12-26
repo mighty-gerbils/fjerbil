@@ -1,11 +1,18 @@
 #!/bin/bash
-# everywhere.sh PROGRAM: every test that needs neither the real fj nor containers, at the same time, with the server of test/server.sh. For Linux and Macs.
+# everywhere.sh PROGRAM: all tests without containers, with the servers of test/server.sh, new ones. For Linux and Macs. What compares with the real fj runs when fj (0.7.0) is in PATH.
 cd "$(dirname "$0")/.." || exit 1
-ours=$1; bad=0; mkdir -p .out; rm -f .out/e-*
-for t in api headers; do python3 test/$t.py "$ours" > .out/e-$t 2>&1; done &   # one after the other: they listen on the same port
-for t in json-output prs reviews notifications dashboard issues repos files runners releases extras admin remotes setup; do python3 test/$t.py "$ours" > .out/e-$t 2>&1 & done
-python3 tools/manual.py --check-page "$ours" > .out/e-manual 2>&1 && echo "the manual's page: right" > .out/e-manual &
-wait
-for f in .out/e-*; do echo "${f#.out/e-}: $(tail -n1 "$f" | cut -c1-300)"; done
-if grep -a -n "WRONG\|Traceback\|NOT TESTED\|out of date" .out/e-*; then bad=1; for f in $(grep -a -l "WRONG\|Traceback" .out/e-*); do echo "== $f"; tail -30 "$f" | cut -c1-600; done; fi
+export HERE=1 FJ=$1; bad=0; mkdir -p .out; rm -f .out/e-* .out/helps-*.json .out/errors-*
+compare=; case "$(fj version 2>/dev/null)" in "fj v0.7.0"*) compare=1;; *) echo "without the real fj";; esac
+{ if [ -n "$compare" ]; then
+    test/play.sh > .out/e-0-play 2>&1; echo "$([ $? = 0 ] && echo right || echo WRONG): $(grep 'steps the same' .out/e-0-play)" >> .out/e-0-play
+    test/cli.sh > .out/e-0-cli 2>&1; [ "$(grep -c '204 of 204 the same\|errors: the same' .out/e-0-cli)" = 2 ] && echo "the same: right" >> .out/e-0-cli
+    test/completions.sh > .out/e-0-completions 2>&1; [ "$(grep -c ^same .out/e-0-completions)" = 12 ] && echo "12 the same: right" >> .out/e-0-completions
+  fi
+  curl -s -o /dev/null -u drew:password1 -H 'Content-Type: application/json' -d '{"name":"one","auto_init":true}' http://localhost:3118/api/v1/user/repos   # some tests look at it; the scenarios make it too
+  for t in api headers ${compare:+tasks web-page}; do python3 test/$t.py "$FJ" > .out/e-$t 2>&1; done &   # one after the other: they listen on the same port
+  for t in json-output prs reviews notifications dashboard issues repos files runners releases extras admin remotes setup; do python3 test/$t.py "$FJ" > .out/e-$t 2>&1 & done
+  python3 tools/manual.py --check-page "$FJ" > .out/e-manual 2>&1 && echo "the manual's page: right" > .out/e-manual &
+  wait; }
+for f in .out/e-*; do l=$(tail -n1 "$f" | cut -c1-300); echo "${f#.out/e-}: $l"; grep -q 'right\|15 of 15 the same' <<<"$l" && ! grep -a -q "WRONG\|NOT TESTED\|Traceback" "$f" || { bad=1; wrong="$wrong $f"; }; done
+for f in $wrong; do echo "== $f"; tail -60 "$f" | cut -c1-600; done
 exit $bad

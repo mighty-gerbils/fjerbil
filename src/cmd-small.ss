@@ -8,9 +8,18 @@
     (say "whoami" 'name (need (@ me 'login) "user does not have login name") 'host (host-name (Info-url i)))))
 ;; Under the name fj it says what fj does: scripts may read it.
 (def (run-version _)
-  (give (obj 'version our-version 'fj "0.7.0" 'user_agent user-agent))
-  (if (equal? program "fj") (outln "fj v0.7.0") (outln "fjerb " our-version " (fj 0.7.0)"))
-  (when (opt "verbose") (outln "user agent: " user-agent) (outln "build type: from source") (outln "    target: " target)))
+  (def fj? (equal? program "fj"))   ; then it looks for a new fj, otherwise for a new fjerb
+  (def latest (and (opt "check") (hit (make-Api (parse-url (if fj? "https://codeberg.org/" "https://git.cons.io/")) #f) 'repo_get_latest_release (if fj? "forgejo-contrib" "mighty-gerbils") (if fj? "forgejo-cli" "fjerbil"))))
+  (def newest (and latest (let (t (need (@ latest 'tag_name) "latest release does not have name")) (or (strip-prefix t "v") t))))
+  (def (numbers v) (map (lambda (x) (or (string->number x) 0)) (split v #\.)))
+  (def (order a b) (cond ((and (null? a) (null? b)) 0) ((null? a) -1) ((null? b) 1) ((< (car a) (car b)) -1) ((> (car a) (car b)) 1) (else (order (cdr a) (cdr b)))))
+  (give (obj 'version our-version 'fj "0.7.0" 'user_agent user-agent 'latest newest))
+  (if fj? (outln "fj v0.7.0") (outln "fjerb " our-version " (fj 0.7.0)"))
+  (when (opt "verbose") (outln "user agent: " user-agent) (outln "build type: from source") (outln "    target: " target))
+  (cond (newest (let (o (order (numbers (if fj? "0.7.0" our-version)) (numbers newest)))
+                  (if (< o 0) (say "version-update_check-behind" 'new_version newest 'url (need (@ latest 'html_url) "latest release does not have url"))
+                      (say (if (= o 0) "version-update_check-current" "version-update_check-ahead")))))
+        (fj? (say "version-update_check-hint"))))
 
 (def (common missing) (open-repo (opt "repo") (opt "remote") missing))
 ;; ---- wiki

@@ -6,6 +6,7 @@ import sys, os, re, shlex, subprocess, json, tempfile, shutil, pty, select, time
 a = sys.argv[1:]; tty = '--pty' in a; lang = a[a.index('--lang') + 1] if '--lang' in a else 'en_US'
 a = [x for i, x in enumerate(a) if x not in ('--pty', '--lang') and (i == 0 or a[i - 1] != '--lang')]
 FJ, PORT, files = a[0], a[1], a[2:]
+from where import KEYS
 tokens = dict(l.split() for l in open('.out/tokens'))
 # ours may not need git: it isn't there for it, only for the lines with $. The real fj asks `git credential` for passwords
 nogit = tempfile.mkdtemp(prefix='fj-path-')
@@ -19,7 +20,7 @@ def clean(s, home):
     s = re.sub(r'\n+Location:\n    [^\n]*', '', s)
     s = re.sub(r'\b(?=[0-9a-f]*\d)[0-9a-f]{40}\b', 'SHA', s)
     s = re.sub(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', 'UUID', s)
-    s = re.sub(r'x86_64-\w+-linux-\w+', 'TARGET', s)
+    s = re.sub(r'(x86_64|aarch64)-\w+-(linux-\w+|darwin)', 'TARGET', s)
     s = re.sub(r'\d\d?:\d\d(:\d\d)?(\.\d+)?', 'TIME', s)
     return s
 def on_pty(cmd, env, cwd, inp):
@@ -45,14 +46,14 @@ def on_pty(cmd, env, cwd, inp):
     if code is None: os.kill(pid, 9); os.waitpid(pid, 0); code = 'TIMEOUT'
     os.close(fd); return code, out.decode('utf8', 'replace').replace('\r\n', '\n')
 def play(f):
-    home = tempfile.mkdtemp(prefix='fj-'); work = home + '/w'; os.makedirs(work); os.makedirs(home + '/bin'); os.makedirs(home + '/.local/share/forgejo-cli')
-    open(home + '/bin/xdg-open', 'w').write('#!/bin/sh\necho "opened: $1" >> $HOME/opened\n'); os.chmod(home + '/bin/xdg-open', 0o755)
-    open(home + '/bin/ed', 'w').write('#!/bin/sh\n(echo "editor saw .${1##*.}:"; cat "$1"; echo "<end>") >> $HOME/opened\nif [ -f $HOME/ed-sed ]; then sed -i -f $HOME/ed-sed "$1"; rm $HOME/ed-sed; elif [ -f $HOME/ed-text ]; then cat $HOME/ed-text > "$1"; fi\n'); os.chmod(home + '/bin/ed', 0o755)
+    home = tempfile.mkdtemp(prefix='fj-'); work = home + '/w'; os.makedirs(work); os.makedirs(home + '/bin'); os.makedirs(home + f'/{KEYS}')
+    open(home + '/bin/xdg-open', 'w').write('#!/bin/sh\necho "opened: $1" >> $HOME/opened\n'); os.chmod(home + '/bin/xdg-open', 0o755); shutil.copy(home + '/bin/xdg-open', home + '/bin/open')   # open: on a Mac
+    open(home + '/bin/ed', 'w').write('#!/bin/sh\n(echo "editor saw .${1##*.}:"; cat "$1"; echo "<end>") >> $HOME/opened\nif [ -f $HOME/ed-sed ]; then sed -f $HOME/ed-sed "$1" > $HOME/ed-new; cat $HOME/ed-new > "$1"; rm $HOME/ed-sed $HOME/ed-new; elif [ -f $HOME/ed-text ]; then cat $HOME/ed-text > "$1"; fi\n'); os.chmod(home + '/bin/ed', 0o755)
     open(home + '/.gitconfig', 'w').write('[user]\nname=Drew\nemail=drew@example.com\n[init]\ndefaultBranch=main\n[advice]\ndetachedHead=false\n[credential]\nhelper=store\n')
     open(home + '/.git-credentials', 'w').write(''.join(f'http://{u}:{t}@localhost%3a{PORT}\n' for u, t in tokens.items()))
     env = {'HOME': home, 'PATH': home + '/bin:' + os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'FJERB_HELP': 'fj', 'EDITOR': home + '/bin/ed', 'FJ_FALLBACK_HOST': f'http://localhost:{PORT}/', 'GIT_AUTHOR_DATE': '2025-03-04T05:06:07Z', 'GIT_COMMITTER_DATE': '2025-03-04T05:06:07Z', 'GIT_TERMINAL_PROMPT': '0', 'GIT_SSH_COMMAND': f'ssh -i {home}/.ssh/id_ed25519 -o UserKnownHostsFile={home}/.ssh/known_hosts'}
     fj_env = dict(env, PATH=home + '/bin:' + (os.environ['PATH'] if FJ == 'fj' else nogit))
-    def sign(u): open(home + '/.local/share/forgejo-cli/keys.json', 'w').write(json.dumps({'hosts': {f'localhost:{PORT}': {'type': 'Application', 'token': tokens[u]}} if u != '-' else {}, 'aliases': {}, 'default_ssh': []}))
+    def sign(u): open(home + f'/{KEYS}/keys.json', 'w').write(json.dumps({'hosts': {f'localhost:{PORT}': {'type': 'Application', 'token': tokens[u]}} if u != '-' else {}, 'aliases': {}, 'default_ssh': []}))
     sign('drew'); out = []; inp = ''
     for line in open(f).read().split('\n'):
         if not line.strip() or line.startswith('#'): continue

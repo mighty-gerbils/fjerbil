@@ -1289,6 +1289,7 @@ user view --help
 user view --host
 user view [USER]
 version
+version --check
 version --cwd
 version --help
 version --host

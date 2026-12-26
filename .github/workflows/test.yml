@@ -48,7 +48,18 @@ jobs:
             mkdir src && tar xzf src.tar.gz -C src --strip-components 1 && cd src
             TAGS="bindata sqlite sqlite_unlock_notify" make backend && cp "$(ls gitea forgejo 2>/dev/null | head -1)" ../forgejo/forgejo
           fi
-      - name: Every test that needs no containers
+      # The original, 0.7.0, to compare with: its authors' program, or on a Mac the one of Homebrew (compiled there for Intel, which has none)
+      - name: Get the real fj
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/fj"
+          case "$RUNNER_OS-$(uname -m)" in
+            Linux-*) curl -sSfL "https://codeberg.org/forgejo-contrib/forgejo-cli/releases/download/v0.7.0/forgejo-cli-$(uname -m)-linux.tar.gz" | tar xz -C "$RUNNER_TEMP/fj";;
+            macOS-arm64) brew install forgejo-cli && ln -s "$(brew --prefix)/bin/fj" "$RUNNER_TEMP/fj/fj";;
+            *) cargo install --quiet --locked --root "$RUNNER_TEMP/cargo" forgejo-cli@0.7.0 && mv "$RUNNER_TEMP/cargo/bin/fj" "$RUNNER_TEMP/fj/";;
+          esac
+          echo "$RUNNER_TEMP/fj" >> "$GITHUB_PATH"; "$RUNNER_TEMP/fj/fj" version
+      - name: Every test
         shell: bash
         run: |
           python3 --version; command -v gpg ssh git
