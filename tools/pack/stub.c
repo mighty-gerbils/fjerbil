@@ -1,5 +1,6 @@
 /* stub.c: a program that carries another one, compressed: unpacks it into memory (memfd, nothing on disk) and becomes it.
    It is compressed in a few frames, one after the other, and each processor that we have takes the next one.
+   Calls in it were changed to compress better: filter.h.
    tools/pack.sh puts it together; packed.S holds the frames. */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -10,6 +11,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <zstd.h>
+#include "filter.h"
 
 #ifndef MFD_EXEC
 #define MFD_EXEC 0x0010U              /* Linux 6.3 */
@@ -25,6 +27,7 @@ extern char **environ;
 
 static struct { const unsigned char *in; size_t length; unsigned char *out; size_t size; } frame[FRAMES];
 static int frames;
+static unsigned char *program;
 static atomic_int next, wrong;        /* wrong: an errno */
 
 static void say(const char *s) { if (write(2, s, strlen(s)) < 0) return; }   /* printf would be 10 KB */
@@ -34,8 +37,11 @@ static void *unpack(void *unused) {
   (void)unused;
   ZSTD_DCtx *context = ZSTD_createDCtx();
   if (!context) { wrong = ENOMEM; return 0; }
-  for (int i; (i = next++) < frames;)
+  for (int i; (i = next++) < frames;) {
     if (ZSTD_decompressDCtx(context, frame[i].out, frame[i].size, frame[i].in, frame[i].length) != frame[i].size) wrong = EINVAL;
+    size_t from = frame[i].out - program;
+    filter_part(program, from, from + frame[i].size, CODE, CODE_SIZE, 0);   /* pack.sh says where the code is */
+  }
   return 0;
 }
 
@@ -55,6 +61,7 @@ int main(int argc, char **argv) {
   if (ftruncate(fd, total)) return fail("memory");
   unsigned char *out = mmap(0, total, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   if (out == MAP_FAILED) return fail("memory");
+  program = out;
   size_t at = 0;
   for (int i = 0; i < frames; i++) { frame[i].out = out + at; at += frame[i].size; }
 

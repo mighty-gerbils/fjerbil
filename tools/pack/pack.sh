@@ -3,6 +3,9 @@
 # A frame can't refer to the one before, so a cut costs up to 25 KB, or nothing, depending on the place. So: try 31 places, and take the three that give small frames of about the same work.
 set -e
 in=$1; out=$2; here=$(dirname "$0"); work=$(mktemp -d); cd "$work"
+gcc -O2 "$here/filter.c" -o filter
+code=$(readelf -SW "$in" | awk '{ sub(/^ *\[ *[0-9]+\] */, "") } $1 == ".text" { print $4, $5 }'); code="$((0x${code% *})) $((0x${code#* }))"   # where it is in the file, and its size
+original=$in; ./filter "$in" whole $code; in=$PWD/whole   # to find the cuts; then each part by itself
 size=$(stat -c %s "$in"); jobs=$(nproc); [ "$jobs" -le 6 ] || jobs=6
 packed() { zstd -q --ultra -22 | wc -c; }
 i=0; for p in $(seq 6 36); do
@@ -19,13 +22,14 @@ cuts=$(cat try.* | sort -n | awk -v size="$size" '
       cost = sum[a] + sum[b] + sum[c] - 3 * least + 1500 * max(max(ms(0, a), ms(a, b)), max(ms(b, c), ms(c, n + 1)))
       if (best < 0 || cost < best) { best = cost; found = at[a] " " at[b] " " at[c] } }
     print found }')
+./filter "$original" parts $code $cuts; in=$PWD/parts
 from=0; k=0; for to in $cuts $size; do
   tail -c +$((from + 1)) "$in" | head -c $((to - from)) > "part.$k"; zstd -q --ultra -22 "part.$k" -o "part.$k.zst" &
   from=$to; k=$((k + 1))
 done; wait
 cat part.0.zst part.1.zst part.2.zst part.3.zst > fj.zst; cat part.0 part.1 part.2 part.3 | cmp - "$in"; zstd -dqc fj.zst | cmp - "$in"
-cp "$here/stub.c" "$here/packed.S" .; l=/zstd/lib
-gcc -O2 -s -static -no-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wl,--gc-sections -Wl,-z,noseparate-code -Wl,--build-id=none \
+cp "$here/stub.c" "$here/filter.h" "$here/packed.S" .; l=/zstd/lib
+gcc -O2 -DCODE=${code% *} -DCODE_SIZE=${code#* } -s -static -no-pie -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wl,--gc-sections -Wl,-z,noseparate-code -Wl,--build-id=none \
   -I$l -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -DZSTD_STRIP_ERROR_STRINGS=1 -DHUF_FORCE_DECOMPRESS_X1 -DZSTD_FORCE_DECOMPRESS_SEQUENCES_SHORT \
   stub.c packed.S $l/common/entropy_common.c $l/common/error_private.c $l/common/fse_decompress.c $l/common/xxhash.c $l/common/zstd_common.c $l/decompress/*.c $l/decompress/huf_decompress_amd64.S -o "$out"
 echo "frames:$(for f in part.?.zst; do printf ' %s' "$(stat -c %s $f)"; done), launcher: $(($(stat -c %s "$out") - $(stat -c %s fj.zst)))"

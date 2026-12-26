@@ -100,7 +100,13 @@ jobs:
           ! otool -L .small/bin/fjerb | tail -n +2 | grep -v '^[[:space:]]*\(/usr/lib/\|/System/\)'
           mkdir out && cp .small/bin/fjerb out/ && shasum -a 256 out/*
       # an artifact forgets that a file can be executed, tar doesn't
-      - run: tar -C out -cJf fjerb.tar.xz fjerb && ls -l fjerb.tar.xz
+      # xz has a filter for the code of each processor, as tools/pack/filter.h. What macOS's own tar takes out has to be the program again, compressed on the disk
+      - name: Pack
+        run: |
+          case "$(uname -m)" in arm64) how="--arm64 --lzma2=preset=9e,lc=2,lp=2";; *) how="--x86 --lzma2=preset=9e,lc=4";; esac
+          tar -C out -cf - fjerb | xz -T1 $how > fjerb.tar.xz && ls -l fjerb.tar.xz
+          mkdir there && /usr/bin/tar --hfsCompression -xf fjerb.tar.xz -C there && cmp out/fjerb there/fjerb && codesign -v there/fjerb && there/fjerb version
+          stat -f %Sf there/fjerb | grep compressed && du -k out/fjerb there/fjerb
       - uses: actions/upload-artifact@v7
         with: { name: "fjerb-${{ matrix.name }}", path: fjerb.tar.xz, if-no-files-found: error }
 
