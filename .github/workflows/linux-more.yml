@@ -46,7 +46,8 @@ jobs:
         run: |
           docker run --rm -v "$PWD:$PWD" -w "$PWD" "$GERBIL" tools/compile.sh c
           mkdir program && cp .c/c/* program
-      - run: cat program/*-options && grep -h '^ *#include "' program/*.c | sort | uniq -c
+      - name: Is it right for 32 bits?
+        run: cat program/*-options && python3 tools/cross/narrow.py program/fjerb.c
       - uses: actions/upload-artifact@v7
         with: { name: c, path: "program\ngambit-c.tar.gz", if-no-files-found: error }
 

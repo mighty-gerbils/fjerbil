@@ -37,7 +37,7 @@
   (find-certificates!)
   (let* ((context (tls-context url)) (r (with-catch (lambda (e) (raise (make-Fail (str "error sending request for url (" url (if (index-of url "?") "" "?") ")") (list "client error (Connect)" (short-error e)) 'network)))
             (lambda () (http-request (as-url url) method: method headers: (append headers (if (and (= 0 (u8vector-length body)) (member method '("POST" "PUT" "PATCH"))) '(("Content-Length" . "0")) [])) body: body follow-redirects: #f redirect-history: [] max-redirects: 10 ssl-context: context)))))
-    (let ((status (Request-status r)) (h (Request-headers r)) (body (with-catch (lambda (e) '#u8()) (lambda () (Request-content r)))))
+    (let ((status (Request-status r)) (h (Request-headers r)) (body (with-catch (lambda (e) (if (heap-overflow-exception? e) (raise (make-Fail (str "error decoding response body for url (" url ")") (list "too big for this machine's memory") 'network)) '#u8())) (lambda () (Request-content r)))))
       (Request-close r) (values status h body))))
 (def (short-error e) (let (t (with-catch (lambda (_) "?") (lambda () (call-with-output-string (lambda (p) (display-exception e p)))))) (let (l (keep (lambda (x) (not (blank? (trim x)))) (split t #\newline))) (if (null? l) "?" (let* ((s (trim (car l))) (i (index-of s "]: "))) (if i (from s (+ i 3)) s))))))
 (def (header h name) (let (p (pick (lambda (p) (string-ci=? (car p) name)) h)) (and p (cdr p))))
