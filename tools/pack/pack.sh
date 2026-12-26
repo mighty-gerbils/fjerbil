@@ -4,8 +4,14 @@
 set -e
 in=$1; out=$2; here=$(dirname "$0"); work=$(mktemp -d); cd "$work"
 gcc -O2 "$here/filter.c" -o filter
-code=$(readelf -SW "$in" | awk '{ sub(/^ *\[ *[0-9]+\] */, "") } $1 == ".text" { print $4, $5 }'); code="$((0x${code% *})) $((0x${code#* }))"   # where it is in the file, and its size
-original=$in; ./filter "$in" whole $code; in=$PWD/whole   # to find the cuts; then each part by itself
+# Where in the file the code is and the data (from .rodata to the end of .data), and the addresses of the whole program: each a start and a size
+places=$( (readelf -SW "$in"; readelf -lW "$in") | awk '
+  function n(x,  i, v) { v = 0; x = tolower(x); sub(/^0x/, "", x); for (i = 1; i <= length(x); i++) v = v * 16 + index("0123456789abcdef", substr(x, i, 1)) - 1; return v }
+  { sub(/^ *\[ *[0-9]+\] */, "") }
+  $1 == ".text" { code = n($4); size = n($5) } $1 == ".rodata" { data = n($4) } $1 == ".data" { end = n($4) + n($5) }
+  $1 == "LOAD" { if (!base) base = n($3); last = n($3) + n($6) }
+  END { printf "%d %d %d %d %d %d", code, size, data, end - data, base, last - base }')
+original=$in; ./filter "$in" whole $places; in=$PWD/whole   # to find the cuts; then each part by itself
 size=$(stat -c %s "$in"); jobs=$(nproc); [ "$jobs" -le 6 ] || jobs=6
 packed() { zstd -q --ultra -22 | wc -c; }
 i=0; for p in $(seq 6 36); do
@@ -22,14 +28,14 @@ cuts=$(cat try.* | sort -n | awk -v size="$size" '
       cost = sum[a] + sum[b] + sum[c] - 3 * least + 1500 * max(max(ms(0, a), ms(a, b)), max(ms(b, c), ms(c, n + 1)))
       if (best < 0 || cost < best) { best = cost; found = at[a] " " at[b] " " at[c] } }
     print found }')
-./filter "$original" parts $code $cuts; in=$PWD/parts
+./filter "$original" parts $places $cuts; in=$PWD/parts
 from=0; k=0; for to in $cuts $size; do
   tail -c +$((from + 1)) "$in" | head -c $((to - from)) > "part.$k"; zstd -q --ultra -22 "part.$k" -o "part.$k.zst" &
   from=$to; k=$((k + 1))
 done; wait
 cat part.0.zst part.1.zst part.2.zst part.3.zst > fj.zst; cat part.0 part.1 part.2 part.3 | cmp - "$in"; zstd -dqc fj.zst | cmp - "$in"
 cp "$here/stub.c" "$here/filter.h" "$here/packed.S" .; l=/zstd/lib
-options="-DCODE=${code% *} -DCODE_SIZE=${code#* } -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables \
+options="-DPLACES=$(echo $places | tr " " ,) -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -fno-unwind-tables \
   -I$l -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -DZSTD_STRIP_ERROR_STRINGS=1 -DHUF_FORCE_DECOMPRESS_X1 -DZSTD_FORCE_DECOMPRESS_SEQUENCES_SHORT"
 gcc -Os $options -c stub.c $l/common/entropy_common.c $l/common/error_private.c $l/common/fse_decompress.c $l/common/xxhash.c $l/common/zstd_common.c $l/decompress/zstd_d*ct.c $l/decompress/zstd_decompress.c
 gcc -O2 $options -c $l/decompress/zstd_decompress_block.c $l/decompress/huf_decompress.c $l/decompress/huf_decompress_amd64.S packed.S   # most of the time is spent here
