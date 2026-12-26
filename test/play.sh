@@ -19,7 +19,7 @@ a,b=cut('.out/play-real.txt'),cut('.out/play-ours.txt'); shown=0
 pairs=[(f,x,y) for f in a for x,y in zip(a[f],b.get(f,[]))]; n=len(pairs); pairs=[p for p in pairs if p[1]!=p[2]]; bad=len(pairs)
 isnew=lambda p: p[1].split("\n")[0] not in known
 new=[f'{p[0]} {p[1].split(chr(10))[0]}' for p in pairs if isnew(p)]
-for f,x,y in sorted(pairs,key=lambda p: not isnew(p))[:int(os.environ.get('SHOW','12'))]:   # what isn't known comes first
+for f,x,y in sorted(pairs,key=isnew)[-int(os.environ.get('SHOW','12')):]:   # what isn't known comes last: test/everywhere.sh shows the end
     shown+=1; d=list(difflib.unified_diff(x.split('\n'),y.split('\n'),'real','ours',lineterm='',n=2)); print(f'--- {f}'); print('\n'.join(l[:220] for l in d[2:][:24]))
     if x.split('\n')[0] not in '\n'.join(d): print('  in '+x.split('\n')[0])
 if bad>shown: print(f'{bad-shown} more that differ: SHOW=99 shows them')

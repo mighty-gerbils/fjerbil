@@ -36,7 +36,7 @@ LEVEL = Warn
 ROOT_PATH = $1/log
 C
 }
-a=$top/a b=$top/b; config "$a" 3117 3127
+echo "$top" > .out/server.top; a=$top/a b=$top/b; config "$a" 3117 3127
 f "$a" migrate >"$top/migrate.log" 2>&1 || { tail -20 "$top/migrate.log"; exit 1; }
 : > .out/tokens
 for u in drew ann bob; do

@@ -90,4 +90,27 @@ Q = f'drew/{R}q'; api('POST', '/user/repos', {'name': f'{R}q', 'auto_init': True
 for k in range(1, 5): api('POST', f'/repos/{Q}/contents/f{k}', {'content': 'eA==', 'message': 'm', 'branch': 'main', 'new_branch': f'b{k}'}); api('POST', f'/repos/{Q}/pulls', {'title': f'P{k}', 'head': f'b{k}', 'base': 'main'})
 for k in range(1, 5): ok(f'merge {k} at once', subprocess.run([OURS, 'pr', 'merge', f'{Q}#{k}', '--method', 'squash'], cwd=home, capture_output=True, text=True, env=ENV), out=None)
 t = time.time(); r = subprocess.run([OURS, 'pr', 'merge', f'{Q}#1'], cwd=home, capture_output=True, text=True, env=ENV); true('merged already: says so at once', r.returncode == 1 and time.time() - t < 3, r)
+# right after a push the server may not know the branch yet, and says 404: a server between that and us says so twice
+import http.server, threading, urllib.error
+late = {'left': 2, 'asked': 0}; PORT = 3131
+class Late(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        b = self.rfile.read(int(self.headers.get('Content-Length') or 0)) or None; made = self.command == 'POST' and self.path.endswith('/pulls'); late['asked'] += made
+        if made and late['left'] > 0: late['left'] -= 1; code, h, t = 404, 'application/json', b'{"message":"The target couldn\'t be found."}'
+        else:
+            q = urllib.request.Request(H + self.path, b, {k: v for k, v in self.headers.items() if k.lower() not in ('host', 'connection', 'accept-encoding', 'content-length')}, method=self.command)
+            try: r = urllib.request.urlopen(q)
+            except urllib.error.HTTPError as e: r = e
+            code, h, t = r.status, r.headers.get('Content-Type', ''), r.read()
+            if 'json' in h: t = t.replace(b'localhost:3118', b'localhost:%d' % PORT)
+        self.send_response(code); self.send_header('Content-Type', h); self.send_header('Content-Length', str(len(t))); self.end_headers(); self.wfile.write(t)
+    do_POST = do_PATCH = do_GET
+between = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Late); threading.Thread(target=between.serve_forever, daemon=True).start()
+k = json.load(open(f'{home}/{KEYS}/keys.json')); k['hosts'][f'localhost:{PORT}'] = {'type': 'Application', 'token': tokens['drew']}; json.dump(k, open(f'{home}/{KEYS}/keys.json', 'w'))
+git('clone', '-q', f'{auth("drew")}/{D}', 'late', cwd='.'); git('checkout', '-qb', 'late', cwd='late'); commit('late.txt', 'l', 'Late', cwd='late'); git('push', '-qu', 'origin', 'late', cwd='late')
+git('remote', 'set-url', 'origin', f'http://localhost:{PORT}/{D}', cwd='late'); r = run('pr', 'create', 'Late', '--body', 'b', cwd='late')
+ok('a branch that the server does not know yet', r, out=None); true('asked again', late['asked'] == 3 and 'Late' in r.stdout, str(late))
+late.update(left=99, asked=0); t = time.time(); ok('one that is nowhere', run('pr', 'create', 'No', '--body', 'b', '--head', 'nowhere', cwd='late'), 1, err='not found'); true('at once', late['asked'] == 1 and time.time() - t < 4, str(late))
+
 print(f'prs: {n - bad} of {n} right'); sys.exit(bool(bad))
