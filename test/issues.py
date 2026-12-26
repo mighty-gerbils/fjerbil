@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """issues.py OURS: what `fjerb issue` has and fj hasn't, on the test server at localhost:3118."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, urllib.request
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); D = f'drew/is{K}'; n = bad = 0
-tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli')
-json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}')
+json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 def run(*a, say=''): return subprocess.run([OURS, 'issue', *a], cwd=home, input=say, capture_output=True, text=True, timeout=40, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H})
 def ok(what, r, status=0, out='', err=''):   # out: all of it, err: a part; None: whatever
     global n, bad

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """reviews.py OURS: `fjerb pr review` approve, request-changes, comment, dismiss, undismiss, unrequest and delete, on the test server at localhost:3118. The pull request is drew's, ann and bob review it."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, base64, urllib.request
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; R = f'rev{int(time.time())}'; D = f'drew/{R}'; P = D + '#1'; n = bad = 0
 tokens = dict(l.split() for l in open('.out/tokens')); homes = {}
 for u, t in tokens.items():
-    homes[u] = tempfile.mkdtemp(); os.makedirs(f'{homes[u]}/.local/share/forgejo-cli')
-    json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{homes[u]}/.local/share/forgejo-cli/keys.json', 'w'))
+    homes[u] = tempfile.mkdtemp(); os.makedirs(f'{homes[u]}/{KEYS}')
+    json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{homes[u]}/{KEYS}/keys.json', 'w'))
 def run(u, *a, inp='', env={}): return subprocess.run([OURS, *a], cwd=homes[u], input=inp, capture_output=True, text=True, timeout=30, env={'HOME': homes[u], 'PATH': os.environ['PATH'], 'FJ_FALLBACK_HOST': H, **env})
 def review(u, *a, **k): return run(u, 'pr', 'review', P, *a, **k)
 def ok(what, r, status=0, out='', err=''):   # out: all of it; err: a part

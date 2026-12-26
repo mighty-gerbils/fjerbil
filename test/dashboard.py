@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """dashboard.py OURS: `fjerb dashboard` on the test server at localhost:3118, as a new user with repositories of their own and work in drew's."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, base64, urllib.request
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); U = f'dash{K}'; A, B = f'drew/da{K}', f'{U}/own'; n = bad = 0
-drew = 'token ' + dict(l.split() for l in open('.out/tokens'))['drew']; home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli')
+drew = 'token ' + dict(l.split() for l in open('.out/tokens'))['drew']; home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}')
 def api(m, p, b=None, who=drew):
     q = urllib.request.Request(H + '/api/v1' + p, json.dumps(b).encode() if b is not None else None, {'Content-Type': 'application/json', 'Authorization': who}, method=m); t = urllib.request.urlopen(q).read()
     return json.loads(t) if t else None
 api('POST', '/admin/users', {'username': U, 'email': f'{U}@example.com', 'password': 'password1', 'must_change_password': False})
 token = api('POST', f'/users/{U}/tokens', {'name': 't', 'scopes': ['all']}, 'Basic ' + base64.b64encode(f'{U}:password1'.encode()).decode())['sha1']; me = 'token ' + token
-json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 def run(*a): return subprocess.run([OURS, 'dashboard', *a], cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H})
 def true(what, x, more=''):
     global n, bad
@@ -48,7 +49,7 @@ r = run('--owner', 'nobodyatall'); true('no such owner', r.returncode in (0, 1) 
 for i in range(22): api('POST', f'/repos/{A}/issues', {'title': f'More {i}', 'assignees': [U]})
 until(lambda: len(S(type='issues', assigned='true', limit=50)) == 23); r = run(); true('more', '… and 3 more' in r.stdout, r)
 # a token that may not do everything
-def narrow(*scopes): t = api('POST', f'/users/{U}/tokens', {'name': '-'.join(scopes).replace(':', '_'), 'scopes': scopes}, 'Basic ' + base64.b64encode(f'{U}:password1'.encode()).decode())['sha1']; json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+def narrow(*scopes): t = api('POST', f'/users/{U}/tokens', {'name': '-'.join(scopes).replace(':', '_'), 'scopes': scopes}, 'Basic ' + base64.b64encode(f'{U}:password1'.encode()).decode())['sha1']; json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 narrow('read:issue', 'read:repository', 'read:user'); r = run(); true('without notifications', r.returncode == 0 and 'Your pull requests' in r.stdout and 'notification' not in r.stdout and r.stderr.startswith('Left out: access denied: ') and '[read:notification]' in r.stderr and r.stderr.count('\n') == 1, r)
 r = run('--json'); x = json.loads(r.stdout); true('left out of --json', 'notifications' not in x and len(x['pull_requests']) == 2 and 'Left out' in r.stderr, x.keys())
 r = subprocess.run([OURS, 'notifications', 'count'], cwd=home, capture_output=True, text=True, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H}); true('notifications says why', r.returncode == 1 and '[read:notification]' in r.stderr, r)

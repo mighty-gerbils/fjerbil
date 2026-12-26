@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """repos.py OURS: `fjerb branch`, and what `fjerb repo` and `fjerb tag` have and fj hasn't, on the test server at localhost:3118."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, urllib.request, urllib.error, base64
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); O = f'ro{K}'; D = f'{O}/one'; n = bad = 0
 tokens = dict(l.split() for l in open('.out/tokens')); homes = {}
 for u in ('drew', 'ann', 'bob'):
-    homes[u] = tempfile.mkdtemp(); os.makedirs(f'{homes[u]}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens[u]}}}, open(f'{homes[u]}/.local/share/forgejo-cli/keys.json', 'w'))
+    homes[u] = tempfile.mkdtemp(); os.makedirs(f'{homes[u]}/{KEYS}'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens[u]}}}, open(f'{homes[u]}/{KEYS}/keys.json', 'w'))
 def run(*a, say='', u='drew'): return subprocess.run([OURS, *a], cwd=homes[u], input=say, capture_output=True, text=True, timeout=40, env={'HOME': homes[u], 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H})
 def R(*a, d=None, **k): return run(*a, '-r', d or D, **k)
 def ok(what, r, status=0, out='', err=''):   # out: all of it, err: a part; None: whatever

@@ -82,6 +82,7 @@ def main(args):
     if blank: sys.exit('no help for:\n' + '\n'.join(blank))
     old = open(PAGE).read()
     new = re.sub(r'(<!-- commands[^\n]*-->\n).*?(<!-- end -->)', lambda m: f'{m[1]}\n{body}\n\n{m[2]}', old, flags=re.S)
+    if '--check-page' in args: sys.exit(0 if new == old else f'{PAGE} is out of date: run tools/manual.py {args[-1]}')   # without pandoc
     version = subprocess.run([args[-1], 'version'], capture_output=True, text=True, check=True).stdout.strip()
     man = subprocess.run(['pandoc', '-f', 'markdown-smart', '-t', 'man', '-s', '--shift-heading-level-by=-1', '-M', 'title=FJERB', '-M', 'section=1', '-M', 'header=Forgejo from the command line', '-M', f'footer={version}'], input=re.sub(r'^# fjerb\n', '', new), capture_output=True, text=True, check=True).stdout
     man = re.sub(r'^\.\\" Automatically generated.*\n', '.\\\\" Made from fjerb.1.md by tools/manual.py\n', man, flags=re.M)

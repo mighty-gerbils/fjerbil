@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """tasks.py OURS: `fj actions tasks` of the real fj and ours on made-up answers (a server here plays the forge), in English, German and Chinese, with and without a terminal."""
+from where import on_tty
 import sys, os, json, threading, subprocess, tempfile, http.server, datetime as D
 now = D.datetime.now(D.timezone.utc).replace(microsecond=0)
 def at(**k): return (now - D.timedelta(**k)).isoformat().replace('+00:00', 'Z')
@@ -16,7 +17,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 3137), H); threading.Thread(
 def run(fj, args, lang, tty, tz):
     env = {'HOME': tempfile.gettempdir(), 'PATH': os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'FJ_FALLBACK_HOST': 'http://127.0.0.1:3137', 'TZ': tz}
     cmd = [fj, *args]
-    if tty: cmd = ['script', '-qec', ' '.join(cmd), '/dev/null']
+    if tty: cmd = on_tty(cmd)
     r = subprocess.run(cmd, env=env, cwd=tempfile.gettempdir(), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20); return r.stdout + r.stderr + f'[{r.returncode}]'
 bad = n = 0
 for args in (['actions', 'tasks', '-r', 'x/y'], ['actions', 'tasks', '-r', 'x/y', '--page', '2'], ['actions', 'tasks', '-r', 'x/empty']):

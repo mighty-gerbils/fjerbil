@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """prs.py OURS: what `fjerb pr` has and fj hasn't: create --push and --update, checkout --track, update, reopen, merge --auto and --head-commit, overview; on the test server at localhost:3118. git makes the commits, ours has none in its PATH."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, base64, urllib.request, pty, select
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; R = f'prs{int(time.time())}'; D = f'drew/{R}'; n = bad = 0
-tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli')
-json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}')
+json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 ENV = {'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H}; auth = lambda u: H.replace('//', f'//{u}:{tokens[u]}@')
 def run(*a, cwd='p'): return subprocess.run([OURS, *a], cwd=f'{home}/{cwd}', stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40, env=ENV)
 def git(*a, cwd='p'): return subprocess.run(['git', '-c', 'user.name=d', '-c', 'user.email=d@example.com', *a], cwd=f'{home}/{cwd}', check=True, capture_output=True, text=True, env={**ENV, 'PATH': os.environ['PATH']}).stdout.strip()

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """setup.py OURS: settings, the environment, several accounts, signing in without a browser, git's passwords, client certificates and a forge below a path. On the test server at localhost:3118 and with made-up ones."""
+from where import KEYS
 import sys, os, json, termios, re, base64, shutil, socket, ssl, stat, subprocess, tempfile, threading, time, urllib.request, urllib.error, urllib.parse, http.server, pty, select
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; L = 'localhost:3118'; K = int(time.time()); n = bad = 0
 tokens = dict(l.split() for l in open('.out/tokens')); top = tempfile.mkdtemp(prefix='fj-setup-'); os.symlink(OURS, f'{top}/fjerb'); count = 0
 def home(keys=None, repo=None):   # a new HOME, signed in with these, and a repository p with this remote
     global count
-    count += 1; h = f'{top}/h{count}'; os.makedirs(f'{h}/.local/share/forgejo-cli'); os.makedirs(f'{h}/p')
-    json.dump({'hosts': {k: {'type': 'Application', 'token': t} for k, t in (keys or {}).items()}, 'aliases': {}, 'default_ssh': []}, open(f'{h}/.local/share/forgejo-cli/keys.json', 'w'))
+    count += 1; h = f'{top}/h{count}'; os.makedirs(f'{h}/{KEYS}'); os.makedirs(f'{h}/p')
+    json.dump({'hosts': {k: {'type': 'Application', 'token': t} for k, t in (keys or {}).items()}, 'aliases': {}, 'default_ssh': []}, open(f'{h}/{KEYS}/keys.json', 'w'))
     if repo: subprocess.run(['git', 'init', '-q', f'{h}/p'], check=True, env={'PATH': '/bin:/usr/bin', 'HOME': h}); subprocess.run(['git', '-C', f'{h}/p', 'remote', 'add', 'origin', repo], check=True, env={'PATH': '/bin:/usr/bin', 'HOME': h})
     return h
 def run(h, *a, say='', at='p', **env): return subprocess.run([OURS, *a], cwd=f'{h}/{at}', input=say, capture_output=True, text=True, timeout=40, env={'HOME': h, 'PATH': f'{top}:/bin:/usr/bin', **env})
@@ -21,7 +22,7 @@ def true(what, x, more=''):
 def api(m, p, b=None, u='drew'):
     t = urllib.request.urlopen(urllib.request.Request(H + '/api/v1' + p, json.dumps(b).encode() if b is not None else None, {'Content-Type': 'application/json', 'Authorization': u if ' ' in u else 'token ' + tokens[u]}, method=m)).read()
     return json.loads(t) if t.strip() else None
-keys = lambda h: json.load(open(f'{h}/.local/share/forgejo-cli/keys.json'))['hosts']
+keys = lambda h: json.load(open(f'{h}/{KEYS}/keys.json'))['hosts']
 who = lambda name: f'currently signed into {name}@{L}\n'
 # a made-up server that says what it was asked; below /forge it's the test server
 asked = []; valid = set()
@@ -52,7 +53,7 @@ M = serve(); J = 'http://' + M
 
 # ---- a sign-in that ran out is renewed once, however many of us need it, and no other server's is lost
 M2 = serve(); old = [2020, 1, 0, 0, 0, 0, 0, 0, 0]; valid |= {'one', 'two'}; h = home(); os.makedirs(f'{h}/.config/forgejo-cli'); open(f'{h}/.config/forgejo-cli/client_ids', 'w').write(f'{M} x\n{M2} y\n')
-json.dump({'hosts': {m: {'type': 'OAuth', 'token': 'a' + r, 'refresh_token': r, 'expires_at': old} for m, r in ((M, 'one'), (M2, 'two'))}}, open(f'{h}/.local/share/forgejo-cli/keys.json', 'w'))
+json.dump({'hosts': {m: {'type': 'OAuth', 'token': 'a' + r, 'refresh_token': r, 'expires_at': old} for m, r in ((M, 'one'), (M2, 'two'))}}, open(f'{h}/{KEYS}/keys.json', 'w'))
 ps = [subprocess.Popen([OURS, 'whoami', '-H', f'http://{m}'], cwd=h, env={'HOME': h, 'PATH': '/nothing'}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for m in (M, M2) * 4]; rs = [(p.communicate(timeout=40), p.returncode) for p in ps]
 true('all signed in', all(c == 0 and 'somebody' in o for (o, _), c in rs), rs); true('renewed once each', sum(q[1].endswith('/access_token') for q in asked) == 2, asked); x = keys(h); true('both are kept', {x[M]['refresh_token'], x[M2]['refresh_token']} == valid, (x, valid)); asked.clear()
 
@@ -77,12 +78,12 @@ h = home({}, f'{H}/drew/one.git'); open(f'{h}/p/.git/config', 'a').write(f'[fjer
 
 # ---- accounts
 h = home({L: tokens['drew']}); E = dict(FJERB_HOST=H); A = lambda *a, **k: run(h, 'auth', *a, **{**E, **k}); ok('one', A('accounts'), out=f'* drew ({L})\n'); ok('as in fj', A('add-token', 'x'), 0, err='already'); ok('add', A('add-token', tokens['ann'], '--add'), out=f'ann is in use at {L} now\ndrew stays signed in. `fjerb auth switch drew` goes back\n'); ok('is ann', run(h, 'whoami', **E), out=who('ann')); ok('both', A('accounts'), out=f'* ann ({L})\n  drew ({L})\n'); x = json.loads(A('accounts', '--json').stdout); true('--json', x[0] == {'host': L, 'name': 'ann', 'in_use': True} and x[1]['in_use'] is False, x)
-true('private', stat.S_IMODE(os.stat(f'{h}/.local/share/forgejo-cli/accounts.json').st_mode) == 0o600); true("fj's file has one", list(keys(h)[L]) == ['type', 'token'] and keys(h)[L]['token'] == tokens['ann'])
+true('private', stat.S_IMODE(os.stat(f'{h}/{KEYS}/accounts.json').st_mode) == 0o600); true("fj's file has one", list(keys(h)[L]) == ['type', 'token'] and keys(h)[L]['token'] == tokens['ann'])
 ok('switch', A('switch'), out=f'drew is in use at {L} now\n'); ok('is drew', run(h, 'whoami', **E), out=who('drew')); ok('to whom it is', A('switch', 'drew'), out=f'drew is in use at {L} now\n'); ok('for once', run(h, 'whoami', FJERB_ACCOUNT='ANN', **E), out=who('ann')); ok('unknown', run(h, 'whoami', FJERB_ACCOUNT='bob', **E), 1, err="aren't signed in as bob"); ok('unknown to switch', A('switch', 'bob'), 1, err="aren't signed in as bob")
 ok('third', A('add-token', tokens['bob'], '--add'), out=None); ok('which', A('switch'), 1, err='Which one? ann, drew'); ok('the same again', A('add-token', tokens['bob'], '--add'), out=f'bob is in use at {L} now\n'); ok('bad token', A('add-token', 'nonsense', '--add'), 1, err=''); ok('three', A('accounts'), out=f'* bob ({L})\n  ann ({L})\n  drew ({L})\n')
 subprocess.run(['git', 'init', '-q', f'{h}/p'], env={'PATH': '/bin:/usr/bin', 'HOME': h}); ok('for a repository', run(h, 'config', 'set', 'account', 'ann')); ok('ann here', run(h, 'whoami', **E), out=who('ann')); ok('bob elsewhere', run(h, 'whoami', at='.', **E), out=who('bob')); ok('unset', run(h, 'config', 'unset', 'account'))
-json.dump({'hosts': {L: {'type': 'Application', 'token': tokens['ann']}}}, open(f'{h}/.local/share/forgejo-cli/keys.json', 'w')); r = A('accounts'); true('fj signed in as somebody else', r.stdout.startswith(f'* ann ({L})\n'), r)
-A('switch', 'drew'); ok('sign one out', A('logout', L, '--account', 'ann'), out=f'Signed ann out of {L}\n'); ok('drew stays', A('accounts'), out=f'* drew ({L})\n'); A('add-token', tokens['ann'], '--add'); ok('the one in use', A('logout', L, '-a', 'ann'), out=f'Signed ann out of {L}\ndrew is in use at {L} now\n'); ok('nobody', A('logout', L, '-a', 'bob'), 1, err="aren't signed in as bob"); A('add-token', tokens['ann'], '--add'); ok('all out', A('logout', L), out=None); true('nothing is left', keys(h) == {} and tokens['drew'] not in open(f'{h}/.local/share/forgejo-cli/accounts.json').read()); ok('none', A('accounts'), err='No logins')
+json.dump({'hosts': {L: {'type': 'Application', 'token': tokens['ann']}}}, open(f'{h}/{KEYS}/keys.json', 'w')); r = A('accounts'); true('fj signed in as somebody else', r.stdout.startswith(f'* ann ({L})\n'), r)
+A('switch', 'drew'); ok('sign one out', A('logout', L, '--account', 'ann'), out=f'Signed ann out of {L}\n'); ok('drew stays', A('accounts'), out=f'* drew ({L})\n'); A('add-token', tokens['ann'], '--add'); ok('the one in use', A('logout', L, '-a', 'ann'), out=f'Signed ann out of {L}\ndrew is in use at {L} now\n'); ok('nobody', A('logout', L, '-a', 'bob'), 1, err="aren't signed in as bob"); A('add-token', tokens['ann'], '--add'); ok('all out', A('logout', L), out=None); true('nothing is left', keys(h) == {} and tokens['drew'] not in open(f'{h}/{KEYS}/accounts.json').read()); ok('none', A('accounts'), err='No logins')
 
 # ---- a token for a password
 h = home(); r = A('create-token', 'ann', '--password-stdin', '-n', f't{K}', '-s', 'read:user', '-s', 'read:repository', say='password1\n'); ok('create-token', r, out=f'Made the access token t{K}\nSigned in at {L}\n'); ok('is ann', run(h, 'whoami', **E), out=who('ann')); x = [t for t in api('GET', '/users/ann/tokens', u='Basic ' + base64.b64encode(b'ann:password1').decode()) if t['name'] == f't{K}']; true('its scopes', sorted(x[0]['scopes']) == ['read:repository', 'read:user'], x)

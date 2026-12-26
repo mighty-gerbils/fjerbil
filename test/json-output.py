@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """json-output.py OURS: --json of every command that has it, on the test server (localhost:3118): standard output is JSON and nothing else, and of the right kind. No command of cli-spec.scm may be left out."""
+from where import KEYS
 import sys, os, re, json, base64, urllib.request, subprocess, tempfile, time, concurrent.futures as cf
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; home = tempfile.mkdtemp(); R = f'json{int(time.time())}'; O = 'org' + R
 token = dict(l.split() for l in open('.out/tokens'))['drew']
-os.makedirs(f'{home}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+os.makedirs(f'{home}/{KEYS}'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 seen, bad, n = set(), 0, 0
 def run(line, inp=''):
     return subprocess.run([OURS, *(a.replace('{R}', R).replace('{O}', O) for a in line.split(' '))], cwd=home, input=inp, capture_output=True, text=True, timeout=30,

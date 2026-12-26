@@ -95,37 +95,30 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: "fjerb-${{ matrix.name }}", path: fjerb.tar.xz, if-no-files-found: error }
 
-  # On machines that never saw Gerbil or our OpenSSL
-  test:
-    needs: [linux, macos]
-    if: ${{ !cancelled() }}
+  # Linux doesn't wait for the Macs
+  test-linux:
+    needs: linux
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: linux-x86_64, os: ubuntu-24.04 }
           - { name: linux-arm64, os: ubuntu-24.04-arm }
+    name: ${{ matrix.name }}
+    uses: ./.github/workflows/test.yml
+    with: { name: "${{ matrix.name }}", os: "${{ matrix.os }}" }
+
+  test-macos:
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - { name: macos-arm64, os: macos-15 }
           - { name: macos-x86_64, os: macos-15-intel }
-    name: test ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with: { name: "fjerb-${{ matrix.name }}", path: got }
-      - run: |
-          cd got; [ ! -f fjerb.tar.xz ] || tar xJf fjerb.tar.xz
-          chmod +x fjerb; ls -l; ./fjerb version --verbose
-      - name: A server with a certificate
-        run: got/fjerb repo view git.cons.io/mighty-gerbils/fjerbil
-      - name: Every page of help
-        run: python3 tools/manual.py --names "$PWD/got/fjerb" > names && wc -l names && [ -z "$(grep -v '^$' tools/fj-0.7.0.txt | sort | comm -23 - <(sort names))" ]
-        shell: bash
-        env: { LC_ALL: C }
-      - run: python3 test/headers.py "$PWD/got/fjerb"
-      - run: python3 test/api.py "$PWD/got/fjerb"
-      - run: python3 test/web-page.py "$PWD/got/fjerb"
+    name: ${{ matrix.name }}
+    uses: ./.github/workflows/test.yml
+    with: { name: "${{ matrix.name }}", os: "${{ matrix.os }}" }
 
   # The Linux program is what Windows runs, in WSL2
   windows:

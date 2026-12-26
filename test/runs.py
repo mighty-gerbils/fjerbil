@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """runs.py OURS: `fjerb actions runs` and `artifacts` on the test server at localhost:3118, with a real runner (tools/runner.sh, started before)."""
+from where import KEYS
 import sys, os, json, base64, subprocess, tempfile, time, zipfile, re
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; home = tempfile.mkdtemp(); R = f'runs{int(time.time())}'; D = f'drew/{R}'
-token = dict(l.split() for l in open('.out/tokens'))['drew']; os.makedirs(f'{home}/.local/share/forgejo-cli')
-json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+token = dict(l.split() for l in open('.out/tokens'))['drew']; os.makedirs(f'{home}/{KEYS}')
+json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 ENV = {'HOME': home, 'PATH': os.environ['PATH'], 'FJ_FALLBACK_HOST': H}; n = bad = 0
 def run(*a, cwd=home, env={}): return subprocess.run([OURS, *a], cwd=cwd, capture_output=True, text=True, timeout=60, env={**ENV, **env})
 def runs(*a, **k): return run('actions', 'runs', *a, *([] if 'cwd' in k else ['-r', D]), **k)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """api.py OURS: `fjerb api` against a made-up server: what is sent, what comes out, pages, errors, and that no token goes to another host."""
+from where import KEYS, on_tty
 import sys, os, json, threading, subprocess, tempfile, http.server
 A, B = 'http://127.0.0.1:3137', 'http://127.0.0.1:3136'; got = []; OURS = os.path.abspath(sys.argv[1])
 odd = b'{"b":1.50, "a":[1,2],\n "t":"\xc3\xa9"}'; RAW = bytes(range(256))
@@ -26,7 +27,7 @@ class S(http.server.BaseHTTPRequestHandler):
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = any
     def log_message(s, *a): pass
 for port in (3137, 3136): threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', port), S).serve_forever, daemon=True).start()
-home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli'); json.dump({'hosts': {'127.0.0.1:3137': {'type': 'Application', 'token': 'SECRET'}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}'); json.dump({'hosts': {'127.0.0.1:3137': {'type': 'Application', 'token': 'SECRET'}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 def run(*args, inp=b'', lang=None):
     got.clear(); return subprocess.run([OURS, 'api', *args], cwd=home, input=inp, capture_output=True, timeout=20, env={'HOME': home, 'PATH': os.environ['PATH'], 'FJ_FALLBACK_HOST': A, **({'LANG': lang} if lang else {})})
 n = bad = 0
@@ -67,5 +68,5 @@ r = run('/x', '-a', '-f', 'a=1', '-X', 'POST'); ok('all is for get', r.returncod
 r = run(f'{B}/api/v1/x', '-H', A); ok('another host', r.returncode == 1 and not got, r)
 r = run(f'{B}/api/v1/x'); ok('whole address', got[0][0] == 3136 and got[0][4]['Authorization'] is None, r)
 r = run(f'{A}/user/settings'); ok('not the api', r.returncode == 1 and not got, r)
-r = subprocess.run(['script', '-qec', f'{OURS} api /x', '/dev/null'], cwd=home, capture_output=True, text=True, env={'HOME': home, 'PATH': os.environ['PATH'], 'FJ_FALLBACK_HOST': A, 'TERM': 'xterm'}); ok('terminal', '\n  "a": [' in r.stdout, r)
+r = subprocess.run(on_tty([OURS, 'api', '/x']), cwd=home, capture_output=True, text=True, env={'HOME': home, 'PATH': os.environ['PATH'], 'FJ_FALLBACK_HOST': A, 'TERM': 'xterm'}); ok('terminal', '\n  "a": [' in r.stdout, r)
 print(f'api: {n - bad} of {n} right'); sys.exit(bool(bad))

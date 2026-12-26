@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """web-page.py OURS: `fj release asset download` when the server (a made-up one) sends the file, or a page instead of it. What is saved and said is the real fj's, and ours warns when it should."""
+from where import on_tty
 import sys, os, json, threading, subprocess, tempfile, http.server
 P = b'<!doctype html><title>Making sure you are not a bot!</title>'; HTML = 'text/html; charset=utf-8'
 # name: size and type that the API gives, what is sent and as what, whether to warn
@@ -21,7 +22,7 @@ class H(http.server.BaseHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 3137), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 def run(fj, name, lang, tty):   # its status, what it saved, said, and warned (a terminal has both together)
     d = tempfile.mkdtemp(); cmd = [fj, 'release', 'asset', 'download', 'v1', name, '-r', 'x/y']
-    if tty: cmd = ['script', '-qec', ' '.join(cmd), '/dev/null']
+    if tty: cmd = on_tty(cmd)
     r = subprocess.run(cmd, cwd=d, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
                        env={'HOME': d, 'PATH': os.environ['PATH'], 'LANG': lang, 'TERM': 'xterm-256color', 'FJ_FALLBACK_HOST': B})
     try: saved = open(f'{d}/{name}', 'rb').read()

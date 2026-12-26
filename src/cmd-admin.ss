@@ -4,7 +4,7 @@
 
 (def (sure! id . args) (unless (or (opt "yes") (apply confirm? id args)) (bail "not_confirmed")))
 (def (when-of x key)   ; Go's zero and Unix's mean never
-  (let (s (@s x key)) (if (or (blank? s) (string-prefix? "0001-" s) (string-prefix? "1970-01-01T00:00:00" s)) (T "admin-never") (T "notifications-at" 'at (parse-date s)))))
+  (let* ((s (@s x key)) (d (and (not (blank? s)) (parse-date s)))) (if (and d (> (epoch d) 0)) (T "notifications-at" 'at d) (T "admin-never"))))   ; in the server's time zone, so 1970 can be 1969
 (def (first-line s) (let-values (((a _) (cut s #\newline))) (strip-suffix a "\r")))
 (def (a-page api endpoint none show . args)   ; one page of 50, and how many there are
   (let-values (((l total) (apply hit/total api endpoint page: (opt "page") limit: 50 args)))

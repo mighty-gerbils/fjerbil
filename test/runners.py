@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """runners.py OURS: `fjerb actions runners`, variables and secrets with --org and --mine, and `repo checks`, on the test server at localhost:3118."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, urllib.request
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); O = f'ru{K}'; D = f'{O}/one'; n = bad = 0
-token = dict(l.split() for l in open('.out/tokens'))['drew']; home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+token = dict(l.split() for l in open('.out/tokens'))['drew']; home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 def run(*a): return subprocess.run([OURS, *a], cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H})
 def ok(what, r, status=0, out='', err=''):
     global n, bad

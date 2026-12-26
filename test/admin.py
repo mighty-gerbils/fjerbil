@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """admin.py OURS: `fjerb admin`, on the test server at localhost:3118."""
+from where import KEYS
 import sys, os, json, re, subprocess, tempfile, time, base64, urllib.request, urllib.error
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); U = f'ad{K}'; n = bad = 0
 tokens = dict(l.split() for l in open('.out/tokens')); homes = {}
 for u in ('drew', 'ann'):
-    homes[u] = tempfile.mkdtemp(); os.makedirs(f'{homes[u]}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens[u]}}}, open(f'{homes[u]}/.local/share/forgejo-cli/keys.json', 'w'))
+    homes[u] = tempfile.mkdtemp(); os.makedirs(f'{homes[u]}/{KEYS}'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens[u]}}}, open(f'{homes[u]}/{KEYS}/keys.json', 'w'))
 def run(*a, say='', u='drew'): return subprocess.run([OURS, 'admin', *a], cwd=homes[u], input=say, capture_output=True, text=True, timeout=40, env={'HOME': homes[u], 'PATH': '/bin:/usr/bin', 'FJ_FALLBACK_HOST': H})
 def ok(what, r, status=0, out='', err=''):
     global n, bad
@@ -54,4 +55,11 @@ class Made(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Made); threading.Thread(target=s.serve_forever, daemon=True).start()
 ok('folders', run('unadopted', 'list', 'drew/*', '-H', f'http://127.0.0.1:{s.server_port}'), out='drew/old\n'); true('the filter', asked and 'query=drew%2F' in asked[0], asked)
+# a server west of UTC: somebody who never signed in has a date in 1969
+class West(Made):
+    def do_GET(self):
+        l = [{'id': i, 'login': f'u{i}', 'email': 'e', 'active': True, 'last_login': d} for i, d in enumerate(['1969-12-31T17:00:00-07:00', '1970-01-01T01:00:00+01:00', '0001-01-01T00:00:00Z', '2026-12-25T17:00:00-07:00'])]
+        b = json.dumps(l).encode(); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.send_header('X-Total-Count', '4'); self.end_headers(); self.wfile.write(b)
+w = http.server.ThreadingHTTPServer(('127.0.0.1', 0), West); threading.Thread(target=w.serve_forever, daemon=True).start()
+r = run('users', 'list', '-H', f'http://127.0.0.1:{w.server_port}'); true('never, in another time zone', ['never' in l for l in r.stdout.splitlines()[:4]] == [True, True, True, False], r)
 print(f'admin: {n - bad} of {n} right'); sys.exit(bool(bad))

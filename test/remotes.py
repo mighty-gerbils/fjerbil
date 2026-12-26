@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """remotes.py OURS: which address is asked for a git remote that uses SSH on another port, with made-up servers."""
+from where import KEYS
 import sys, os, json, socket, subprocess, tempfile, threading
 OURS = os.path.abspath(sys.argv[1]); n = bad = 0; asked = []
 def listen(name):   # says who was asked; hangs up at once
@@ -11,8 +12,8 @@ def listen(name):   # says who was asked; hangs up at once
 web, ssh, other = listen('web'), listen('ssh'), listen('other')
 def check(what, remote, hosts, want, aliases={}, args=()):
     global n, bad
-    n += 1; asked.clear(); home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli'); os.makedirs(f'{home}/p')
-    json.dump({'hosts': {h: {'type': 'Application', 'token': 'x'} for h in hosts}, 'aliases': aliases}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+    n += 1; asked.clear(); home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}'); os.makedirs(f'{home}/p')
+    json.dump({'hosts': {h: {'type': 'Application', 'token': 'x'} for h in hosts}, 'aliases': aliases}, open(f'{home}/{KEYS}/keys.json', 'w'))
     subprocess.run(['git', 'init', '-q', f'{home}/p'], check=True, env={'PATH': '/bin:/usr/bin', 'HOME': home}); open(f'{home}/p/.git/config', 'a').write(f'[remote "origin"]\n\turl = {remote}\n')
     r = subprocess.run([OURS, 'repo', 'view', *args], cwd=f'{home}/p', capture_output=True, text=True, timeout=30, env={'HOME': home, 'PATH': '/nothing'})
     if (set(asked) != {want} if want else asked) or r.returncode != 1 or not r.stderr.startswith('Error: '): bad += 1; print('WRONG', what, asked, r)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """extras.py OURS: what `fjerb wiki`, `org` and `user` have and fj hasn't, and `fjerb package`, on the test server at localhost:3118."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, urllib.request, urllib.error, base64
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); D = f'drew/ex{K}'; O = f'eo{K}'; n = bad = 0
-tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+tokens = dict(l.split() for l in open('.out/tokens')); home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': tokens['drew']}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 def run(*a, say='', env={}): return subprocess.run([OURS, *a], cwd=home, input=say, capture_output=True, text=True, timeout=40, env={'HOME': home, 'PATH': '/bin:/usr/bin', 'FJ_FALLBACK_HOST': H, **env})
 def ok(what, r, status=0, out='', err=''):
     global n, bad
@@ -36,6 +37,6 @@ def public():
 ok('public', run('org', 'visibility', O, '--set', 'public'), out=f'You are now a public member of {O}\n'); true('is public', public()); ok('private', run('org', 'visibility', O, '--set', 'private'), out=f'You are now a private member of {O}\n'); true('is private', not public())
 ok('remove a member', run('org', 'remove-member', O, 'ann'), out=f"ann isn't a member of {O} any more\n"); true('is out', [u['login'] for u in api('GET', f'/orgs/{O}/members')] == ['drew']); ok('rename', run('org', 'rename', O, O + 'b'), out=f'Renamed {O} to {O}b\n'); ok('taken', run('org', 'rename', O + 'b', 'drew'), 1, err='already exists'); ok('delete the org, no', run('org', 'delete', O + 'b', say='\n'), 1, out=None, err='Nothing was changed'); ok('delete the org', run('org', 'delete', O + 'b', '--yes'), out=f'Deleted {O}b\n'); ok('no such org', run('org', 'delete', O + 'b', '--yes'), 1, err='not found')
 U = f'bl{K}'; api('POST', '/admin/users', {'username': U, 'email': f'{U}@example.com', 'password': 'password1'}); api('PUT', f'/user/block/{U}'); r = run('user', 'blocked'); true('blocked', f'- {U}, ' in r.stdout, r); api('PUT', f'/user/unblock/{U}'); true('not any more', U not in run('user', 'blocked').stdout)
-U = f'no{K}'; api('POST', '/admin/users', {'username': U, 'email': f'{U}@example.com', 'password': 'password1', 'must_change_password': False}); t = api('POST', f'/admin/users/{U}/tokens', {'name': 'x', 'scopes': ['all']})['sha1']; h = tempfile.mkdtemp(); os.makedirs(f'{h}/.local/share/forgejo-cli'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{h}/.local/share/forgejo-cli/keys.json', 'w'))
+U = f'no{K}'; api('POST', '/admin/users', {'username': U, 'email': f'{U}@example.com', 'password': 'password1', 'must_change_password': False}); t = api('POST', f'/admin/users/{U}/tokens', {'name': 'x', 'scopes': ['all']})['sha1']; h = tempfile.mkdtemp(); os.makedirs(f'{h}/{KEYS}'); json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': t}}}, open(f'{h}/{KEYS}/keys.json', 'w'))
 ok('in no organisation', run('user', 'orgs', env={'HOME': h}), out='You are not a member of any organizations\n')
 print(f'extras: {n - bad} of {n} right'); sys.exit(bool(bad))

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """notifications.py OURS: `fjerb notifications` on the test server at localhost:3118, as a new user whom drew's repositories tell things."""
+from where import KEYS
 import sys, os, json, subprocess, tempfile, time, base64, urllib.request
 OURS = os.path.abspath(sys.argv[1]); H = 'http://localhost:3118'; K = int(time.time()); U = f'note{K}'; A, B = f'drew/na{K}', f'drew/nb{K}'; n = bad = 0
-drew = 'token ' + dict(l.split() for l in open('.out/tokens'))['drew']; home = tempfile.mkdtemp(); os.makedirs(f'{home}/.local/share/forgejo-cli')
+drew = 'token ' + dict(l.split() for l in open('.out/tokens'))['drew']; home = tempfile.mkdtemp(); os.makedirs(f'{home}/{KEYS}')
 def api(m, p, b=None, who=drew):
     q = urllib.request.Request(H + '/api/v1' + p, json.dumps(b).encode() if b is not None else None, {'Content-Type': 'application/json', 'Authorization': who}, method=m); t = urllib.request.urlopen(q).read()
     return json.loads(t) if t else None
 api('POST', '/admin/users', {'username': U, 'email': f'{U}@example.com', 'password': 'password1', 'must_change_password': False})
 token = api('POST', f'/users/{U}/tokens', {'name': 't', 'scopes': ['all']}, 'Basic ' + base64.b64encode(f'{U}:password1'.encode()).decode())['sha1']; me = 'token ' + token
-json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/.local/share/forgejo-cli/keys.json', 'w'))
+json.dump({'hosts': {'localhost:3118': {'type': 'Application', 'token': token}}}, open(f'{home}/{KEYS}/keys.json', 'w'))
 os.mkdir(f'{home}/bin'); open(f'{home}/bin/xdg-open', 'w').write(f'#!/bin/sh\necho "$1" > {home}/opened\n'); os.chmod(f'{home}/bin/xdg-open', 0o755)
 def run(*a): return subprocess.run([OURS, 'notifications', *a], cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40, env={'HOME': home, 'PATH': f'{home}/bin:/bin:/usr/bin', 'FJ_FALLBACK_HOST': H})
 def ok(what, r, status=0, out='', err=''):   # out: all of it, err: a part; None: whatever
