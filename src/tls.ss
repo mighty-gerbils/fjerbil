@@ -99,8 +99,9 @@ END-C
 (def usual-context (delay (let (f (getenv "SSL_CERT_FILE" #f))   ; as Gerbil's default one, which would read the file at once
   (if (not f) (default-client-ssl-context)
       (let (c (begin (setenv "SSL_CERT_FILE" "/dev/null") (make-client-ssl-context))) (setenv "SSL_CERT_FILE" f) (%trust c f) c)))))
+(def no-context (%no-tls))   ; for http: nobody looks at it, and OpenSSL needn't start
 (def (tls-context url)
-  (if (starts? url "http://") (%no-tls)   ; nobody looks at it then, and OpenSSL needn't start
+  (if (starts? url "http://") no-context
       (or (own-context url) (force usual-context))))
 (def (git-uses-ours!) (git/current-ssl-context own-context))   ; for cloning, fetching and pushing
 (def (own-context url)   ; or #f

@@ -17,7 +17,8 @@
   (let ((r (here)) (name (opt "name")))
     (case cmd
       ((list)
-       (let ((l (ask-all r 'repo_list_branches)) (main (@s (ask r 'repo_get) 'default_branch)))
+       (with ([l info] (together (lambda () (ask-all r 'repo_list_branches)) (lambda () (ask r 'repo_get))))
+         (def main (@s info 'default_branch))
          (show-list l "branch-none"
            (lambda (b) (outln (if (equal? (@ b 'name) main) "* " "  ") (bold (@s b 'name)) " " (style 'bright-blue) (short (@s b 'commit 'id)) (style 'reset) " " (first-line (@s b 'commit 'message))
                               (if (@ b 'protected) (str " (" (T "branch-protected") ")") ""))))))
