@@ -13,6 +13,6 @@ jobs:
           for i in 1 2 3; do brew tap mighty-gerbils/gerbil https://git.cons.io/mighty-gerbils/homebrew-gerbil && break; sleep 30; done
           brew trust --formula mighty-gerbils/gerbil/gerbil-scheme-with-ssl
           brew install mighty-gerbils/gerbil/gerbil-scheme-with-ssl
-          for i in 1 2 3; do git clone -q --depth 1 -b packed-exe https://git.cons.io/mighty-gerbils/gerbil.git src && break; sleep 30; done
+          for i in 1 2 3; do git clone -q -b packed-exe https://git.cons.io/mighty-gerbils/gerbil.git src && break; sleep 30; done; git -C src checkout -q 09d01ff460462ad7f63194829040f3f12de1a437
           cd src && git apply ../packed.patch
       - run: bash packed.sh src
