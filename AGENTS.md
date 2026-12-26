@@ -58,16 +58,19 @@ What makes it small, in `build.ss` and `tools/`:
 - `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. An address in the data says how far it is from the one before: −201 KB (4.7%) on 0.19.0, −153 KB on a smaller program. `xz` has only the first, for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
 
-The other processors, 0.19.0 with the filter, compiled by GCC 14 (x86-64 and ARM64: 15). The filter's gain is measured with one frame:
+The other systems, 0.21.0 before its release; 0.19.0 is without what `less.py` leaves out. The filter for calls takes 112 KB (riscv64) to 192 KB (s390x) off, measured on 0.19.0 with one frame:
 
-| Processor | Packed | Unpacked | The filter takes off |
+| | Packed | Unpacked | Packed, 0.19.0 |
 | --- | ---: | ---: | ---: |
-| riscv64 | 3,740,632 | 18,008,080 | 112 KB |
-| loongarch64 | 3,867,264 | 20,206,064 | 172 KB |
-| s390x | 4,109,072 | 22,966,792 | 192 KB |
-| armv7 | 4,117,212 | 14,450,040 | 160 KB |
-| x86 (with SSE2) | 4,403,884 | 17,949,412 | 154 KB |
-| ppc64le | 4,653,912 | 23,679,680 | 145 KB |
+| Linux, riscv64 | 2,368,960 | 11,114,496 | 3,740,632 |
+| Linux, loongarch64 | 2,397,360 | 12,366,816 | 3,867,264 |
+| Linux, armv7 | 2,451,824 | 8,972,424 | 4,117,212 |
+| Linux, s390x | 2,533,552 | 13,964,280 | 4,109,072 |
+| Linux, x86 (with SSE2) | 2,691,748 | 11,186,232 | 4,403,884 |
+| Linux, ppc64le | 2,940,752 | 14,660,712 | 4,653,912 |
+| FreeBSD, x86-64 | 2,823,552 | 13,517,744 | 4,634,576 |
+| FreeBSD, ARM64 | 2,673,376 | 12,798,024 | 4,230,880 |
+| NetBSD, x86-64 (`.tar.xz`) | 2,632,020 | 13,758,136 | 4,132,000 |
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
@@ -110,7 +113,7 @@ With containers: the real `fj` runs in `fjerbil-real` (`Containerfile.test`, hos
 
 FreeBSD runs no program from memory: `fexecve` of a `memfd` is EBADF there (14.5). The launcher unpacks to the program's own addresses and jumps in, as on Linux, and has no other way there if that isn't allowed. It has no C library (`tools/pack/freebsd.c`): with FreeBSD's it was 685 KB.
 
-NetBSD 11.1 on x86-64: compiles, starts and speaks TLS; 22.1 MB, 4.1 as `.tar.xz` (no launcher, it is FreeBSD's only). The test suites didn't run there.
+NetBSD 11.1 on x86-64: compiles, starts and speaks TLS; 13.8 MB, 2.6 as `.tar.xz` (the launcher doesn't know how it starts a program). The test suites didn't run there.
 
 OpenBSD 7.9 on x86-64: Gerbil compiles with what is in `tools/gerbil-bsd.sh`, but our program doesn't link yet: `EVP_MAC_final` and others of OpenSSL 3 are undefined, as if the linker took the system's LibreSSL although `-L` names our library first (2026-12-26, not found out why). Its GCC wants `-nopie`, its `objcopy` breaks new libraries, and Gambit needs `ulimit -d unlimited`.
 
