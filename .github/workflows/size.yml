@@ -1,0 +1,11 @@
+name: size
+on: { push: { branches: ["measure/size"] } }
+permissions: { contents: read }
+jobs:
+  size:
+    strategy: { fail-fast: false, matrix: { program: [hello, fetch], step: [plain, full, noentries, os, unwind, all] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker run --rm -v "$PWD:/w" -w /w docker.io/gerbil/gerbil@sha256:40d5593ee3c63c3023b2efe7b8979c2c91ddadc064a11250d23e4983e26e3d9d sh measure.sh ${{ matrix.program }} ${{ matrix.step }}
