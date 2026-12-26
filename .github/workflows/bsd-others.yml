@@ -19,8 +19,9 @@ jobs:
           release: "7.9"
           mem: 14000
           run: |
-            mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 coreutils gsed || pkg_info -Q openssl
+            mkdir -p /usr/local/opt; ln -s /usr/local/opt /opt; pkg_add -I gcc gmake bash git curl zstd openssl%3.5 coreutils gsed sqlite3 pkgconf || pkg_info -Q openssl
             here=$PWD; mkdir -p /opt/tree; df -h; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
+            f=/opt/tree/g/src/std/build-features.ss; [ ! -f $f ] || { sed 's/sqlite #f/sqlite #t/' $f > f.new; cat f.new > $f; }
             tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
             (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
             ls -l gerbil.tar.zst; cat /opt/tree/done
@@ -45,8 +46,9 @@ jobs:
           release: "11.1"
           mem: 14000
           run: |
-            export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin; /usr/sbin/pkg_add gmake bash git-base curl zstd perl coreutils gsed; gcc --version | head -1; openssl version
+            export PATH=$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:/sbin; /usr/sbin/pkg_add gmake bash git-base curl zstd perl coreutils gsed sqlite3 pkgconf; gcc --version | head -1; openssl version
             here=$PWD; mkdir -p /opt/tree; df -h; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
+            f=/opt/tree/g/src/std/build-features.ss; [ ! -f $f ] || { sed 's/sqlite #f/sqlite #t/' $f > f.new; cat f.new > $f; }
             tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
             (cd /opt/tree && tar cf - .) | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
             ls -l gerbil.tar.zst; cat /opt/tree/done

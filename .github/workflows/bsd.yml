@@ -33,13 +33,14 @@ jobs:
         with:
           release: "14.5"
           mem: 14000
-          prepare: pkg install -y gcc gmake bash git curl perl5 zstd >/dev/null
+          prepare: pkg install -y gcc gmake bash git curl perl5 zstd sqlite3 pkgconf >/dev/null
           run: |
             here=$PWD; mkdir -p /opt/tree; [ ! -f gerbil.tar.zst ] || zstd -dqc gerbil.tar.zst | tar xpf - -C /opt/tree
-            before=$(cat /opt/tree/done 2>/dev/null | wc -l)
+            ready=; grep -qx libgerbil /opt/tree/done 2>/dev/null && ready=1
+            [ ! -d /opt/tree/g ] || sed -i '' 's/sqlite #f/sqlite #t/' /opt/tree/g/src/std/build-features.ss   # temporary: the kept tree was made without
             tools/gerbil-bsd.sh /opt/tree && echo yes > gerbil.right || true
             tail -3 /opt/tree/*.log > gerbil.logs
-            [ "$before" = "$(cat /opt/tree/done | wc -l)" ] || tar cf - -C /opt/tree . | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
+            [ -n "$ready" ] || tar cf - -C /opt/tree . | zstd -q -T0 -3 -o "$here/gerbil.tar.zst" -f
             ls -l gerbil.tar.zst; cat /opt/tree/done
       - uses: actions/cache/save@v5
         if: always()
