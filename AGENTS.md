@@ -55,6 +55,8 @@ Whenever we find another way to make programs smaller, write it down everywhere 
 
 What is in it (0.18.2, packed, measured by leaving it out): our code with Gerbil's library 1.47 MB, OpenSSL and other C 1.18, Gambit's runtime 1.0, C's constants 0.36, unwind tables 0.24, names of symbols 0.24, texts in three languages 0.13, `cli-spec` 0.01.
 
+A Mac can't run a program from memory, but APFS keeps a file compressed: `tar --hfsCompression -xf …` or `ditto --hfsCompression` make 20.8 MB into 7.1 on the disk, and the signature stays right (0.19.0 for Intel). `mv` keeps it so, `cp` and `install` don't. Windows has the same for its own programs: `compact /c /exe:lzx` makes 20.5 MB into 7.7, starting as fast, and a copy isn't compressed. Neither makes the download smaller.
+
 Tried and not taken: xz (−544 KB, but unpacking takes 0.25 s at each start), a smaller window for zstd (bigger, no faster), leaving out German and Chinese (−33 KB). Not tried: Gambit's `_eval` and `_repl`, which are never used (about −140 KB, a guess), and the names of symbols.
 
 ## Tests

@@ -9,6 +9,19 @@ It's a child of `fj`: it has and keeps `fj`'s commands, and adds what they lack 
 - **One file.** A static program for Linux, on x86-64 and ARM64, that needs no libraries, and one for macOS that needs only the system's. In Windows the Linux one runs in WSL2. It does the git work itself, so `git` needn't be installed. `ssh` and `gpg` are used by the commands that need them.
 - **Checked against the original.** The tests do the same things with the real `fj` and with this one, each on its own Forgejo, and compare every answer.
 
+## Install
+
+Take a program from the [releases](https://git.cons.io/mighty-gerbils/fjerbil/releases):
+
+```sh
+# Linux; or fjerb-linux-arm64
+install -m755 fjerb-linux-x86_64 ~/.local/bin/fjerb
+# macOS 15 or later, downloaded with curl; or fjerb-macos-x86_64.tar.xz
+tar --hfsCompression -xf fjerb-macos-arm64.tar.xz -C ~/.local/bin
+```
+
+The one for Linux is packed, 4.4 MB. On a Mac the download is as small, and with `--hfsCompression` the file system keeps the program compressed: 7 MB instead of 21. `cp` would write it out in full.
+
 ## Build
 
 You need Linux, `podman` and the image `localhost/forgerbil-gerbil` (Gerbil v0.19 from source on Alpine), made by [Forgerbil](https://git.cons.io/mighty-gerbils/forgerbil)'s `Containerfile.gerbil`.
