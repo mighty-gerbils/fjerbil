@@ -23,9 +23,19 @@ BIND = {'bind-method!', 'bind-method!__%', 'bind-method!__0', '__bind-method!__%
 CALLS = BIND | {'bind-specializer!', 'create-prototype', 'class-type-properties-put!'}
 
 # Definitions that keep much for a case that doesn't occur. Each has to exist
+def never(what): return f'(lambda _ (error "{what}, which this program was made without"))'
+MD = 'std/text/markup/md/'
 INSTEAD = {
     # to-string of any object, by way of all of std/format and std/serde. Only the network's addresses use to-string, and they have methods of their own
     'std/string/stringer#:t::std/string/stringer::Stringer::to-string': '(lambda (x) (let ((p (open-output-string))) (display x p) (get-output-string p)))',
+    # bytes from a port of characters, or to a port: std/io reads memory, sockets and processes for us, and writes memory and sockets
+    **{'std/io/bio/api#__open-' + x: never('This kind of port') for x in ('string-port-buffered-reader__%', 'output-port-buffered-writer__%')},
+    # json.ss always gets tables with symbols for keys, and writes the JSON that is to be read by people itself
+    **{'std/encoding/json/' + x: never('This form of JSON') for x in ('reader#__read-json-hash/string*', 'reader#__read-json-walist/string*', 'reader#__read-json-walist/symbol*', 'writer#__write-json-alist/pretty', 'writer#__write-json-vector/pretty', 'writer#__write-json-list/pretty')},
+    # what Markdown has only in dialects that ui.ss doesn't ask for (commonmark strikethrough?: #t). Each is behind a test of the dialect
+    **{MD + 'inline#' + x: "'#f" for x in ('MATH', 'WIKI-LINK', 'FOOTNOTE-REFERENCE')},
+    **{MD + 'block#__' + x: never('A dialect of Markdown') for x in ('table', 'table-alignments', 'heading-attributes', 'container', 'container-open', 'container-close?', 'definition-list', 'term?', 'footnote', 'footnote-definition', 'front-matter')},
+    **{x: never('A dialect of Markdown') for x in (MD + 'inline#__split-text', MD + 'inline#__wiki-link-at?', 'std/text/markup/base/document#__finalize-headings!', 'std/text/markup/base/document#__sectionize!')},
 }
 
 def forms(text):
@@ -49,7 +59,8 @@ class Form:
     def __init__(self, start, end, tokens, spaces):
         tokens = [(k, spaces.get(t, t)) for k, t in tokens]
         self.start, self.end = start, end
-        self.names = {t for k, t in tokens if k == 'name'}; self.defines = None; self.needs = None
+        self.names = {t for k, t in tokens if k == 'name'}; self.defines = None; self.needs = None; self.binds = None
+        self.quoted = {tokens[i + 1][1] for i, t in enumerate(tokens[:-1]) if t[1] == "'"}
         words = [t for _, t in tokens]; kinds = [k for k, _ in tokens]
         head = words[1] if kinds[0] == 'open' and len(words) > 1 else ''
         if head in ('define', 'define-c-lambda'):
@@ -62,7 +73,9 @@ class Form:
             if not depth: break
         # the call is the last thing that the form does, and its class, procedure or interface is given by its name
         if kinds[opens] != 'open' or set(kinds[end + 1:]) - {'close'} or kinds[i + 1] != 'name': return
-        if words[i] in BIND: self.needs = {words[i + 1], words[i + 3]} if words[i + 2] == "'" else None
+        if words[i] == 'bind-specializer!': self.needs = {''}   # the same method again, a little faster for one class: Gerbil does without
+        elif words[i] in BIND:
+            if words[i + 2] == "'": self.needs = {words[i + 1], words[i + 3]}; self.binds = words[i + 3:i + 5]
         elif words[i] == 'create-prototype': self.needs = set(words[i + 1:end])
         else: self.needs = {words[i + 1]}
 
@@ -75,38 +88,47 @@ def read(text):
         found.append(Form(start, end, tokens, spaces))
     return found
 
-def shake_scheme(path):
-    """The program at path, a list of (include "module"), as one file without the forms that don't matter"""
-    parts = re.split(r'\(include "([^"]+)"\)', open(path, encoding='utf-8').read())   # even: Scheme, odd: a file
-    texts = [open(p, encoding='utf-8').read() if i % 2 else p for i, p in enumerate(parts)]
-    every = [read(t) for t in texts]
-    for name, value in INSTEAD.items():
-        i, f = next(((i, f) for i, fs in enumerate(every) for f in fs if f.defines == name), (0, None))
-        if not f: sys.exit(f'less.py: no {name}')
-        texts[i] = f'{texts[i][:f.start]}(define {name} {value}){texts[i][f.end:]}'; every[i] = read(texts[i])
+def dead(every):
+    """Those of the forms that don't matter"""
     definitions = collections.defaultdict(list); waiting = []; todo = []; used = set()
     def use(form):
-        for n in form.names:
+        for n in form.names - {form.defines}:
             if n not in used: used.add(n); todo.append(n)
     for form in sum(every, []):
-        if form.defines: definitions[form.defines].append(form); form.names.discard(form.defines)
+        if form.defines: definitions[form.defines].append(form)
         elif form.needs: waiting.append(form)
         else: use(form)
     while True:
         while todo:
             for form in definitions.pop(todo.pop(), ()): use(form)   # what stays in definitions, nobody needs
         found = [f for f in waiting if f.needs <= used]
-        if not found: break
+        if not found: return waiting + sum(definitions.values(), [])
         waiting = [f for f in waiting if not f.needs <= used]
         for form in found: use(form)
-    dead = set(map(id, waiting + sum(definitions.values(), []))); out = []
+
+def shake_scheme(path):
+    """The program at path, a list of (include "module"), as one file without the forms that don't matter"""
+    parts = re.split(r'\(include "([^"]+)"\)', open(path, encoding='utf-8').read())   # even: Scheme, odd: a file
+    texts = [open(p, encoding='utf-8').read() if i % 2 else p for i, p in enumerate(parts)]
+    every = [read(t) for t in texts]
+    def replace(values):   # definitions by others
+        for i, fs in enumerate(every):
+            for f in reversed(fs):
+                if f.defines in values: texts[i] = f'{texts[i][:f.start]}(define {f.defines} {values.pop(f.defines)}){texts[i][f.end:]}'; fs = None
+            if fs is None: every[i] = read(texts[i])
+        if values: sys.exit(f'less.py: no {" ".join(values)}')
+    replace(dict(INSTEAD))
+    # A parser has all the methods of its interface, also those that no grammar here calls. A call says the name: (##unchecked-structure-ref parser '3 '#f 'many)
+    out = set(map(id, dead(every))); live = [f for fs in every for f in fs if id(f) not in out]; called = set().union(*(f.quoted for f in live))
+    replace({f.binds[1]: never('A parser') for f in live if f.binds and re.match('std/(text/parsec|monad)/interface::', f.binds[0]) and f.binds[0].split('::')[-1] not in called})
+    out = set(map(id, dead(every))); result = []
     for text, fs in zip(texts, every):
         at = 0
         for f in fs:
-            if id(f) in dead: out.append(text[at:f.start]); at = f.end
-        out.append(text[at:])
-    with open(path, 'w', encoding='utf-8') as f: f.write(''.join(out))
-    print(f'less.py: {len(waiting)} method tables and prototypes of {sum(1 for fs in every for f in fs if f.needs)} left out, and {len(dead) - len(waiting)} definitions of {sum(1 for fs in every for f in fs if f.defines)}')
+            if id(f) in out: result.append(text[at:f.start]); at = f.end
+        result.append(text[at:])
+    with open(path, 'w', encoding='utf-8') as f: f.write(''.join(result))
+    print(f'less.py: {len(out)} of {sum(map(len, every))} definitions and bindings left out')
 
 # ---- 2. Gambit's runtime
 
