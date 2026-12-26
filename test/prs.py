@@ -19,6 +19,10 @@ def true(what, x, more=''):
 def api(m, p, b=None, u='drew'):
     q = urllib.request.Request(H + '/api/v1' + p, json.dumps(b).encode() if b is not None else None, {'Content-Type': 'application/json', 'Authorization': 'token ' + tokens[u]}, method=m); t = urllib.request.urlopen(q).read()
     return json.loads(t) if t else None
+def soon(f):   # the server does some things a moment later
+    end = time.time() + 15
+    while not (x := f()) and time.time() < end: time.sleep(0.2)
+    return x
 def pr(i): return api('GET', f'/repos/{D}/pulls/{i}')
 def commit(f, text, m, cwd='p'): open(f'{home}/{cwd}/{f}', 'a').write(text + '\n'); git('add', '.', cwd=cwd); git('commit', '-qm', m, cwd=cwd)
 def tip(b): return api('GET', f'/repos/{D}/branches/{b}')['commit']['id']
@@ -52,15 +56,15 @@ api('POST', f'/repos/{D}/issues', {'title': 'I'}); run('issue', 'close', '3'); r
 
 # update from the base
 api('POST', f'/repos/{D}/contents/base.txt', {'content': 'eA==', 'branch': 'main', 'message': 'on main'}); before = tip('one')
-ok('update merge', run('pr', 'update', '1'), out='one has everything of main now\n'); true('merged in', tip('one') != before); time.sleep(1); ok('update again', run('pr', 'update', '1'), out='one had everything of main already\n')
-ok('update rebase', run('pr', 'update', '--rebase', '2'), out='two has everything of main now\n'); true('rebased', len(api('GET', f'/repos/{D}/pulls/2/commits')) == 1 and tip('two') != git('rev-parse', 'two'))
+ok('update merge', run('pr', 'update', '1'), out='one has everything of main now\n'); true('merged in', soon(lambda: tip('one') != before)); time.sleep(3); ok('update again', run('pr', 'update', '1'), out='one had everything of main already\n')
+ok('update rebase', run('pr', 'update', '--rebase', '2'), out='two has everything of main now\n'); true('rebased', soon(lambda: len(api('GET', f'/repos/{D}/pulls/2/commits')) == 1 and tip('two') != git('rev-parse', 'two')))
 
 # checkout --track
 ok('diverged', run('pr', 'checkout', '2', '--track'), 1, err='Your branch two has commits'); true('still there', git('log', '-1', '--format=%s', 'two') == 'Second one')
 ok('track', run('pr', 'checkout', '1', '--track'), out=None); true('on it', git('branch', '--show-current') == 'one' and git('rev-parse', 'HEAD') == tip('one') and git('status', '-sb').split('\n')[0] == '## one...origin/one')
 commit('a.txt', 'c', 'After'); git('push', '-q'); true('git push goes there', tip('one') == git('rev-parse', 'HEAD'))
 ok('other name', run('pr', 'checkout', '2', '--track', '--branch-name', 'mine'), out=None); true('its upstream', git('config', 'branch.mine.merge') == 'refs/heads/two' and git('rev-parse', 'mine') == tip('two'))
-F = f'{R}f'; api('POST', f'/repos/{D}/forks', {'name': F}, 'ann'); time.sleep(1); git('clone', '-q', f'{auth("ann")}/ann/{F}', 'f', cwd='.'); git('checkout', '-qb', 'forked', cwd='f'); commit('f.txt', 'f', 'Forked', 'f'); git('push', '-q', 'origin', 'forked', cwd='f')
+F = f'{R}f'; api('POST', f'/repos/{D}/forks', {'name': F}, 'ann'); time.sleep(3); git('clone', '-q', f'{auth("ann")}/ann/{F}', 'f', cwd='.'); git('checkout', '-qb', 'forked', cwd='f'); commit('f.txt', 'f', 'Forked', 'f'); git('push', '-q', 'origin', 'forked', cwd='f')
 i = api('POST', f'/repos/{D}/pulls', {'title': 'From a fork', 'head': 'ann:forked', 'base': 'main'}, 'ann')['number']
 ok('fork', run('pr', 'checkout', str(i), '--track'), out=None); true('its remote', git('config', 'branch.forked.remote') == f'{H}/ann/{F}.git' and git('log', '-1', '--format=%s') == 'Forked')
 

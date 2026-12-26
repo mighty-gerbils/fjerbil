@@ -85,7 +85,9 @@ def play(f):
             if time.time() - t > 3: print(f'slow: {time.time() - t:.1f} s: {line}', file=sys.stderr)
             if code: out.append(f'[{code}]')
             inp = ''
-            if 'browse' in line or '--web' in line: time.sleep(0.15)
+            if 'browse' in line or '--web' in line:   # the browser starts by itself, sometimes seconds later. On a Mac the real fj starts the system's own, and none of this comes
+                end = time.time() + (5 if code == 0 and not (FJ == 'fj' and sys.platform == 'darwin') else 0.15)
+                while time.time() < end and not (os.path.exists(home + '/opened') and 'opened: ' in open(home + '/opened').read()): time.sleep(0.02)
             if os.path.exists(home + '/opened'): out.append(open(home + '/opened').read()); os.remove(home + '/opened')
     r = clean('\n'.join(out) + '\n', home); shutil.rmtree(home, ignore_errors=True); return r
 with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', 8))) as ex:   # JOBS=1 for a slow machine: at the same time, a list may show what another scenario has made, or not yet, and the server is later with feeds and pushed branches
