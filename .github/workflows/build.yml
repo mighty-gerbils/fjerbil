@@ -20,10 +20,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: oz, os: ubuntu-24.04, flags: "-Oz" }
-          - { name: oz-nogcse, os: ubuntu-24.04, flags: "-Oz -fno-gcse" }
-          - { name: os-nogcse, os: ubuntu-24.04, flags: "-Os -fno-gcse" }
-          - { name: os-plain, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks" }
+          - { name: p-peephole, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-peephole2" }
+          - { name: p-cross, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-crossjumping -fno-tree-tail-merge" }
+          - { name: p-pre, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-tree-pre -fno-gcse" }
+          - { name: p-ira, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-ipa-ra -fno-caller-saves" }
+          - { name: p-ter, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-tree-coalesce-vars" }
+          - { name: p-jump, os: ubuntu-24.04, flags: "-Os -fno-schedule-insns2 -fno-reorder-blocks -fno-jump-tables" }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
