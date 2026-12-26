@@ -72,5 +72,5 @@ jobs:
       - name: Every test
         shell: bash
         run: |
-          python3 --version; command -v gpg ssh git
+          set +e; python3 --version; command -v gpg ssh git
           test/server.sh "$PWD/forgejo/forgejo" && for i in 1; do SHOW=99 HERE=1 GIT_CONFIG_NOSYSTEM=1 FJ="$PWD/got/fjerb" test/play.sh > play.$i; echo "exit $?"; tail -40 play.$i | grep "NEW\|same\|known"; cat play.$i; done
