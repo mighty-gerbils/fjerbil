@@ -14,6 +14,22 @@ index fbd4fe1a3..f7268a979 100644
              (check (execute ordinary) => (string-append (path-normalize ordinary) " /nowhere")))
            (setenv "GERBIL_PACKED_EXECUTABLE"))))
  
+diff --git a/src/std/make.md b/src/std/make.md
+index 392ec70e9..ea4c2cdef 100644
+--- a/src/std/make.md
++++ b/src/std/make.md
+@@ -96,8 +96,9 @@ Each target specification can be:
+ 
+     Every executable target takes `bin:` followed by the name of the executable,
+     and `packed: #t`, both before the options for `gsc`. A
+-    [packed executable](make/pack.md) is several times smaller, and unpacks
+-    itself into memory when it starts:
++    [packed executable](make/pack.md) takes several times less space: on Linux
++    it unpacks itself into memory when it starts, and on macOS the file system
++    keeps it compressed:
+     `(optimized-static-exe: "src/main" bin: "tally" packed: #t)`.
+     Where packing isn't supported, the executable is left as it is.
+ 
 diff --git a/src/std/make.ss b/src/std/make.ss
 index 948ebcfdd..3db0080a6 100644
 --- a/src/std/make.ss
@@ -41,11 +57,19 @@ index 948ebcfdd..3db0080a6 100644
      [invoke-gsc: #t
       output-file: binpath
 diff --git a/src/std/make/pack-test.ss b/src/std/make/pack-test.ss
-index 76e8d9a9a..34f01005e 100644
+index 76e8d9a9a..d597dc98b 100644
 --- a/src/std/make/pack-test.ss
 +++ b/src/std/make/pack-test.ss
-@@ -52,7 +52,9 @@
+@@ -50,9 +50,17 @@
+         (loop (fx+ i 1) seed))
+       bytes)))
  
++;; A copy to pack: on macOS the system's own programs have a flag that no copy may get
++(def (copy-shell directory)
++  (def copy (path-expand "original" directory))
++  (check (run "/bin/cp" "/bin/sh" copy) => ["" 0])
++  copy)
++
  (def pack-test
    (test-suite "test :std/make/pack"
 -    (when (can-pack-executables?)
@@ -55,7 +79,7 @@ index 76e8d9a9a..34f01005e 100644
        (test-case "compressed bytes come out unchanged"
          (call-with-temporary-directory "gerbil-pack-test-"
            (lambda (directory)
-@@ -60,7 +62,9 @@
+@@ -60,17 +68,26 @@
                (lambda (bytes)
                  (check (equal? (compress-and-read directory bytes) bytes) => #t))
                [(u8vector) (u8vector 65) (string->utf8 "abababababab")
@@ -66,8 +90,13 @@ index 76e8d9a9a..34f01005e 100644
        (test-case "a packed executable gets its arguments and gives its status"
          (call-with-temporary-directory "gerbil-pack-test-"
            (lambda (directory)
-@@ -70,7 +74,13 @@
-             (check (directory-files directory) => ["sh"])
+             (def packed (path-expand "sh" directory))
+-            (pack-executable "/bin/sh" packed)
++            (def original (copy-shell directory))
++            (pack-executable original packed)
+             (check (run packed "-c" "echo \"$1\"; exit 3" "sh" "two words") => ["two words\n" (* 3 256)])
+-            (check (directory-files directory) => ["sh"])
++            (check (list-sort string<? (directory-files directory)) => ["original" "sh"])
              ;; in place, and packed twice
              (pack-executable packed packed)
 -            (check (run packed "-c" "echo again") => ["again\n" 0]))))
@@ -76,11 +105,106 @@ index 76e8d9a9a..34f01005e 100644
 +            (cond-expand
 +             (darwin
 +              (check (run "/usr/bin/stat" "-f" "%Sf" packed) => ["compressed\n" 0])
-+              (check (equal? (read-file-u8vector packed) (read-file-u8vector "/bin/sh")) => #t))
++              (check (equal? (read-file-u8vector packed) (read-file-u8vector original)) => #t))
 +             (else (void))))))
        (test-case "packing leaves the files next to the output alone"
          (call-with-temporary-directory "gerbil-pack-test-"
            (lambda (directory)
+@@ -78,8 +95,8 @@
+             (def mine (path-expand "sh.pack" directory))
+             (create-directory mine)
+             (write-file-string (path-expand "keep" mine) "mine")
+-            (pack-executable "/bin/sh" packed)
++            (pack-executable (copy-shell directory) packed)
+             (check (run packed "-c" "echo packed") => ["packed\n" 0])
+-            (check (list-sort string<? (directory-files directory)) => ["sh" "sh.pack"])
++            (check (list-sort string<? (directory-files directory)) => ["original" "sh" "sh.pack"])
+             (check (directory-files mine) => ["keep"])
+             (check (read-file-string (path-expand "keep" mine)) => "mine")))))))
+diff --git a/src/std/make/pack.md b/src/std/make/pack.md
+index 4f6519646..b6441f39d 100644
+--- a/src/std/make/pack.md
++++ b/src/std/make/pack.md
+@@ -1,10 +1,14 @@
+ # Packed executables
+ 
+-A packed executable carries a program in compressed form. When it starts, it
+-unpacks the program into memory and becomes it: nothing is written to disk,
+-and the arguments, environment and exit status are those of the program. It
+-is three to six times smaller than the program, which is mostly useful for
+-programs that are downloaded.
++A packed executable is a program in compressed form that runs like the
++original: the arguments, environment and exit status are those of the program.
++It takes a third to a sixth of the space.
++
++- On Linux it carries the compressed program. When it starts, it unpacks that
++  into memory and becomes it: nothing is written to disk. The file itself is
++  small, which is mostly useful for programs that are downloaded.
++- [On macOS](#macos) the file system keeps it compressed, and unpacks what is
++  read. The program itself doesn't change.
+ 
+ In a [build script](../make.md#target-specifications), give an executable
+ target `packed: #t`:
+@@ -15,9 +19,9 @@ target `packed: #t`:
+   '((optimized-static-exe: "src/main" bin: "tally" packed: #t)))
+ ```
+ 
+-The build needs only the C compiler that Gerbil itself uses. The compressor
+-is written in Gerbil, and the unpacker is a small C program that comes with
+-it. A static target gets a static unpacker, so the result still
++The build needs only the C compiler that Gerbil itself uses, or on macOS the
++`ditto` that comes with it. The compressor for Linux is written in Gerbil, and the
++unpacker is a small C program that comes with it. A static target gets a static unpacker, so the result still
+ needs no libraries.
+ 
+ ```scheme
+@@ -26,10 +30,14 @@ needs no libraries.
+ 
+ ## Limits
+ 
+-- Packing works on Linux. Elsewhere `make` leaves the executable as it is.
++- Packing works on Linux and macOS. Elsewhere `make` leaves the executable as
++  it is.
++- The program is linked without symbols.
++
++On Linux:
++
+ - Each start unpacks the whole program. That takes about a tenth of a second for
+   25 MB, and the memory isn't shared between processes that run the same file.
+-- The program is linked without symbols.
+ - `/proc/self/exe` leads to the file in memory. `(executable-path)` gives the
+   path of the packed executable: the unpacker passes it in the environment
+   variable `GERBIL_PACKED_EXECUTABLE`, which the runtime takes and removes only
+@@ -37,6 +45,10 @@ needs no libraries.
+ - A system that forbids executing files in memory (`vm.memfd_noexec=2`)
+   can't run it.
+ 
++## macOS
++
++@@MAC@@
++
+ ## Exports
+ 
+ | Binding | Description |
+@@ -55,7 +67,7 @@ needs no libraries.
+ (def (can-pack-executables?) => :boolean)
+ ```
+ 
+-True on Linux.
++True on Linux and macOS.
+ 
+ #### compress-u8vector
+ 
+@@ -75,7 +87,8 @@ data that anything else has to read.
+ 
+ Writes the executable file *input* as a packed one to *output*, which may be
+ the same path. With *static?*, the unpacker is linked statically. The
+-program may be any Linux executable, but a script can't be packed.
++program may be any executable of this system, but on Linux a script can't be
++packed. On macOS *output* has the same bytes as *input*, and its signature.
+ 
+ The work is done in a new private directory next to *output*, named
+ *output*`.pack-` and a random suffix; only that directory is removed
 diff --git a/src/std/make/pack.ss b/src/std/make/pack.ss
 index 81fa7673d..6c1aeaee6 100644
 --- a/src/std/make/pack.ss
