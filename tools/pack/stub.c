@@ -4,6 +4,7 @@
    tools/pack.sh puts it together; packed.S holds the frames. */
 #define _GNU_SOURCE
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdatomic.h>
@@ -79,5 +80,6 @@ int main(int argc, char **argv) {
   if (wrong) { errno = wrong; return fail(wrong == EINVAL ? "damaged program" : "memory"); }
   munmap(out, total);
   fexecve(fd, argv, environ);         /* by /proc or execveat */
+  if (errno == ENOENT && !fcntl(fd, F_SETFD, 0)) fexecve(fd, argv, environ);   /* an emulator (qemu-user) has to open it by its name after that */
   return fail("exec");
 }

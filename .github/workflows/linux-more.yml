@@ -82,3 +82,15 @@ jobs:
         run: docker run --rm -v "$PWD:$PWD" -w "$PWD" cross tools/cross.sh ${{ matrix.arch }} c out
       - uses: actions/upload-artifact@v7
         with: { name: "fjerb-linux-${{ matrix.arch }}", path: out, if-no-files-found: error }
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { arch: riscv64 }
+    name: ${{ matrix.arch }}
+    uses: ./.github/workflows/test.yml
+    with: { name: "linux-${{ matrix.arch }}", os: ubuntu-24.04, emulate: true }
