@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """less.py ARGUMENT…: stands in for gsc (GERBIL_GSC, set by compile.sh small) and leaves out of the program what it can't use.
 It only does something when gxc gives gsc the whole program:
-1. Method tables. A top-level (bind-method! CLASS 'name PROCEDURE) keeps PROCEDURE and all that it uses, though nothing makes a CLASS
-   or no one calls a method of that name. Such forms are taken out. gsc removes definitions that nobody needs by itself.
+1. The program's Scheme. A top-level (bind-method! CLASS 'name PROCEDURE) keeps PROCEDURE and all that it uses, though nothing makes a CLASS
+   or no one calls a method of that name. Such forms are taken out. So are definitions that nobody needs: gsc does that too, but it
+   keeps the C of each c-lambda, and with it what that calls in OpenSSL.
 2. Gambit's runtime (FJERBIL_GAMBIT, a folder made by gambit.sh). gsc compiles its modules again, each without the definitions
    that nothing in the program needs: first with what the program names, then with what those need, until nothing is added."""
 import collections, concurrent.futures, os, re, shutil, subprocess, sys
@@ -39,8 +40,9 @@ def forms(text):
 
 class Form:
     """names: all that it mentions. defines: its name. needs: what has to be in use for it to matter, or None when it always does"""
-    def __init__(self, start, end, tokens):
-        self.start, self.end, self.size = start, end, end - start
+    def __init__(self, start, end, tokens, spaces):
+        tokens = [(k, spaces.get(t, t)) for k, t in tokens]
+        self.start, self.end = start, end
         self.names = {t for k, t in tokens if k == 'name'}; self.defines = None; self.needs = None
         words = [t for _, t in tokens]; kinds = [k for k, _ in tokens]
         head = words[1] if kinds[0] == 'open' and len(words) > 1 else ''
@@ -58,11 +60,20 @@ class Form:
         elif words[i] == 'create-prototype': self.needs = set(words[i + 1:end])
         else: self.needs = {words[i + 1]}
 
+def read(text):
+    """The forms of a file. After (namespace ("a#" b)) b is a#b there"""
+    spaces = {}; found = []
+    for start, end, tokens in forms(text):
+        words = [t for _, t in tokens]
+        if words[1:3] == ['namespace', '(']: spaces.update((w, words[3].strip('"') + w) for w in words[4:-2])
+        found.append(Form(start, end, tokens, spaces))
+    return found
+
 def shake_scheme(path):
     """The program at path, a list of (include "module"), as one file without the forms that don't matter"""
     parts = re.split(r'\(include "([^"]+)"\)', open(path, encoding='utf-8').read())   # even: Scheme, odd: a file
     texts = [open(p, encoding='utf-8').read() if i % 2 else p for i, p in enumerate(parts)]
-    every = [[Form(*f) for f in forms(t)] for t in texts]
+    every = [read(t) for t in texts]
     definitions = collections.defaultdict(list); waiting = []; todo = []; used = set()
     def use(form):
         for n in form.names:
@@ -73,19 +84,19 @@ def shake_scheme(path):
         else: use(form)
     while True:
         while todo:
-            for form in definitions.pop(todo.pop(), ()): use(form)
+            for form in definitions.pop(todo.pop(), ()): use(form)   # what stays in definitions, nobody needs
         found = [f for f in waiting if f.needs <= used]
         if not found: break
         waiting = [f for f in waiting if not f.needs <= used]
         for form in found: use(form)
-    dead = set(map(id, waiting)); out = []
+    dead = set(map(id, waiting + sum(definitions.values(), []))); out = []
     for text, fs in zip(texts, every):
         at = 0
         for f in fs:
             if id(f) in dead: out.append(text[at:f.start]); at = f.end
         out.append(text[at:])
     with open(path, 'w', encoding='utf-8') as f: f.write(''.join(out))
-    print(f'less.py: {len(waiting)} method tables and prototypes of {sum(1 for fs in every for f in fs if f.needs)} left out')
+    print(f'less.py: {len(waiting)} method tables and prototypes of {sum(1 for fs in every for f in fs if f.needs)} left out, and {len(dead) - len(waiting)} definitions of {sum(1 for fs in every for f in fs if f.defines)}')
 
 # ---- 2. Gambit's runtime
 
@@ -118,6 +129,8 @@ def shake_runtime(program, folder):
             for m, (d, _) in zip(MODULES, pool.map(compile, MODULES)): open(f'{lib}/{m}.names', 'w').write('\n'.join(sorted(d)))
             return
         # what is written in C names some, too
+        everything = set().union(*defines.values()); unknown = variables(program)[1] - everything
+        if unknown: sys.exit(f'less.py: the program uses {" ".join(sorted(unknown))}, which nothing defines')
         needed = {'##kernel-handlers', '##dynamic-env-bind'} | variables(program)[1]
         for m in MODULES: needed |= {plain(x) for x in re.findall(r'___(?:G|GLO|PRM)_(\w+)', open(f'{lib}/{m}.scm', encoding='latin-1').read())}
         done = {}
