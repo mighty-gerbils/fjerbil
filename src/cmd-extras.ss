@@ -58,7 +58,7 @@
 
 ;; ---- org quota, user quota
 (def (quota api whose who)
-  (def (at what . args) (rescue (lambda (e) (if (and (not-found? e) (= 0 (length who))) (bail "quota-none") (raise e))) (lambda () (apply (if (eq? what 'quota) hit hit-all) api (string->symbol (str whose (if (eq? what 'quota) "_get_" "_quota_") what)) (append who args)))))
+  (def (at what . args) (rescue (lambda (e) (if (or (and (Fail? e) (eq? (Fail-kind e) 'no-address)) (and (not-found? e) (= 0 (length who)))) (bail "quota-none") (raise e))) (lambda () (apply (if (eq? what 'quota) hit hit-all) api (string->symbol (str whose (if (eq? what 'quota) "_get_" "_quota_") what)) (append who args)))))
   (let (kind (opt "files"))
     (if kind
       (let (l (give (list-sort (lambda (a b) (> (@n a 'size) (@n b 'size))) (at kind))))

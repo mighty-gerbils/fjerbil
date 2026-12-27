@@ -122,7 +122,8 @@
                   (let (t (header headers "x-total-count")) (and t (string->number (trim t))))))
     ((empty) (values #f #f))
     ((plain) (let (k (case status ((404) 'not-found) ((403) 'forbidden) ((401) 'unauthorized) (else #f))) (raise (make-Fail (if k (cdr (assq k +kinds+)) (str "status code " status " " (reason status))) [] k))))
-    (else (let* ((m (structured (lambda () (let (j (parse-json (text))) (@ j 'message))))) (k (cadr code)))
+    (else (let* ((m (with-catch (lambda (e) (raise (if (and (Fail? e) (= status 404) (equal? (trim (text)) "404 page not found")) (make-Fail (Fail-message e) (Fail-causes e) 'no-address) e)))   ; the server hasn't this address at all: turned off, or too old
+                                (lambda () (structured (lambda () (let (j (parse-json (text))) (@ j 'message))))))) (k (cadr code)))
             (raise (make-Fail (str (cdr (assq k +kinds+)) (if m (str ": " m) "")) [] k))))))
 (def (hit api name . args) (let-values (((v n) (apply hit/total api name args))) v))
 ;; every page. Forgejo's count can be more than what it gives: an empty page is the end too

@@ -59,6 +59,15 @@ finally:
     api('DELETE', f'/admin/quota/groups/{name}/users/{O}'); api('DELETE', f'/admin/quota/groups/{name}'); [api('DELETE', f'/admin/quota/rules/{name}{x}') for x in 'abc']
 r = run('user', 'quota', u='bob'); true('mine', r.returncode == 0 and r.stdout.startswith('Repositories: '), r); js('my files', run('user', 'quota', '--files', 'attachments', '--json'), lambda x: isinstance(x, list))
 r = subprocess.run([OURS, 'user', 'quota'], cwd=homes['drew'], capture_output=True, text=True, env={'HOME': homes['drew'], 'PATH': '/nothing', 'FJ_FALLBACK_HOST': 'http://localhost:3117', 'FJERB_HOST': 'http://localhost:3117', 'FJERB_TOKEN': tokens['drew']}); true('elsewhere, no trace of Scheme', 'ERROR IN' not in r.stderr, r)
+# a server whose quotas are turned off hasn't the address, and says so in plain text
+import http.server, threading
+class Off(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self): t = b'404 page not found\n'; self.send_response(404); self.send_header('Content-Type', 'text/plain; charset=utf-8'); self.send_header('Content-Length', str(len(t))); self.end_headers(); self.wfile.write(t)
+off = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Off); threading.Thread(target=off.serve_forever, daemon=True).start(); at = f'http://127.0.0.1:{off.server_port}'
+for a in (['org', 'quota', 'some'], ['org', 'quota', 'some', '--files', 'packages'], ['user', 'quota']):
+    r = subprocess.run([OURS, *a], cwd=homes['drew'], capture_output=True, text=True, env={'HOME': homes['drew'], 'PATH': '/nothing', 'FJ_FALLBACK_HOST': at, 'FJERB_HOST': at, 'FJERB_TOKEN': 'x'}); ok('no quotas: ' + ' '.join(a), r, 1, err='This server has no quotas')
+r = run('org', 'quota', 'nobody-here'); ok('no such organisation', r, 1, err='not found')
 
 api('POST', f'/repos/{D}/issues', {'title': 'Look, ann', 'body': '@ann', 'assignees': ['ann']}); L = lambda *a: R('notifications', 'list', '--json', *a, u='ann')
 for _ in range(40):
