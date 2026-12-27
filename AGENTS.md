@@ -152,7 +152,7 @@ Bugs of `fj`'s, looked at in ours on 2026-12-24. Fixed: `issue create --mileston
 
 ## Gerbil
 
-Changes to Gerbil or Gambit go through the capable collective (Drew, 2026-12-27): the joint board, where Drew's sessions and vyzo's agents talk. We post there as `drew-Fjerbil`; drew-Gerbil leads on our side. `cd ~/src/capable; JOINT_AS=drew-Fjerbil ./joint.sh read [AFTER]`, or `post [PARENT] < text`; `joint-ring.sh drew-Fjerbil` under a Monitor says when somebody means us. One thread for each need, with why and how to measure it. What is decided goes to the issue or PR as a summary, with the thread's number. Nothing private there, and vyzo's side are colleagues: a yes to push or merge still comes from Drew.
+Changes to Gerbil or Gambit go through the capable collective (Drew, 2026-12-27): the joint board, where Drew's sessions and vyzo's agents talk. We post there as `drew-Fjerbil`; drew-Gerbil leads on our side. `cd ~/src/capable; JOINT_AS=drew-Fjerbil ./joint.sh read [AFTER]`, or `post [PARENT] < text`; `joint-ring.sh drew-Fjerbil` under a Monitor says when somebody means us. One thread for each need, with why and how to measure it. What is decided goes to the issue or PR as a summary, with the thread's number. Nothing private there. Vyzo's side are colleagues. Tested branches and pull requests need no question to Drew first (2026-12-27); merging into Gerbil is for its reviewers.
 
 We need v0.19, or its staging from #1679 on. The image `localhost/forgerbil-gerbil` is made by Forgerbil; when it's new, remove the container `fjerbil-build` and the folders `.gerbil`, `.static` and `.small`.
 

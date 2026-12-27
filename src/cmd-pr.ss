@@ -176,7 +176,7 @@
 (def (draft-text d) (let (s (if d (@s d 'body) "")) (if (equal? s no-text) "" s)))
 (def (draft r n)
   (let-values (((x r n) (pull* r n)))
-    (let* ((new (line-comments r n)) (d (draft-of r n)) (none (lambda () (bail "pr-review-draft-none" 'number n))) (comments (lambda () (or (ask r 'repo_get_pull_review_comments n (@ d 'id)) []))))
+    (let* ((new (line-comments r n)) (d (draft-of r n)) (none (lambda () (bail "pr-review-draft-none" 'number n))) (comments (lambda () (list-sort (lambda (a b) (< (@n a 'id) (@n b 'id))) (or (ask r 'repo_get_pull_review_comments n (@ d 'id)) [])))))   ; Forgejo gives them in any order
       (cond
         ((opt "discard") (unless d (none)) (ask r 'repo_delete_pull_review n (@ d 'id)) (say "pr-review-draft-discarded" 'number n))
         ((opt "rm") =>
