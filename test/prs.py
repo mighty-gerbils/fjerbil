@@ -97,7 +97,7 @@ t = time.time(); subprocess.run([OURS, 'pr', 'view', f'{Q}#1'], cwd=home, captur
 t = time.time(); r = subprocess.run([OURS, 'pr', 'merge', f'{Q}#1'], cwd=home, capture_output=True, text=True, env=ENV); true('merged already: says so at once', r.returncode == 1 and time.time() - t < 3 + 2 * one, r)
 # right after a push the server may not know the branch yet, and says 404: a server between that and us says so twice
 import http.server, threading, urllib.error
-late = {'left': 2, 'asked': 0}; PORT = 3131
+late = {'left': 2, 'asked': 0}
 class Late(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -111,7 +111,7 @@ class Late(http.server.BaseHTTPRequestHandler):
             if 'json' in h: t = t.replace(b'localhost:3118', b'localhost:%d' % PORT)
         self.send_response(code); self.send_header('Content-Type', h); self.send_header('Content-Length', str(len(t))); self.end_headers(); self.wfile.write(t)
     do_POST = do_PATCH = do_GET
-between = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Late); threading.Thread(target=between.serve_forever, daemon=True).start()
+between = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Late); PORT = between.server_port; threading.Thread(target=between.serve_forever, daemon=True).start()
 k = json.load(open(f'{home}/{KEYS}/keys.json')); k['hosts'][f'localhost:{PORT}'] = {'type': 'Application', 'token': tokens['drew']}; json.dump(k, open(f'{home}/{KEYS}/keys.json', 'w'))
 git('clone', '-q', f'{auth("drew")}/{D}', 'late', cwd='.'); git('checkout', '-qb', 'late', cwd='late'); commit('late.txt', 'l', 'Late', cwd='late'); git('push', '-qu', 'origin', 'late', cwd='late')
 git('remote', 'set-url', 'origin', f'http://localhost:{PORT}/{D}', cwd='late'); r = run('pr', 'create', 'Late', '--body', 'b', cwd='late')

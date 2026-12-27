@@ -56,8 +56,8 @@ class Fake(http.server.BaseHTTPRequestHandler):
         sent.append((self.path, json.loads(self.rfile.read(int(self.headers['Content-Length']))))); b = json.dumps({'remote_name': 'remote_mirror_x', 'remote_address': 'https://example.com/copy.git', 'interval': '8h0m0s', 'sync_on_commit': True, 'last_update': None, 'last_error': '', 'public_key': ''}).encode()
         self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self, *a): pass
-fake = http.server.HTTPServer(('localhost', 3131), Fake); threading.Thread(target=fake.serve_forever, daemon=True).start()
-ok('add a mirror', R(*C, 'add', 'https://example.com/copy.git', '--user', 'me', '--password-file', '-', '--on-commit', d='http://localhost:3131/a/b', say='secret\n'), out='remote_mirror_x https://example.com/copy.git, 8h0m0s, and whenever something is pushed\n')
+fake = http.server.HTTPServer(('localhost', 0), Fake); threading.Thread(target=fake.serve_forever, daemon=True).start()
+ok('add a mirror', R(*C, 'add', 'https://example.com/copy.git', '--user', 'me', '--password-file', '-', '--on-commit', d=f'http://localhost:{fake.server_port}/a/b', say='secret\n'), out='remote_mirror_x https://example.com/copy.git, 8h0m0s, and whenever something is pushed\n')
 true('what it sent', sent == [('/api/v1/repos/a/b/push_mirrors', {'remote_address': 'https://example.com/copy.git', 'interval': '8h0m0s', 'sync_on_commit': True, 'use_ssh': False, 'remote_username': 'me', 'remote_password': 'secret'})], sent); fake.shutdown()
 
 ok('not a fork', R('repo', 'sync'), 1, err='must be a fork'); api('POST', f'/repos/{D}/forks', {'name': 'fk'}, 'ann'); F = 'ann/fk'; time.sleep(1); ok('nothing to sync', R('repo', 'sync', d=F, u='ann'), out='main has everything of the original already\n'); api('POST', f'/repos/{D}/contents/b', {'content': 'YQ==', 'message': 'b', 'branch': 'main'}); time.sleep(0.5); ok('sync', R('repo', 'sync', d=F, u='ann'), out='Brought 1 commit into main\n')
