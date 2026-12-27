@@ -49,6 +49,7 @@ user repos --starred
 user repos nobody
 user repos ann --starred
 repo create b1
+$ sleep 1
 repo create a1
 repo star bob/a1
 user repos
@@ -56,7 +57,9 @@ user repos --sort created
 user repos --sort stars
 user repos --starred
 user repos bob --page 2
+# Forgejo writes what happened into the feed on the side: without a second between them two things can change places
 issue create One -r bob/a1 --body x
+$ sleep 1
 issue comment bob/a1#1 hello
 $ sleep 1
 issue close bob/a1#1
