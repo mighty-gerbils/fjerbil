@@ -1,7 +1,7 @@
 ;;; cmd-runs.ss: fjerb actions runs … and artifacts …: what Actions did. The rest of `actions` is in cmd-small.ss.
 ;;; A run is named by its number in the repository (index_in_repo), as on the web page; the API wants its id.
 (import ./sys ./text ./ftl ./style ./fail ./types ./url ./git ./date ./json ./api ./repo-info ./ui ./cmd-small)
-(export run-all-actions)
+(export run-all-actions size)
 
 (def (run-all-actions cmd)
   (def (r) (open-repo (opt "repo") (opt "remote")))

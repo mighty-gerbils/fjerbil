@@ -1,6 +1,6 @@
 ;;; cmd-issue-more.ss: what fj issue lacks: delete, pin, lock, attach, react, due, subscribe, timeline, time, label, and searching everywhere.
 ;;; For Forgejo a pull request is an issue too, so all of it works with a pull request's number.
-(import ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui ./cmd-small (except-in ./cmd-issue page-size))
+(import ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui ./cmd-small (only-in ./cmd-runs size) (except-in ./cmd-issue page-size))
 (export run-issues)
 
 (def (run-issues cmd)
@@ -8,7 +8,8 @@
     ((label) (for-each (lambda (id) (let (r (home id)) (edit-labels r (IssueId-number id)) (say "issue-labelled" 'issue (name-of r id)))) (opt-many "issues")))
     ((search) (if (opt "everywhere") (search-everywhere) (run-issue cmd)))
     ((time-running) (running))
-    ((delete pin unpin lock unlock attach react due subscribe unsubscribe timeline time-list time-add time-delete time-start time-stop time-cancel)
+    ((pinned) (list-pinned (open-repo (opt "repo") (opt "remote"))))
+    ((delete pin unpin lock unlock attach react due subscribe unsubscribe subscribers attachments-list attachments-rename attachments-delete timeline time-list time-add time-delete time-start time-stop time-cancel)
      (let* ((id (opt "issue")) (r (home id))) (more cmd r (IssueId-number id) (name-of r id))))
     (else (run-issue cmd))))
 (def (home id) (let (n (IssueId-number id)) (open-repo (IssueId-repo id) (opt "remote") (lambda () (fail! (str "can't figure out what repo to access, try specifying with `{owner}/{repo}#" n "`"))))))
@@ -23,7 +24,7 @@
      (let (c (the-comment r n))
        (unless (or (opt "yes") (if c (confirm? "issue-delete-confirm_comment" 'issue name 'comment (number->string (opt "comment"))) (confirm? "issue-delete-confirm" 'issue name 'title (title-of (ask r 'issue_get_issue n) "issue")))) (bail "issue-delete-cancelled"))
        (if c (begin (ask r 'issue_delete_comment c) (done "issue-delete-comment_success" 'comment (number->string (opt "comment")))) (begin (ask r 'issue_delete n) (done "issue-delete-success")))))
-    ((pin) (ask r 'pin_issue n) (done "issue-pinned")) ((unpin) (ask r 'unpin_issue n) (done "issue-unpinned"))
+    ((pin) (if (opt "position") (pin-at r n name (opt "position")) (begin (ask r 'pin_issue n) (done "issue-pinned")))) ((unpin) (ask r 'unpin_issue n) (done "issue-unpinned"))
     ((lock) (if (@ (ask r 'issue_get_issue n) 'is_locked) (done "issue-lock-already") (begin (locking (lambda () (ask r 'issue_lock_issue n body: (obj 'reason (opt "reason"))))) (done "issue-locked"))))
     ((unlock) (if (@ (ask r 'issue_get_issue n) 'is_locked) (begin (locking (lambda () (ask r 'issue_unlock_issue n))) (done "issue-unlocked")) (done "issue-lock-not")))
     ((attach)
@@ -35,7 +36,10 @@
      (let (d (opt "date"))
        (cond ((or d (opt "unset")) (give (ask r 'issue_edit_issue_deadline n body: (let (h (make-hash-table)) (hash-put! h 'due_date (if d (str d "T00:00:00Z") (void))) h))) (if d (done "issue-due-set" 'at (parse-date (str d "T00:00:00Z"))) (done "issue-due-unset")))
              (else (let* ((x (give (ask r 'issue_get_issue n))) (d (@ x 'due_date))) (if d (done "issue-due" 'at (parse-date d)) (done "issue-due-none")))))))
-    ((subscribe) (ask r 'issue_add_subscription n (me r)) (done "issue-subscribed")) ((unsubscribe) (ask r 'issue_delete_subscription n (me r)) (done "issue-unsubscribed"))
+    ((subscribe) (let (u (opt "user")) (ask r 'issue_add_subscription n (or u (me r))) (if u (done "issue-subscribed_user" 'user u) (done "issue-subscribed"))))
+    ((unsubscribe) (let (u (opt "user")) (ask r 'issue_delete_subscription n (or u (me r))) (if u (done "issue-unsubscribed_user" 'user u) (done "issue-unsubscribed"))))
+    ((subscribers) (let (l (give (ask-all r 'issue_subscriptions n))) (if (null? l) (done "issue-subscribers-none") (for-each (lambda (u) (outln (@s u 'login))) l))))
+    ((attachments-list attachments-rename attachments-delete) (attachments cmd r n))
     ((timeline) (timeline r n))
     ((time-list) (time-list r n name))
     ((time-add) (let (x (give (ask r 'issue_add_time n body: (obj 'time (seconds (opt "duration")))))) (done "issue-time-added" 'time (rust-duration (@n x 'time)))))
@@ -45,6 +49,36 @@
     ((time-cancel) (ask r 'issue_delete_stop_watch n) (done "issue-time-cancelled"))))
 (def (locking thunk)   ; it's new in Forgejo 17; the others don't know the address
   (rescue (lambda (e) (if (or (not-found? e) (index-of (fail->string e) "status code 405")) (bail "issue-lock-unknown") (raise e))) thunk))
+
+;; ---- pins
+(def (pinned r) (list-sort (lambda (a b) (< (@n a 'pin_order) (@n b 'pin_order))) (or (ask r 'repo_list_pinned_issues) [])))
+(def (list-pinned r)
+  (let (l (give (pinned r)))
+    (if (null? l) (say-err "issue-pinned-none")
+        (for-each (lambda (x) (outln (@n x 'pin_order) ". #" (style 'bold) (@n x 'number) (style 'reset) " " (style 'yellow) (@s x 'title) (style 'reset))) l))))
+;; Forgejo leaves a gap when the place is behind the last, and says nothing when the issue isn't pinned
+(def (pin-at r n name place)
+  (let* ((l (pinned r)) (there? (pick (lambda (x) (= n (@n x 'number))) l)) (last (+ (length l) (if there? 0 1))))
+    (unless (<= 1 place last) (bail "issue-pin-places" 'last (number->string last)))
+    (unless there? (ask r 'pin_issue n))
+    (ask r 'move_issue_pin n place) (say "issue-pinned_at" 'issue name 'position (number->string place))))
+
+;; ---- attached files
+(def (attachments cmd r n)
+  (let* ((c (the-comment r n)) (id (or c n)) (which (lambda (of-comment of-issue) (if c of-comment of-issue)))
+         (l (or (ask r (which 'issue_list_issue_comment_attachments 'issue_list_issue_attachments) id) [])) (name (opt "name")))
+    (def (the-file)
+      (let (same (keep (lambda (a) (equal? (@s a 'name) name)) l))
+        (cond ((null? same) (or (pick (lambda (a) (equal? (number->string (@n a 'id)) name)) l) (bail "issue-attachments-no_such" 'name name)))
+              ((null? (cdr same)) (car same))
+              (else (bail "issue-attachments-several" 'name name 'ids (join (map (lambda (a) (number->string (@n a 'id))) same) ", "))))))
+    (case cmd
+      ((attachments-list)
+       (give l) (if (null? l) (say-err "issue-attachments-none")
+                    (for-each (lambda (a) (outln (@n a 'id) " " (style 'bold) (@s a 'name) (style 'reset) " " (size (@n a 'size)) ", " (@s a 'browser_download_url))) l)))
+      ((attachments-rename)
+       (let (a (the-file)) (give (ask r (which 'issue_edit_issue_comment_attachment 'issue_edit_issue_attachment) id (@n a 'id) body: (obj 'name (opt "new_name")))) (say "issue-attachments-renamed" 'old (@s a 'name) 'name (opt "new_name"))))
+      (else (let (a (the-file)) (ask r (which 'issue_delete_issue_comment_attachment 'issue_delete_issue_attachment) id (@n a 'id)) (say "issue-attachments-deleted" 'name (@s a 'name)))))))
 
 ;; ---- reactions
 (def pictures '(("👍" . "+1") ("👎" . "-1") ("😄" . "laugh") ("🎉" . "hooray") ("😕" . "confused") ("❤️" . "heart") ("❤" . "heart") ("🚀" . "rocket") ("👀" . "eyes")))
@@ -110,7 +144,7 @@
   (let*-values (((api _) (open-host (opt "remote"))) ((all?) (opt "all"))
                 ((q) `(("q" . ,(opt "query")) ("labels" . ,(opt "labels")) ("state" . ,(opt "state")) ("type" . "issues") ("sort" . "recentupdate")))
                 ((l total) (if all? (let (l (hit-all api 'issue_search_issues query: q)) (values l (length l))) (hit/total api 'issue_search_issues query: q page: (opt "page") limit: page-size))) ((l) (or l []))
-                ((l) (give (if (opt "unassigned") (keep (lambda (x) (null? (@l x 'assignees))) l) l))))
+                ((l) (give (sifted api l))))
     (if (null? l) (say-err "issue-search-none")
         (for-each (lambda (x) (outln (@s x 'repository 'full_name) "#" (style 'bold) (@n x 'number) (style 'reset) " " (style 'yellow) (@s x 'title) (style 'reset) " (" (@s x 'user 'login) ")")) l))
     (when (and (not all?) (> (or total 0) page-size)) (say-err "runs-page_number" 'page (opt "page") 'total (quotient (+ total page-size -1) page-size)))))

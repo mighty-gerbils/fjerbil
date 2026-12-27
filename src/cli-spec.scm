@@ -316,7 +316,10 @@
                         ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")
                         ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
                 ("pin" own: #t own-about: "own-help-cmd-issue-pin"
-                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("position" long: "position" short: #\p type: usize own-help: "own-help-issue-pin-position")))
+                ("pinned" own: #t json: #t own-about: "own-help-cmd-issue-pinned"
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-issue-search-repo")))
                 ("unpin" own: #t own-about: "own-help-cmd-issue-unpin"
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
                 ("lock" own: #t own-about: "own-help-cmd-issue-lock"
@@ -328,6 +331,19 @@
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
                         ("files" required: #t kind: many type: path own-help: "own-help-issue-attach-files")
                         ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")))
+                ("attachments" own: #t own-about: "own-help-cmd-issue-attachments"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-issue-attachments-list"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                                ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")))
+                        ("rename" own: #t json: #t own-about: "own-help-cmd-issue-attachments-rename"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                                ("name" required: #t own-help: "own-help-issue-attachments-name")
+                                ("new_name" required: #t own-help: "own-help-issue-attachments-new_name")
+                                ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")))
+                        ("delete" own: #t own-about: "own-help-cmd-issue-attachments-delete"
+                         args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                                ("name" required: #t own-help: "own-help-issue-attachments-name")
+                                ("comment" long: "comment" short: #\c type: usize own-help: "own-help-issue-comment-idx")))))
                 ("react" own: #t json: #t own-about: "own-help-cmd-issue-react"
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
                         ("reaction" own-help: "own-help-issue-react-reaction")
@@ -342,9 +358,13 @@
                         ("add" long: "add" short: #\a kind: many help: "help-arg-issue-edit-labels-add")
                         ("rm" long: "rm" short: #\r kind: many help: "help-arg-issue-edit-labels-rm")))
                 ("subscribe" own: #t own-about: "own-help-cmd-issue-subscribe"
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("user" long: "user" short: #\u own-help: "own-help-issue-subscribe-user")))
+                ("subscribers" own: #t json: #t own-about: "own-help-cmd-issue-subscribers"
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
                 ("unsubscribe" own: #t own-about: "own-help-cmd-issue-unsubscribe"
-                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
+                 args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
+                        ("user" long: "user" short: #\u own-help: "own-help-issue-subscribe-user")))
                 ("timeline" own: #t json: #t own-about: "own-help-cmd-issue-timeline"
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
                         ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
@@ -375,7 +395,8 @@
                         ("all" long: "all" kind: flag conflicts: ("page") help: "help-arg-issue-search-all")
                         ("milestones" long: "milestones" short: #\m help: "help-arg-issue-search-milestones")
                         ("everywhere" own: #t long: "everywhere" short: #\e kind: flag conflicts: ("repo" "creator" "assignee" "milestones") own-help: "own-help-issue-search-everywhere")
-                        ("unassigned" own: #t long: "unassigned" short: #\u kind: flag conflicts: ("assignee" "page") own-help: "own-help-issue-search-unassigned")))
+                        ("unassigned" own: #t long: "unassigned" short: #\u kind: flag conflicts: ("assignee" "page") own-help: "own-help-issue-search-unassigned")
+                        ("unblocked" own: #t long: "unblocked" short: #\b kind: flag conflicts: ("page") own-help: "own-help-issue-search-unblocked")))
                 ("view" json: #t about: "help-cmd-issue-view" sub-optional: #t
                  args: (("id" required: #t type: issue help: "help-arg-issue-view-issue"))
                  subs: (("body" json: #t about: "help-cmd-issue-view-body")

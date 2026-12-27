@@ -73,11 +73,25 @@
           (render-label-list (@l x 'labels))
           (unless (blank? body) (out "\n") (outln (markdown body)))
           (newline) (archived-warning info) (say "issue-view-comment_count" 'comments (@n x 'comments))))))
+;; what the server can't look for: --unassigned and --unblocked. What blocks an issue is a question for each, eight at once
+(def (sifted api l)
+  (let (l (if (opt "unassigned") (keep (lambda (x) (null? (@l x 'assignees))) l) l))
+    (if (not (opt "unblocked")) l
+        (let loop ((l l) (acc []))
+          (if (null? l) (keep identity (reverse acc))
+              (let* ((n (min 8 (length l))) (some (take-at-most l n))) (loop (list-tail l n) (append (reverse (all-at-once (lambda (x) (and (not (blocked? api x)) x)) some)) acc))))))))
+(def (blocked? api x)   ; by an issue that is open. A repository can have this turned off: then the address isn't found
+  (let-values (((owner name) (cut (@s x 'repository 'full_name) #\/)))
+    (rescue (lambda (e) (if (not-found? e) #f (raise e)))
+      (lambda ()
+        (let loop ((page 1))
+          (let (l (or (hit api 'issue_list_issue_dependencies owner name (@n x 'number) page: page limit: 50) []))
+            (cond ((pick (lambda (d) (equal? (@s d 'state) "open")) l) #t) ((< (length l) 50) #f) (else (loop (+ page 1))))))))))
 (def page-size 25)
 (def (search r type id count-name _)
   (let* ((q `(("q" . ,(opt "query")) ("labels" . ,(or (opt "labels") "")) ("created_by" . ,(opt "creator")) ("assigned_by" . ,(opt "assignee")) ("state" . ,(opt "state")) ("type" . ,(string-downcase type)) ("milestones" . ,(opt "milestones"))))
          (total (lambda (page pages l) (give l) (say (str id "-page-total") 'page page 'total_pages pages count-name (length l)))) (what (if (equal? type "Pulls") "pr" "issue"))
-         (l (if (or (opt "all") (opt "unassigned")) (let* ((l (ask-all r 'issue_list_issues query: q)) (l (if (opt "unassigned") (keep (lambda (x) (null? (@l x 'assignees))) l) l))) (total 1 1 l) l)
+         (l (if (or (opt "all") (opt "unassigned") (opt "unblocked")) (let (l (sifted (Repo-api r) (ask-all r 'issue_list_issues query: q))) (total 1 1 l) l)
                 (let-values (((l n) (ask/total r 'issue_list_issues query: q page: (opt "page") limit: page-size))) (total (opt "page") (quotient (+ (need n "expected header to return a number") page-size -1) page-size) l) l))))
     (for-each (lambda (x) (say (str id "-entry") 'number (need (@ x 'number) (str what " does not have number")) 'title (title-of x what) 'author (login-of x what))) l)))
 
