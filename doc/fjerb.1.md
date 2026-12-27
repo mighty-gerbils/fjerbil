@@ -3160,6 +3160,9 @@ Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#wh
 `-j, --job <JOB>`
 :   Only this job and those that need it, by its name or id
 
+`--failed`
+:   Only the jobs that failed or were cancelled, and those that need them
+
 Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
 
 ### actions runs cancel
