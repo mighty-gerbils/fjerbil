@@ -1650,7 +1650,23 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 `<ISSUE>`
 :   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
 
+`-p, --position <POSITION>`
+:   At which place, from 1. One that is pinned already moves there
+
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue pinned
+
+*Not in fj.* Show the pinned issues, in their order.
+
+`fjerb issue pinned [OPTIONS]`
+
+`-r, --repo <REPO>`
+:   The repository, as [HOST/]OWNER/NAME
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue unpin
 
@@ -1706,6 +1722,71 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue attachments
+
+*Not in fj.* Look after the files that are attached to an issue or comment.
+
+`fjerb issue attachments [OPTIONS] <COMMAND>`
+
+Commands: `list`, `rename`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue attachments list
+
+*Not in fj.* Show the attached files.
+
+`fjerb issue attachments list [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`-c, --comment <COMMENT>`
+:   A comment instead: its place in `issue view ISSUE comments`, from 0
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue attachments rename
+
+*Not in fj.* Give an attached file another name.
+
+`fjerb issue attachments rename [OPTIONS] <ISSUE> <NAME> <NEW_NAME>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`<NAME>`
+:   The name of the file, or its id when several have the same name
+
+`<NEW_NAME>`
+:   Its new name
+
+`-c, --comment <COMMENT>`
+:   A comment instead: its place in `issue view ISSUE comments`, from 0
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### issue attachments delete
+
+*Not in fj.* Delete an attached file, for good.
+
+`fjerb issue attachments delete [OPTIONS] <ISSUE> <NAME>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`<NAME>`
+:   The name of the file, or its id when several have the same name
+
+`-c, --comment <COMMENT>`
+:   A comment instead: its place in `issue view ISSUE comments`, from 0
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 ### issue react
 
@@ -1774,7 +1855,23 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 `<ISSUE>`
 :   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
 
+`-u, --user <USER>`
+:   Somebody else instead of you, which only an administrator of the server may
+
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### issue subscribers
+
+*Not in fj.* Show who subscribed to an issue. Whoever took part in it, or watches the repository, gets notifications too.
+
+`fjerb issue subscribers [OPTIONS] <ISSUE>`
+
+`<ISSUE>`
+:   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### issue unsubscribe
 
@@ -1784,6 +1881,9 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 `<ISSUE>`
 :   The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+
+`-u, --user <USER>`
+:   Somebody else instead of you, which only an administrator of the server may
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
@@ -1939,6 +2039,11 @@ Search for an issue in a repo.
 
 `-u, --unassigned`
 :   Only those that nobody is assigned to
+
+    Not in fj.
+
+`-b, --unblocked`
+:   Only those that no open issue blocks (see `issue depend`)
 
     Not in fj.
 

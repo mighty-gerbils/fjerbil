@@ -1848,8 +1848,23 @@ list.
 .TP
 \f[CR]<ISSUE>\f[R]
 The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-p, \-\-position <POSITION>\f[R]
+At which place, from 1.
+One that is pinned already moves there
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue pinned
+\f[I]Not in fj.\f[R] Show the pinned issues, in their order.
+.PP
+\f[CR]fjerb issue pinned [OPTIONS]\f[R]
+.TP
+\f[CR]\-r, \-\-repo <REPO>\f[R]
+The repository, as [HOST/]OWNER/NAME
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue unpin
 \f[I]Not in fj.\f[R] Take a pinned issue down.
 .PP
@@ -1900,6 +1915,67 @@ from 0
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue attachments
+\f[I]Not in fj.\f[R] Look after the files that are attached to an issue
+or comment.
+.PP
+\f[CR]fjerb issue attachments [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]rename\f[R], \f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue attachments list
+\f[I]Not in fj.\f[R] Show the attached files.
+.PP
+\f[CR]fjerb issue attachments list [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-c, \-\-comment <COMMENT>\f[R]
+A comment instead: its place in \f[CR]issue view ISSUE comments\f[R],
+from 0
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue attachments rename
+\f[I]Not in fj.\f[R] Give an attached file another name.
+.PP
+\f[CR]fjerb issue attachments rename [OPTIONS] <ISSUE> <NAME> <NEW_NAME>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]<NAME>\f[R]
+The name of the file, or its id when several have the same name
+.TP
+\f[CR]<NEW_NAME>\f[R]
+Its new name
+.TP
+\f[CR]\-c, \-\-comment <COMMENT>\f[R]
+A comment instead: its place in \f[CR]issue view ISSUE comments\f[R],
+from 0
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS issue attachments delete
+\f[I]Not in fj.\f[R] Delete an attached file, for good.
+.PP
+\f[CR]fjerb issue attachments delete [OPTIONS] <ISSUE> <NAME>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]<NAME>\f[R]
+The name of the file, or its id when several have the same name
+.TP
+\f[CR]\-c, \-\-comment <COMMENT>\f[R]
+A comment instead: its place in \f[CR]issue view ISSUE comments\f[R],
+from 0
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SS issue react
 \f[I]Not in fj.\f[R] Add a reaction, and show who reacted how.
 .PP
@@ -1964,8 +2040,25 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .TP
 \f[CR]<ISSUE>\f[R]
 The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-u, \-\-user <USER>\f[R]
+Somebody else instead of you, which only an administrator of the server
+may
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS issue subscribers
+\f[I]Not in fj.\f[R] Show who subscribed to an issue.
+Whoever took part in it, or watches the repository, gets notifications
+too.
+.PP
+\f[CR]fjerb issue subscribers [OPTIONS] <ISSUE>\f[R]
+.TP
+\f[CR]<ISSUE>\f[R]
+The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS issue unsubscribe
 \f[I]Not in fj.\f[R] Get no more notifications about an issue.
 .PP
@@ -1973,6 +2066,10 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .TP
 \f[CR]<ISSUE>\f[R]
 The issue or pull request, as [[HOST/]OWNER/NAME]#NUMBER
+.TP
+\f[CR]\-u, \-\-user <USER>\f[R]
+Somebody else instead of you, which only an administrator of the server
+may
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SS issue timeline
@@ -2113,6 +2210,13 @@ Not in fj.
 .TP
 \f[CR]\-u, \-\-unassigned\f[R]
 Only those that nobody is assigned to
+.RS
+.PP
+Not in fj.
+.RE
+.TP
+\f[CR]\-b, \-\-unblocked\f[R]
+Only those that no open issue blocks (see \f[CR]issue depend\f[R])
 .RS
 .PP
 Not in fj.

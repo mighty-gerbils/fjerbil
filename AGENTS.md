@@ -135,9 +135,9 @@ Drew picks what comes next; the numbers are the order they were listed in on 202
 2. CI runs: done. `rerun --failed` asks for each job, because Forgejo has no request for all of them. Forgejo 16 (git.cons.io) has no steps and no rerun.
 3. PR reviews: done, but for answering a comment, resolving a conversation (neither is in the API) and working on a review that isn't sent yet (`event: PENDING`).
 4. Smoother PRs: done. `pr checkout` keeps fj's names unless `--track` is given, and `pr create` pushes later commits only with `--push`.
-5. Notifications: done, but for subscribing to an issue (see 7).
+5. Notifications: done.
 6. Dashboard: done, for one server at a time.
-7. Issues: done, but for deleting and renaming attachments, moving pins, who follows an issue, and searching for what isn't blocked (#572).
+7. Issues: done, also searching for what isn't blocked (#572): a question for each issue, eight at once.
 8. Repositories: done, but for git notes, git hooks, and the approvals' whitelist of a protected branch.
 9. Runners, and secrets and variables of organisations and users: done, but for jobs that wait for a runner.
 10. Releases: done.

@@ -319,7 +319,7 @@
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")
                         ("position" long: "position" short: #\p type: usize own-help: "own-help-issue-pin-position")))
                 ("pinned" own: #t json: #t own-about: "own-help-cmd-issue-pinned"
-                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-issue-search-repo")))
+                 args: (("repo" long: "repo" short: #\r type: repo help: "help-arg-repo")))
                 ("unpin" own: #t own-about: "own-help-cmd-issue-unpin"
                  args: (("issue" required: #t type: issue own-help: "own-help-issue-any")))
                 ("lock" own: #t own-about: "own-help-cmd-issue-lock"
