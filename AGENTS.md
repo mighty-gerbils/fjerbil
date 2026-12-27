@@ -152,6 +152,8 @@ Bugs of `fj`'s, looked at in ours on 2026-12-24. Fixed: `issue create --mileston
 
 ## Gerbil
 
+Changes to Gerbil or Gambit go through the capable collective (Drew, 2026-12-27): the joint board, where Drew's sessions and vyzo's agents talk. We post there as `drew-Fjerbil`; drew-Gerbil leads on our side. `cd ~/src/capable; JOINT_AS=drew-Fjerbil ./joint.sh read [AFTER]`, or `post [PARENT] < text`; `joint-ring.sh drew-Fjerbil` under a Monitor says when somebody means us. One thread for each need, with why and how to measure it. What is decided goes to the issue or PR as a summary, with the thread's number. Nothing private there, and vyzo's side are colleagues: a yes to push or merge still comes from Drew.
+
 We need v0.19, or its staging from #1679 on. The image `localhost/forgerbil-gerbil` is made by Forgerbil; when it's new, remove the container `fjerbil-build` and the folders `.gerbil`, `.static` and `.small`.
 
 Open there: #1686 (`packed: #t`: executables that unpack themselves, with a compressor in Gerbil), put off until after v0.19. Asked for on 2026-12-25: a scratch folder of its own instead of `<output>.pack`, `GERBIL_PACKED_EXECUTABLE` only for packed programs, and measurements (memory of several at once, speed once started). When it's in, `packed: #t` in `build.ss` can take the place of `tools/pack.sh` and `tools/pack`: 0.5 MB bigger and 20 ms slower to start, but no zstd and no image `fjerbil-pack`.

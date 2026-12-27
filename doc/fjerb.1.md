@@ -2784,7 +2784,7 @@ Manage reviews on a pull request.
 
 `fjerb pr review [OPTIONS] [ID] [COMMAND]`
 
-Commands: `list`, `request`, `unrequest`, `approve`, `request-changes`, `comment`, `dismiss`, `undismiss`, `delete`.
+Commands: `list`, `request`, `unrequest`, `approve`, `request-changes`, `comment`, `draft`, `dismiss`, `undismiss`, `delete`.
 
 `[ID]`
 :   The pull request to act on
@@ -2887,6 +2887,33 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 :   Comment on a line: PATH:LINE:TEXT. Can be given several times
 
     LINE is a number, such as 12, or a range, such as 12-15. ^12 is line 12 as it was before the change, for lines that were removed. The diff has to show the line.
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### pr review draft
+
+*Not in fj.* Collect comments, and send them later: `approve`, `request-changes` or `comment` send all of them. Without options, show them.
+
+`fjerb pr review draft [OPTIONS]`
+
+`-b, --body [<BODY>]`
+:   What to say about the whole of it
+
+    Using this flag without an argument will open your editor.
+
+`--body-file <BODY_FILE>`
+:   Read that from a file, or from standard input with -
+
+`-l, --line <LINE>`
+:   Comment on a line: PATH:LINE:TEXT. Can be given several times
+
+    LINE is a number, such as 12, or a range, such as 12-15. ^12 is line 12 as it was before the change, for lines that were removed. The diff has to show the line.
+
+`--rm <RM>`
+:   Take out the comment with this id
+
+`--discard`
+:   Throw all of it away
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
