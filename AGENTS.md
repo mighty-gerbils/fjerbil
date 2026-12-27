@@ -134,7 +134,7 @@ Drew picks what comes next; the numbers are the order they were listed in on 202
 
 1. Done: `--json` (#213) and `fjerb api` (#748).
 2. CI runs: done. `rerun --failed` asks for each job, because Forgejo has no request for all of them. Forgejo 16 (git.cons.io) has no steps and no rerun.
-3. PR reviews: done, but for answering a comment, resolving a conversation (neither is in the API) and working on a review that isn't sent yet (`event: PENDING`).
+3. PR reviews: done, but for answering a comment and resolving a conversation (neither is in the API). `draft` is a review that isn't sent yet (`event: PENDING`): Forgejo keeps one of each person, wants a text for it (ours is a space without width, `no-text`), and sends its comments with any other review, whose text replaces the old one; that's why `submit-review` looks for one first.
 4. Smoother PRs: done. `pr checkout` keeps fj's names unless `--track` is given, and `pr create` pushes later commits only with `--push`.
 5. Notifications: done.
 6. Dashboard: done, for one server at a time.

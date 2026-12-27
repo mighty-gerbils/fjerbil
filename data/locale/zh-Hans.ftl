@@ -1495,6 +1495,9 @@ msg-artifacts-deleted = 已删除制品 {$name}
 own-help-cmd-pr-review-unrequest = 撤回审查请求
 own-help-pr-review-unrequest-reviewers = 不再请求其审查的用户名
 own-help-pr-review-unrequest-team = 不再请求其审查的团队名
+own-help-cmd-pr-review-draft = 收集评论，稍后发送：`approve`、`request-changes` 或 `comment` 会全部发送。不带选项则显示
+own-help-pr-review-draft-rm = 移除此 id 的评论
+own-help-pr-review-draft-discard = 全部丢弃
 own-help-cmd-pr-review-approve = 批准拉取请求
 own-help-cmd-pr-review-request-changes = 说明合并前需要修改的内容
 own-help-cmd-pr-review-comment = 审查拉取请求，但不批准也不要求修改
@@ -1531,6 +1534,14 @@ msg-pr-review-comment-success = 已审查 #{$number}{$comments ->
         [0] {""}
         *[other] ，含 {$comments} 条行评论
     }
+msg-pr-review-draft-saved = 尚未发送：您对 #{$number} 的审查{$comments ->
+        [0] {""}
+        *[other] ，含 {$comments} 条行评论
+    }
+msg-pr-review-draft-none = 您没有对 #{$number} 的未发送审查
+msg-pr-review-draft-no_comment = 您的未发送审查中没有评论 {$id}。现有：{$ids}
+msg-pr-review-draft-removed = 已移除评论 {$id}
+msg-pr-review-draft-discarded = 已丢弃您对 #{$number} 的未发送审查
 msg-pr-review-no_text = 审查没有内容，未发送
 msg-pr-review-bad_line = 格式不是 PATH:LINE:TEXT：{$line}
 msg-pr-review-no_file = 此拉取请求未修改 {$path}。修改的文件：{$files}

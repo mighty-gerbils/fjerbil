@@ -22,6 +22,7 @@
       ((review-approve) (submit-review r n "APPROVED" #f "pr-review-approve-success"))
       ((review-request-changes) (submit-review r n "REQUEST_CHANGES" #t "pr-review-request-changes-success"))
       ((review-comment) (submit-review r n "COMMENT" (null? (opt-many "line")) "pr-review-comment-success"))
+      ((review-draft) (draft r n))
       ((review-dismiss) (dismiss r n #t)) ((review-undismiss) (dismiss r n #f)) ((review-delete) (delete-review r n))
       ((browse) (let-values (((r n) (number r n))) (browse (norm (need (@ (ask r 'repo_get_pull_request n) 'html_url) "pr does not have html_url")))))
       ((edit-labels) (let-values (((x r n) (pull* r n))) (edit-labels r n)))
@@ -137,7 +138,7 @@
   (let (at (or (@ v 'updated_at) (@ v 'submitted_at)))
     (say "pr-review-list-review_header" 'review_type (cond ((assoc (@ v 'state) '(("APPROVED" . "approved") ("REQUEST_CHANGES" . "changes-requested") ("COMMENT" . "comment") ("PENDING" . "pending"))) => cdr) (else "other"))
          'reviewer (or (@ v 'user 'login) (@ v 'team 'name) "???") 'comments (@n v 'comments_count) 'timestamp (if at (parse-date at) 'none) 'state (cond ((@ v 'stale) "stale") ((@ v 'dismissed) "dismissed") (else "")))
-    (unless (blank? (trim (@s v 'body))) (outln (markdown (@ v 'body))))))
+    (unless (blank? (trim (draft-text v))) (outln (markdown (@ v 'body))))))
 (def (print-review-comments l)
   ;; (path line old?). A comment on a line that was removed has position 0, which fj prints
   (def (key c) (let (new (@n c 'position)) (if (@ c 'path) (if (> new 0) (list (@ c 'path) new #f) (list (@ c 'path) (@n c 'original_position) #t)) (list "???" 0 #f))))
@@ -155,12 +156,48 @@
 ;; ---- a review of our own; fj has none of this
 (def (submit-review r n event text? done)   ; text?: it needs a text, so without one the editor opens
   (let-values (((x r n) (pull* r n)))
-    (let* ((lines (map parse-line-comment (opt-many "line"))) (diff (and (pair? lines) (diff-lines (ask r 'repo_download_pull_diff_or_patch n "diff"))))
-           (comments (map-in-order (lambda (c) (check-line-comment diff c)) lines))   ; before the editor opens
-           (given (or (opt "body") (and (opt "body_file") (read-file-or-stdin (opt "body_file"))))) (body (cond ((eq? given 'empty) (editor "" "md")) (given given) (text? (editor "" "md")) (else ""))))
+    (let* ((comments (line-comments r n)) (d (draft-of r n)) (waiting (if d (@n d 'comments_count) 0)) (kept (draft-text d))   ; Forgejo sends what waits with it, but would drop its text
+           (text? (and text? (or (= waiting 0) (not (equal? event "COMMENT"))))) (body (review-text kept (and text? (blank? kept)))))
       (when (and text? (blank? body)) (bail "pr-review-no_text"))
-      (give (ask r 'repo_create_pull_review n body: (obj 'event event 'body body 'comments comments)))
-      (say done 'number n 'comments (length lines)))))
+      (give (ask r 'repo_create_pull_review n body: (obj 'event event 'comments comments 'body (if (and (equal? event "COMMENT") (null? comments) (blank? body)) no-text body))))
+      (say done 'number n 'comments (+ waiting (length comments))))))
+(def (line-comments r n)   ; before the editor opens
+  (let* ((lines (map parse-line-comment (opt-many "line"))) (diff (and (pair? lines) (diff-lines (ask r 'repo_download_pull_diff_or_patch n "diff")))))
+    (map-in-order (lambda (c) (check-line-comment diff c)) lines)))
+(def (review-text kept ask?)   ; what is given; or what is kept already; ask?: the editor opens without either
+  (let (given (or (opt "body") (and (opt "body_file") (read-file-or-stdin (opt "body_file")))))
+    (cond ((eq? given 'empty) (editor kept "md")) (given given) (ask? (editor "" "md")) (else kept))))
+
+;; ---- a review that isn't sent yet. Forgejo keeps one of each person for a pull request, also what was begun on the web page
+(def no-text (string (integer->char #x200b)))   ; it wants a text for one, and for comments that were kept: a space without width
+(def (draft-of r n)   ; or #f. An administrator gets those of others too
+  (let (l (keep (lambda (v) (equal? (@ v 'state) "PENDING")) (ask-all r 'repo_list_pull_reviews n)))
+    (and (pair? l) (let (me (@ (hit (Repo-api r) 'user_get_current) 'login)) (pick (lambda (v) (equal? (@ v 'user 'login) me)) l)))))
+(def (draft-text d) (let (s (if d (@s d 'body) "")) (if (equal? s no-text) "" s)))
+(def (draft r n)
+  (let-values (((x r n) (pull* r n)))
+    (let* ((new (line-comments r n)) (d (draft-of r n)) (none (lambda () (bail "pr-review-draft-none" 'number n))) (comments (lambda () (or (ask r 'repo_get_pull_review_comments n (@ d 'id)) []))))
+      (cond
+        ((opt "discard") (unless d (none)) (ask r 'repo_delete_pull_review n (@ d 'id)) (say "pr-review-draft-discarded" 'number n))
+        ((opt "rm") =>
+         (lambda (id)
+           (unless d (none))
+           (let (ids (map (lambda (c) (@ c 'id)) (comments)))
+             (unless (member id ids) (bail "pr-review-draft-no_comment" 'id (number->string id) 'ids (join (map number->string ids) ", ")))
+             (ask r 'repo_delete_pull_review_comment n (@ d 'id) id) (say "pr-review-draft-removed" 'id (number->string id)))))
+        ((or (pair? new) (opt "body") (opt "body_file"))
+         (let* ((body (review-text (draft-text d) #f)) (v (give (ask r 'repo_create_pull_review n body: (obj 'event "PENDING" 'comments new 'body (if (blank? body) no-text body))))))
+           (say "pr-review-draft-saved" 'number n 'comments (@n v 'comments_count))))
+        ((not d) (give (void)) (say-err "pr-review-draft-none" 'number n))
+        (else
+         (let (l (comments))
+           (when json-port (hash-put! d 'comments l) (give d))
+           (say "pr-review-draft-saved" 'number n 'comments (length l))
+           (unless (blank? (draft-text d)) (outln (markdown (draft-text d))))
+           (for-each (lambda (c)
+                       (let (new (@n c 'position))
+                         (outln (style 'bold) (@n c 'id) (style 'reset) " " (@s c 'path) ":" (if (> new 0) new (str "^" (@n c 'original_position))) ": " (replace-all (@s c 'body) "\n" "\n    "))))
+                     l)))))))
 
 ;; PATH:LINE:TEXT. LINE is 12 or 12-15, or ^12 for a line as it was before the change
 (defstruct LineComment (path old? first last text))

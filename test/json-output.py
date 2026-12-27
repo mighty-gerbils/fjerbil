@@ -47,7 +47,7 @@ for line, want in [
     ('org create {O} -d About', named('name', O)), ('org edit {O} -d New', named('description', 'New')), ('org team create {O} team -r all', named('name', 'team')), ('org team edit {O} team -d New', named('description', 'New')),
     ('org label add {O} red ff0000', named('name', 'red')), ('org label edit {O} red --new-name blue', named('name', 'blue')), ('org repo create {O} one', named('name', 'one')), ('repo fork {O}/one --name {R}fork', named('fork', True)),
 ]: report(check(line, want))
-report(check(f'pr review {P} comment --body Fine', named('state', 'COMMENT')))
+report(check(f'pr review {P} draft --body Soon', named('state', 'PENDING'))); report(check(f'pr review {P} comment --body Fine', named('state', 'COMMENT')))
 for x in ('approve', 'request-changes'): n += 1; r = run(f'pr review {P} {x} --body Text --json'); bad += bool(r.stdout or r.returncode != 1); seen.add(f'pr review {P} {x}')   # nobody may approve their own; test/reviews.py has the rest
 for x in ('dismiss', 'undismiss'): n += 1; r = run(f'pr review {P} {x} drew --json'); bad += bool(r.stdout or r.returncode != 1); seen.add(f'pr review {P} {x}')
 must(f'issue depend add {I} {P}'); must('org team repo add {O} team one'); must('org team member add {O} team drew')

@@ -565,6 +565,12 @@
                          args: (("body" long: "body" short: #\b kind: maybe own-help: "own-help-pr-review-body-comment")
                                 ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-pr-review-body_file")
                                 ("line" long: "line" short: #\l kind: many own-help: "own-help-pr-review-line")))
+                        ("draft" own: #t json: #t own-about: "own-help-cmd-pr-review-draft"
+                         args: (("body" long: "body" short: #\b kind: maybe own-help: "own-help-pr-review-body")
+                                ("body_file" long: "body-file" type: path conflicts: ("body") own-help: "own-help-pr-review-body_file")
+                                ("line" long: "line" short: #\l kind: many own-help: "own-help-pr-review-line")
+                                ("rm" long: "rm" type: usize conflicts: ("body" "body_file" "line") own-help: "own-help-pr-review-draft-rm")
+                                ("discard" long: "discard" kind: flag conflicts: ("body" "body_file" "line" "rm") own-help: "own-help-pr-review-draft-discard")))
                         ("dismiss" own: #t json: #t own-about: "own-help-cmd-pr-review-dismiss"
                          args: (("review" required: #t own-help: "own-help-pr-review-dismiss-review")
                                 ("message" long: "message" short: #\m own-help: "own-help-pr-review-dismiss-message")))

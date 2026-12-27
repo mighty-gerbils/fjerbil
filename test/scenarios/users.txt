@@ -58,6 +58,7 @@ user repos --starred
 user repos bob --page 2
 issue create One -r bob/a1 --body x
 issue comment bob/a1#1 hello
+$ sleep 1
 issue close bob/a1#1
 $ sleep 1
 user activity

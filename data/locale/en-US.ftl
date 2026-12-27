@@ -1751,6 +1751,9 @@ msg-artifacts-deleted = Artifact {$name} deleted
 own-help-cmd-pr-review-unrequest = Take back a request for a review
 own-help-pr-review-unrequest-reviewers = The usernames of the users not to ask any longer
 own-help-pr-review-unrequest-team = The names of the teams not to ask any longer
+own-help-cmd-pr-review-draft = Collect comments, and send them later: `approve`, `request-changes` or `comment` send all of them. Without options, show them
+own-help-pr-review-draft-rm = Take out the comment with this id
+own-help-pr-review-draft-discard = Throw all of it away
 own-help-cmd-pr-review-approve = Approve a pull request
 own-help-cmd-pr-review-request-changes = Say what has to change before a pull request can be merged
 own-help-cmd-pr-review-comment = Review a pull request without approving it or asking for changes
@@ -1790,6 +1793,15 @@ msg-pr-review-comment-success = Reviewed #{$number}{$comments ->
         [one] , with 1 comment on a line
         *[other] , with {$comments} comments on lines
     }
+msg-pr-review-draft-saved = Not sent yet: your review of #{$number}{$comments ->
+        [0] {""}
+        [one] , with 1 comment on a line
+        *[other] , with {$comments} comments on lines
+    }
+msg-pr-review-draft-none = You have no unsent review of #{$number}
+msg-pr-review-draft-no_comment = Your unsent review has no comment {$id}. It has: {$ids}
+msg-pr-review-draft-removed = Took out comment {$id}
+msg-pr-review-draft-discarded = Threw away your unsent review of #{$number}
 msg-pr-review-no_text = The review has no text, so nothing was sent
 msg-pr-review-bad_line = This isn't PATH:LINE:TEXT: {$line}
 msg-pr-review-no_file = This pull request doesn't change {$path}. It changes: {$files}
