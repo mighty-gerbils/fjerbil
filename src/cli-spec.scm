@@ -624,7 +624,8 @@
                                 ("time" long: "time" short: #\t kind: flag own-help: "own-help-runs-logs-time")))
                         ("rerun" own-about: "own-help-cmd-runs-rerun"
                          args: (("run" type: usize own-help: "own-help-run")
-                                ("job" long: "job" short: #\j own-help: "own-help-runs-rerun-job")))
+                                ("job" long: "job" short: #\j own-help: "own-help-runs-rerun-job")
+                                ("failed" long: "failed" kind: flag conflicts: ("job") own-help: "own-help-runs-rerun-failed")))
                         ("cancel" own-about: "own-help-cmd-runs-cancel"
                          args: (("run" required: #t type: usize own-help: "own-help-run-number")))
                         ("delete" own-about: "own-help-cmd-runs-delete"

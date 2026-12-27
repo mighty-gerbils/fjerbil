@@ -132,7 +132,7 @@ What is wrong in Gerbil v0.19 on a BSD, not reported there yet; `tools/gerbil-bs
 Drew picks what comes next; the numbers are the order they were listed in on 2026-12-23. Numbers with # are issues of forgejo-cli. Forgejo 17's API has 512 operations, `fj` uses 140 (a server gives the list at `/swagger.v1.json`). When something is done, move it out of here and into the manual.
 
 1. Done: `--json` (#213) and `fjerb api` (#748).
-2. CI runs: done, but for running only the failed jobs again. Forgejo 16 (git.cons.io) has no steps and no rerun.
+2. CI runs: done. `rerun --failed` asks for each job, because Forgejo has no request for all of them. Forgejo 16 (git.cons.io) has no steps and no rerun.
 3. PR reviews: done, but for answering a comment, resolving a conversation (neither is in the API) and working on a review that isn't sent yet (`event: PENDING`).
 4. Smoother PRs: done. `pr checkout` keeps fj's names unless `--track` is given, and `pr create` pushes later commits only with `--push`.
 5. Notifications: done, but for subscribing to an issue (see 7).

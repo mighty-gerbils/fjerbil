@@ -123,8 +123,24 @@
 (def (rerun r)
   (let* ((x (the-run r)) (name (opt "job")) (j (and name (the-job (jobs-of r x) name))))
     (rescue (lambda (e) (if (not-found? e) (bail "runs-rerun_unknown") (raise e)))   ; the run is there, so it's the request that isn't known
-      (lambda () (if j (ask r 'rerun_action_job (id-of j)) (ask r 'rerun_action_run (id-of x)))))
-    (if j (say "runs-rerun_job" 'job (@s j 'name) 'number (number x)) (say "runs-rerun" 'number (number x)))))
+      (lambda () (cond (j (rerun-job r x j)) ((opt "failed") (rerun-failed r x))
+                       (else (ask r 'rerun_action_run (id-of x)) (say "runs-rerun" 'number (number x))))))))
+(def (rerun-job r x j) (ask r 'rerun_action_job (id-of j)) (started-again x j))
+(def (started-again x j) (say "runs-rerun_job" 'job (@s j 'name) 'number (number x)))
+;; one request for each. Forgejo starts those that need a job again with it, so a job comes after what it needs, and is asked for only if that hasn't started it
+(def (rerun-failed r x)
+  (def all (jobs-of r x))
+  (def (again? j) (and (member (@s j 'status) '("failure" "cancelled")) #t))
+  (def (same? j) (let (now (job-now r x j)) (and (again? now) (equal? (@ now 'attempt) (@ j 'attempt)))))
+  (let loop ((l (keep again? all)))
+    (if (null? l) (unless (pick again? all) (say-err "runs-rerun_none"))
+        (let (j (or (pick (lambda (j) (null? (@l j 'needs))) l) (pick (lambda (j) (not (needs-one-of? j l all))) l) (car l)))
+          (if (same? j) (rerun-job r x j) (started-again x j))
+          (loop (keep (lambda (k) (not (eq? k j))) l))))))
+;; does j need one of l, or a job that does? Forgejo names what it needs as the workflow does, and a job by its title: with a title of its own it isn't found
+(def (needs-one-of? j l all)
+  (let find ((j j) (seen []))
+    (pick (lambda (k) (and (member (@s k 'name) (@l j 'needs)) (not (memq k seen)) (or (memq k l) (find k (cons k seen))))) all)))
 
 ;; ---- artifacts
 (def (artifacts r query page)

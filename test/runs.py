@@ -81,6 +81,9 @@ r = arts('download', 'odd'); ok('no artifact', r.returncode == 1 and 'There is n
 r = runs('cancel', '2'); ok('finished already', 'finished already' in r.stdout and r.returncode == 0, r)
 r = runs('rerun', '2', '--job', 'bad'); ok('rerun a job', r.stdout == 'Job bad of run 2 started again\n', r)
 r = runs('view', '2', '--wait'); ok('and wait', r.returncode == 1, r)
+r = runs('rerun', '2', '--failed'); ok('rerun what failed: one', r.stdout == 'Job bad of run 2 started again\n', r)
+r = runs('rerun', '1', '--failed'); ok('nothing failed', r.returncode == 0 and r.stdout == '' and r.stderr == 'No job failed or was cancelled\n', r)
+r = runs('rerun', '2', '--failed', '--job', 'bad'); ok('failed or a job', r.returncode == 2, r)
 r = runs('rerun', '1'); ok('rerun', r.stdout == 'Run 1 started again\n', r); time.sleep(1)
 r = runs('rerun', '1'); ok('rerun what runs', r.returncode == 1 and 'version 17' not in r.stderr, r)
 r = runs('delete', '1'); ok('delete what runs', r.returncode == 1, r)
@@ -88,5 +91,18 @@ r = runs('cancel', '1'); ok('cancel', r.stdout == 'Run 1 cancelled\n', r)
 r = runs('view', '1', '--wait'); ok('cancelled', r.returncode == 1 and r.stdout.startswith('#1 cancelled'), r)
 d = lambda *a: run('actions', 'dispatch', *a, '-r', D); r = d('ci.yml', 'main', '--wait'); ok('dispatch and wait', r.returncode == 0 and r.stdout.startswith('#3 success ') and 'success good' in r.stdout, r)
 r = d('ci.yml', 'there', '-w', '--json'); ok('a failed one, json', r.returncode == 1 and json.loads(r.stdout)['status'] == 'failure', r); r = d('none.yml', 'main', '-w'); ok('no such workflow', r.returncode == 1 and r.stdout == '', r)
+# several that failed, and the first of them need the others: each runs again once, what they need first
+MANY = """on: push
+jobs:
+  last: {runs-on: x, needs: [middle], if: always(), steps: [{run: exit 4}]}
+  middle: {runs-on: x, needs: [one], steps: [{run: echo hi}]}
+  good: {runs-on: x, steps: [{run: echo hi}]}
+  one: {runs-on: x, steps: [{run: exit 3}]}
+  two: {runs-on: x, steps: [{run: exit 3}]}
+"""
+push(MANY, 'Many go wrong', 'many'); many = lambda: {j['name']: (j['status'], j['attempt']) for j in json.loads(runs('view', *K, '--wait', '--json').stdout)['jobs']}; K = [str(json.loads(runs('list', '--json').stdout)[0]['index_in_repo'])]
+was = many(); ok('they failed', was == {'last': ('failure', 1), 'middle': ('skipped', 1), 'good': ('success', 1), 'one': ('failure', 1), 'two': ('failure', 1)})
+r = runs('rerun', *K, '--failed'); ok('rerun what failed', sorted(r.stdout.split('\n')[:-1]) == [f'Job {j} of run {K[0]} started again' for j in ('last', 'one', 'two')] and r.returncode == 0, r)
+now = many(); ok('each once', now == {'last': ('failure', 2), 'middle': ('skipped', 2), 'good': ('success', 1), 'one': ('failure', 2), 'two': ('failure', 2)}); print(was, now) if bad else None
 r = runs('delete', '1'); ok('delete', r.stdout == 'Run 1 deleted\n' and 'no run number 1' in runs('view', '1').stderr, r)
 print(f'runs: {n - bad} of {n} right'); sys.exit(bool(bad))
