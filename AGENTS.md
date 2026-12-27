@@ -43,6 +43,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.19.1 | 4,211,744 | 20,910,440 | calls in the code say where they go; the C compiler leaves its order alone (not released) |
 | 0.20.0 | 2,496,280 | 12,618,312 | what nothing reaches taken out of the program and of Gambit's runtime, no inlining, less of OpenSSL, addresses in the data, a launcher that jumps into the program |
 | 0.21.0 | 2,497,880 | 12,619,528 | for more systems, no new commands |
+| 0.22.0 | 2,505,368 | 12,683,208 | places of pins, attachments, subscribers, `--unblocked`, `rerun --failed` |
 
 What makes it small, in `build.ss` and `tools/`:
 
