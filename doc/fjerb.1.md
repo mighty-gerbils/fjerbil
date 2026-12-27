@@ -1661,10 +1661,7 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 `fjerb issue pinned [OPTIONS]`
 
-`-r, --repo <REPO>`
-:   The repository, as [HOST/]OWNER/NAME
-
-Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+Also `-r, --repo <REPO>` and `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
