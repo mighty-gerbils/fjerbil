@@ -42,6 +42,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.19.0 | 4,449,312 | 20,910,440 | our own OpenSSL and Gambit runtime, no unwind tables of libraries, a smaller launcher (not released) |
 | 0.19.1 | 4,211,744 | 20,910,440 | calls in the code say where they go; the C compiler leaves its order alone (not released) |
 | 0.20.0 | 2,496,280 | 12,618,312 | what nothing reaches taken out of the program and of Gambit's runtime, no inlining, less of OpenSSL, addresses in the data, a launcher that jumps into the program |
+| 0.21.0 | 2,497,880 | 12,619,528 | for more systems, no new commands |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -58,23 +59,23 @@ What makes it small, in `build.ss` and `tools/`:
 - `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. An address in the data says how far it is from the one before: −201 KB (4.7%) on 0.19.0, −153 KB on a smaller program. `xz` has only the first, for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
 
-The other systems, 0.21.0 before its release; 0.19.0 is without what `less.py` leaves out. The filter for calls takes 112 KB (riscv64) to 192 KB (s390x) off, measured on 0.19.0 with one frame:
+The other systems, 0.21.0; 0.19.0 is without what `less.py` leaves out. The filter for calls takes 112 KB (riscv64) to 192 KB (s390x) off, measured on 0.19.0 with one frame:
 
 | | Packed | Unpacked | Packed, 0.19.0 |
 | --- | ---: | ---: | ---: |
-| Linux, riscv64 | 2,368,960 | 11,114,496 | 3,740,632 |
-| Linux, loongarch64 | 2,397,360 | 12,366,816 | 3,867,264 |
-| Linux, armv7 | 2,451,824 | 8,972,424 | 4,117,212 |
-| Linux, s390x | 2,533,552 | 13,964,280 | 4,109,072 |
-| Linux, x86 (with SSE2) | 2,691,748 | 11,186,232 | 4,403,884 |
-| Linux, ppc64le | 2,940,752 | 14,660,712 | 4,653,912 |
-| FreeBSD, x86-64 | 2,823,552 | 13,517,744 | 4,634,576 |
-| FreeBSD, ARM64 | 2,673,376 | 12,798,024 | 4,230,880 |
-| NetBSD, x86-64 (`.tar.xz`) | 2,632,020 | 13,758,136 | 4,132,000 |
+| Linux, riscv64 | 2,369,608 | 11,116,688 | 3,740,632 |
+| Linux, loongarch64 | 2,399,152 | 12,369,008 | 3,867,264 |
+| Linux, armv7 | 2,453,488 | 8,973,784 | 4,117,212 |
+| Linux, s390x | 2,533,488 | 13,970,568 | 4,109,072 |
+| Linux, x86 (with SSE2) | 2,691,748 | 11,191,736 | 4,403,884 |
+| Linux, ppc64le | 2,946,640 | 14,662,904 | 4,653,912 |
+| FreeBSD, x86-64 | 2,824,864 | 13,520,144 | 4,634,576 |
+| FreeBSD, ARM64 | 2,674,328 | 12,804,312 | 4,230,880 |
+| NetBSD, x86-64 (`.tar.xz`) | 2,631,972 | 13,760,536 | 4,132,000 |
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
-Whenever we find another way to make programs smaller, write it down everywhere at once (Drew, 2026-12-25): in this section, in the sizes in `README.md`, and in Gerbil's guide to small programs (`src/guide/small-programs.md` there, by a pull request; Drew says yes to each). With a measurement: what it takes off, and what it costs in time to build, to start and to run. If Gerbil itself can do it for everybody, propose that too. The branch `measure/size` on GitHub measures each step with two small programs.
+Whenever we find another way to make programs smaller, write it down everywhere at once (Drew, 2026-12-25): in this section, in the sizes in `README.md`, and in Gerbil's guide to cross-platform binaries (`src/guide/cross-platform-binaries.md` there, by a pull request; Drew says yes to each). With a measurement: what it takes off, and what it costs in time to build, to start and to run. If Gerbil itself can do it for everybody, propose that too. The branch `measure/size` on GitHub measures each step with two small programs.
 
 What is in it now, packed, in KB, without inlining and before the last of OpenSSL went: C (OpenSSL, zlib, musl, Gambit's) 730 and its constants 145; Gambit's runtime in Scheme 370; our own code 335; Gerbil's library 280; `:clan/git` 170; constants, texts among them, 225; tables of labels and procedures 285; names 50.
 
