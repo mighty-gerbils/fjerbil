@@ -276,6 +276,13 @@ An organisation can block somebody, as you can with `user block`. Whoever is a m
 
     fjerb org quota mighty-gerbils --files attachments
 
+`user applications` are your OAuth applications: programs that people sign in to with their account on this forge. `add` prints the client id and the secret, which isn't shown again:
+
+    fjerb user applications add Shop --redirect https://shop.example.com/callback
+    fjerb user applications edit 3 --name Store
+
+Forgejo makes a new secret at every change, whatever it is, and the old one stops working at once. That's why `edit` asks first (`--yes` doesn't). A program that can't keep a secret, on people's own computers, is `--public` and needs none.
+
 ## ADMINISTRATION
 
 *Not in fj.* For administrators of a forge; from elsewhere, name it with `-H`:
@@ -288,6 +295,11 @@ An organisation can block somebody, as you can with `user block`. Whoever is a m
 A new account gets a random password, which is printed, and has to be changed at the first sign-in. With `--password-stdin` you give one yourself. A password is never an option, since others can see the options of a running program.
 
 `admin users delete` refuses while the account has repositories or organisations; `--purge` deletes those too. `admin runners` has the runners that work for every repository, `actions runners` those of one repository, of an organisation or your own. `admin unadopted` has folders that lie among the repositories on the server without being one.
+
+`admin hooks` are webhooks for all repositories of the forge, and work like `repo hooks`. With `--new-repos` a webhook isn't for all: each repository that is made from now on gets its own copy. Forgejo doesn't list those, so keep the number that `add` prints:
+
+    fjerb admin hooks add https://example.com/hook --event repository
+    fjerb admin hooks add https://example.com/ci --new-repos
 
 ## SETTINGS
 
@@ -4762,6 +4774,80 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 `<ID>`
 :   The number before the webhook in the list
 
+### user applications
+
+*Not in fj.* Your OAuth applications: programs that people sign in to with their account here.
+
+`fjerb user applications [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `edit`, `delete`.
+
+### user applications list
+
+*Not in fj.* List them. Their secrets aren't shown.
+
+`fjerb user applications list [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user applications add
+
+*Not in fj.* Add one, and print its id and its secret. The secret isn't shown again.
+
+`fjerb user applications add [OPTIONS] --redirect <REDIRECT> <NAME>`
+
+`<NAME>`
+:   What people see when they are asked whether it may sign them in
+
+`-r, --redirect <REDIRECT>`
+:   Where Forgejo sends people back to. Can be given several times
+
+`--public`
+:   It can't keep a secret, such as a program on people's own computers
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user applications edit
+
+*Not in fj.* Change one. What you leave out stays, but it gets a new secret, and the old one stops working.
+
+`fjerb user applications edit [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the application in the list
+
+`-n, --name <NAME>`
+:   The new name
+
+`-r, --redirect <REDIRECT>`
+:   Where Forgejo sends people back to from now on, instead of the addresses that it has. Can be given several times
+
+`--public`
+:   It can't keep a secret, such as a program on people's own computers
+
+`--confidential`
+:   It can keep a secret, such as a server
+
+`--new-secret`
+:   Change nothing but the secret
+
+`-y, --yes`
+:   Don't ask first
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user applications delete
+
+*Not in fj.* Delete one. Whoever signed in with it has to do without.
+
+`fjerb user applications delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the application in the list
+
+`-y, --yes`
+:   Don't ask first
+
 ### user quota
 
 *Not in fj.* Show how much space you use, and the limits.
@@ -5959,6 +6045,102 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
+### admin hooks
+
+*Not in fj.* Webhooks for all repositories of the forge.
+
+`fjerb admin hooks [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `edit`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin hooks list
+
+*Not in fj.* List them.
+
+`fjerb admin hooks list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin hooks add
+
+*Not in fj.* Add one.
+
+`fjerb admin hooks add [OPTIONS] <URL>`
+
+`<URL>`
+:   Where it goes
+
+`-e, --event <EVENT>`
+:   What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+
+`-t, --type <TYPE>`
+:   What the other side understands [default: forgejo] [possible values: forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams, feishu, wechatwork, packagist]
+
+`-s, --secret <SECRET>`
+:   What Forgejo signs the messages with
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--form`
+:   Send a form instead of JSON
+
+`--new-repos`
+:   Not for all repositories: every one that is made from now on gets its own copy. Forgejo doesn't list such a webhook, so keep its number
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin hooks edit
+
+*Not in fj.* Change a webhook. What you leave out stays.
+
+`fjerb admin hooks edit [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
+`-u, --url <URL>`
+:   The new address
+
+`-e, --event <EVENT>`
+:   What it is told from now on, instead of the events that it has. Can be given several times
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`--on`
+:   Switch it on
+
+`--off`
+:   Switch it off
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin hooks delete
+
+*Not in fj.* Delete one.
+
+`fjerb admin hooks delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
 ### admin cron
 
 *Not in fj.* The tasks that Forgejo does by the clock.
@@ -6315,7 +6497,7 @@ fjerb needs no other programs, not even git. It uses `ssh` for SSH addresses, `g
 
 fjerb keeps fj's commands and adds its own. When it's started under the name `fj`, through a link, it calls itself that.
 
-`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.24.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
+`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.25.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
 
 Better, on purpose:
 
@@ -6332,7 +6514,7 @@ Better, on purpose:
 - When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
-- To servers it calls itself `fjerb/0.24.0`, also under the name `fj`.
+- To servers it calls itself `fjerb/0.25.0`, also under the name `fj`.
 - No `Location: src/….rs` under errors.
 - On a terminal, what others wrote can't command it: characters that would move the cursor, clear the screen or change the window's title are left out of titles, texts and names. fj prints them. Files, diffs and logs of runs are shown as they are, and a pipe or a file gets everything as it was written.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.

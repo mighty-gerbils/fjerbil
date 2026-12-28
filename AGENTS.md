@@ -46,6 +46,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.22.0 | 2,505,368 | 12,683,208 | places of pins, attachments, subscribers, `--unblocked`, `rerun --failed` |
 | 0.23.0 | 2,509,808 | 12,719,368 | `pr review draft`; nothing in a text commands the terminal |
 | 0.24.0 | 2,512,536 | 12,768,360 | webhooks of organisations and users, whom an organisation blocks |
+| 0.25.0 | | | webhooks of the whole forge, OAuth applications |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -144,8 +145,8 @@ Drew picks what comes next; the numbers are the order they were listed in on 202
 8. Repositories: done, but for git notes, git hooks, and the approvals' whitelist of a protected branch.
 9. Runners, and secrets and variables of organisations and users: done, but for jobs that wait for a runner.
 10. Releases: done.
-11. Wikis, packages, organisations: done, but for access tokens (Forgejo wants the password for them), and OAuth applications. The webhooks of repositories, organisations and users are one piece of code, `run-hooks` in `src/cmd-repo-more.ss`; Forgejo has no test message for the last two.
-12. Server admin: `admin` has users, tokens, organisations, addresses, runners, cron and unadopted folders. Left out: quota, webhooks of the whole forge, jobs that wait, and making a repository, an organisation or a key for somebody else.
+11. Wikis, packages, organisations: done, but for access tokens (Forgejo wants the password for them). The webhooks of repositories, organisations, users and the forge are one piece of code, `run-hooks` in `src/cmd-repo-more.ss`; Forgejo has a test message only for a repository's. `user applications`: each change makes a new secret, also of the name only.
+12. Server admin: `admin` has users, tokens, organisations, addresses, runners, webhooks, cron and unadopted folders. A webhook of the forge needs `is_system_webhook` in its `config`; without it Forgejo copies it into new repositories and never lists it (`--new-repos`). Left out: quota, jobs that wait, and making a repository, an organisation or a key for somebody else.
 13. Setup: done: default host (#809), from the environment (#444), settings per repository (#763), several accounts per host (#621), login without a browser (#689), scope of the token (#812, for `auth create-token`; Forgejo gives OAuth logins everything), token from a command (#452), git credential helper (#434), client certificates (#682; `:clan/git` gets them from `src/tls.ss` by its `current-ssl-context`), the right web address when SSH is on another port.
 
 Projects (#487) have no API.

@@ -1,6 +1,6 @@
 .\" Made from fjerb.1.md by tools/manual.py
 .\"
-.TH "FJERB" "1" "" "fjerb 0.24.0 (fj 0.7.0)" "Forgejo from the command line"
+.TH "FJERB" "1" "" "fjerb 0.25.0 (fj 0.7.0)" "Forgejo from the command line"
 .SH NAME
 fjerb \- work with a Forgejo from the command line
 .SH SYNOPSIS
@@ -459,6 +459,23 @@ A full one refuses files of releases and pushes, too.
 .EX
 fjerb org quota mighty\-gerbils \-\-files attachments
 .EE
+.PP
+\f[CR]user applications\f[R] are your OAuth applications: programs that
+people sign in to with their account on this forge.
+\f[CR]add\f[R] prints the client id and the secret, which isn\(aqt shown
+again:
+.IP
+.EX
+fjerb user applications add Shop \-\-redirect https://shop.example.com/callback
+fjerb user applications edit 3 \-\-name Store
+.EE
+.PP
+Forgejo makes a new secret at every change, whatever it is, and the old
+one stops working at once.
+That\(aqs why \f[CR]edit\f[R] asks first (\f[CR]\-\-yes\f[R]
+doesn\(aqt).
+A program that can\(aqt keep a secret, on people\(aqs own computers, is
+\f[CR]\-\-public\f[R] and needs none.
 .SH ADMINISTRATION
 \f[I]Not in fj.\f[R] For administrators of a forge; from elsewhere, name
 it with \f[CR]\-H\f[R]:
@@ -483,6 +500,18 @@ or organisations; \f[CR]\-\-purge\f[R] deletes those too.
 or your own.
 \f[CR]admin unadopted\f[R] has folders that lie among the repositories
 on the server without being one.
+.PP
+\f[CR]admin hooks\f[R] are webhooks for all repositories of the forge,
+and work like \f[CR]repo hooks\f[R].
+With \f[CR]\-\-new\-repos\f[R] a webhook isn\(aqt for all: each
+repository that is made from now on gets its own copy.
+Forgejo doesn\(aqt list those, so keep the number that \f[CR]add\f[R]
+prints:
+.IP
+.EX
+fjerb admin hooks add https://example.com/hook \-\-event repository
+fjerb admin hooks add https://example.com/ci \-\-new\-repos
+.EE
 .SH SETTINGS
 \f[I]Not in fj.\f[R] \f[CR]fjerb config\f[R] keeps settings where git
 has its own, in \f[CR]\(ti/.gitconfig\f[R] or in \f[CR].git/config\f[R]
@@ -4898,6 +4927,82 @@ Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .TP
 \f[CR]<ID>\f[R]
 The number before the webhook in the list
+.SS user applications
+\f[I]Not in fj.\f[R] Your OAuth applications: programs that people sign
+in to with their account here.
+.PP
+\f[CR]fjerb user applications [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]edit\f[R],
+\f[CR]delete\f[R].
+.SS user applications list
+\f[I]Not in fj.\f[R] List them.
+Their secrets aren\(aqt shown.
+.PP
+\f[CR]fjerb user applications list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user applications add
+\f[I]Not in fj.\f[R] Add one, and print its id and its secret.
+The secret isn\(aqt shown again.
+.PP
+\f[CR]fjerb user applications add [OPTIONS] \-\-redirect <REDIRECT> <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+What people see when they are asked whether it may sign them in
+.TP
+\f[CR]\-r, \-\-redirect <REDIRECT>\f[R]
+Where Forgejo sends people back to.
+Can be given several times
+.TP
+\f[CR]\-\-public\f[R]
+It can\(aqt keep a secret, such as a program on people\(aqs own
+computers
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user applications edit
+\f[I]Not in fj.\f[R] Change one.
+What you leave out stays, but it gets a new secret, and the old one
+stops working.
+.PP
+\f[CR]fjerb user applications edit [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the application in the list
+.TP
+\f[CR]\-n, \-\-name <NAME>\f[R]
+The new name
+.TP
+\f[CR]\-r, \-\-redirect <REDIRECT>\f[R]
+Where Forgejo sends people back to from now on, instead of the addresses
+that it has.
+Can be given several times
+.TP
+\f[CR]\-\-public\f[R]
+It can\(aqt keep a secret, such as a program on people\(aqs own
+computers
+.TP
+\f[CR]\-\-confidential\f[R]
+It can keep a secret, such as a server
+.TP
+\f[CR]\-\-new\-secret\f[R]
+Change nothing but the secret
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user applications delete
+\f[I]Not in fj.\f[R] Delete one.
+Whoever signed in with it has to do without.
+.PP
+\f[CR]fjerb user applications delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the application in the list
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
 .SS user quota
 \f[I]Not in fj.\f[R] Show how much space you use, and the limits.
 .PP
@@ -6070,6 +6175,101 @@ Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 The number before its name in the list
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin hooks
+\f[I]Not in fj.\f[R] Webhooks for all repositories of the forge.
+.PP
+\f[CR]fjerb admin hooks [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]edit\f[R],
+\f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin hooks list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb admin hooks list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin hooks add
+\f[I]Not in fj.\f[R] Add one.
+.PP
+\f[CR]fjerb admin hooks add [OPTIONS] <URL>\f[R]
+.TP
+\f[CR]<URL>\f[R]
+Where it goes
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told, such as push, create, issues, pull_request or release.
+Can be given several times.
+Without it, push
+.TP
+\f[CR]\-t, \-\-type <TYPE>\f[R]
+What the other side understands [default: forgejo] [possible values:
+forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams,
+feishu, wechatwork, packagist]
+.TP
+\f[CR]\-s, \-\-secret <SECRET>\f[R]
+What Forgejo signs the messages with
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-form\f[R]
+Send a form instead of JSON
+.TP
+\f[CR]\-\-new\-repos\f[R]
+Not for all repositories: every one that is made from now on gets its
+own copy.
+Forgejo doesn\(aqt list such a webhook, so keep its number
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin hooks edit
+\f[I]Not in fj.\f[R] Change a webhook.
+What you leave out stays.
+.PP
+\f[CR]fjerb admin hooks edit [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.TP
+\f[CR]\-u, \-\-url <URL>\f[R]
+The new address
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told from now on, instead of the events that it has.
+Can be given several times
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-\-on\f[R]
+Switch it on
+.TP
+\f[CR]\-\-off\f[R]
+Switch it off
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin hooks delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb admin hooks delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SS admin cron
 \f[I]Not in fj.\f[R] The tasks that Forgejo does by the clock.
 .PP
@@ -6407,7 +6607,7 @@ When it\(aqs started under the name \f[CR]fj\f[R], through a link, it
 calls itself that.
 .PP
 \f[CR]fjerb version\f[R] says its own version, and that of the fj whose
-commands it has: \f[CR]fjerb 0.24.0 (fj 0.7.0)\f[R].
+commands it has: \f[CR]fjerb 0.25.0 (fj 0.7.0)\f[R].
 Under the name \f[CR]fj\f[R] it says \f[CR]fj v0.7.0\f[R], as fj does.
 \f[CR]\-\-check\f[R] looks for a newer release of fjerb on git.cons.io,
 or, under the name \f[CR]fj\f[R], of fj on codeberg.org.
@@ -6462,7 +6662,7 @@ fj now and then opens it on an empty file, before the text is written.
 An issue form takes negative numbers, and keeps what you typed as it is
 instead of putting backslashes in it.
 .IP \(bu 2
-To servers it calls itself \f[CR]fjerb/0.24.0\f[R], also under the name
+To servers it calls itself \f[CR]fjerb/0.25.0\f[R], also under the name
 \f[CR]fj\f[R].
 .IP \(bu 2
 No \f[CR]Location: src/\&....rs\f[R] under errors.
