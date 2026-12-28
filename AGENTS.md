@@ -25,7 +25,7 @@ A child of `fj` 0.7.0 (Rust), which it's a port of. It has all of `fj`'s command
 - FreeBSD (`.github/workflows/bsd.yml`, in a virtual machine on GitHub's Linux): `tools/gerbil-bsd.sh` compiles Gerbil there, 40 minutes, kept in GitHub's cache; `tools/bsd.sh` then makes our OpenSSL, Gambit's runtime, the program, and packs it; `tools/bsd-arm64.sh` does that again with a C compiler for ARM64, since an ARM64 FreeBSD on GitHub is only emulated. `test/bsd.sh` runs every test on a newer FreeBSD. It's built on 14.5 and runs there and on 15.2. NetBSD: `netbsd.yml`. See BSD.
 - Before a release: is there a newer OpenSSL (`tools/openssl.sh`)? Its faults are ours.
 - Before calling something done, run the tests on the program to give away: `test/server.sh FORGEJO && test/everywhere.sh $PWD/…/fjerb` (see Tests). After a change to commands or help also `tools/manual.py .static/bin/fjerb` (`--check` only looks).
-- Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`.
+- Forgejo-cli's source, crates and the test servers' data are in `~/.cache/fjerbil-scratch`; what tests write is in `.out`. `/tmp` is memory on Drew's PC: `export TMPDIR=~/.cache/fjerbil-scratch/tmp` before builds and tests here (Drew, 2026-12-28). It can't be in the repository: a folder there isn't outside of a clone, which tests need.
 - A value of an option: `#f` when it's absent, `'empty` when given without its value, `'false` for false.
 - JSON objects are tables with symbols as keys: `(@ x 'user 'login)`, `#f` when it isn't there.
 

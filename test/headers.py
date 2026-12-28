@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """headers.py OURS: what a server gets from us: our name, once, and no header twice."""
+from where import KEYS
 import sys, subprocess, threading, http.server, tempfile, os
 got = []
 class H(http.server.BaseHTTPRequestHandler):
