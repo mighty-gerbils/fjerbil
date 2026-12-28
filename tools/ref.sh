@@ -8,7 +8,7 @@ start() {   # name data port sshport
   podman run -d --name $1 --userns=keep-id:uid=1000,gid=1000 -p 127.0.0.1:$3:3000 -p 127.0.0.1:$4:2222 --security-opt label=disable -v "$2:/var/lib/gitea" \
     -e FORGEJO__security__INSTALL_LOCK=true -e FORGEJO__security__SECRET_KEY=fjerbil -e FORGEJO__database__DB_TYPE=sqlite3 -e FORGEJO__server__ROOT_URL=http://localhost:$3/ -e FORGEJO__server__SSH_PORT=$4 -e FORGEJO__server__SSH_LISTEN_PORT=2222 \
     -e FORGEJO__server__SSH_DOMAIN=localhost -e FORGEJO__server__START_SSH_SERVER=true -e FORGEJO__migrations__ALLOW_LOCALNETWORKS=true -e FORGEJO__server__OFFLINE_MODE=true -e FORGEJO__actions__ENABLED=true -e FORGEJO__quota__ENABLED=true -e FORGEJO__log__LEVEL=Warn \
-    codeberg.org/forgejo/forgejo:17.0.4-rootless >/dev/null
+    data.forgejo.org/forgejo/forgejo:17.0.4-rootless >/dev/null
 }
 ready() { for i in $(seq 100); do curl -fs http://localhost:$1/api/v1/version >/dev/null 2>&1 && return; sleep 0.2; done; echo "no answer on port $1" >&2; exit 1; }
 podman rm -f -t 1 fjerbil-ref fjerbil-ref2 >/dev/null 2>&1 || true

@@ -44,7 +44,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.20.0 | 2,496,280 | 12,618,312 | what nothing reaches taken out of the program and of Gambit's runtime, no inlining, less of OpenSSL, addresses in the data, a launcher that jumps into the program |
 | 0.21.0 | 2,497,880 | 12,619,528 | for more systems, no new commands |
 | 0.22.0 | 2,505,368 | 12,683,208 | places of pins, attachments, subscribers, `--unblocked`, `rerun --failed` |
-| 0.23.0 | 2,509,848 | 12,719,368 | `pr review draft`; nothing in a text commands the terminal |
+| 0.23.0 | 2,509,808 | 12,719,368 | `pr review draft`; nothing in a text commands the terminal |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -104,7 +104,7 @@ What a start costs, measured on 2026-12-26 with programs taken in turn, because 
 
 They run ours through a link named `fj` (`test/as-fj.sh`), so the outputs can be compared. `FJERB_HELP=fj` leaves out our own help texts, and the tests set it: what is `fj`'s must stay the same to the letter.
 
-Without containers, and what GitHub does on each platform: `test/server.sh FORGEJO` starts the program Forgejo (17.0.4) twice, on 3117 and 3118, and `test/everywhere.sh PROGRAM` runs everything at the same time, in a minute; with the real `fj` 0.7.0 in PATH (its authors' program) it compares with that too. `HERE=1` before one of the scripts below does the same for that one. `test/known-differences.txt`: the steps that may differ; another one is an error. Not in there: `test/runs.py`, which needs a runner, `test/login.py`, and `--pty` and `--lang`.
+Without containers, and what GitHub does on each platform: `test/server.sh FORGEJO` starts the program Forgejo (17.0.4) twice, on 3117 and 3118, and `test/everywhere.sh PROGRAM` runs everything at the same time, in a minute; with the real `fj` 0.7.0 in PATH (its authors' program) it compares with that too. `HERE=1` before one of the scripts below does the same for that one. On GitHub, Forgejo and the real `fj` are our own copies, in the release `test-tools` of the mirror, with their checksums in `test/tools.sha256` (Drew, 2026-12-27: Codeberg was down when 0.23.0 had to be tested). For another version of either: new files there, their checksums, and the names in `test.yml`. FreeBSD has both from its packages and from crates.io. The image that `tools/ref.sh` takes is from data.forgejo.org, Forgejo's own registry. `test/known-differences.txt`: the steps that may differ; another one is an error. Not in there: `test/runs.py`, which needs a runner, `test/login.py`, and `--pty` and `--lang`.
 
 With containers: the real `fj` runs in `fjerbil-real` (`Containerfile.test`, host network); it needs the image `localhost/fj:0.7.0`, which was built without `version --check`.
 
