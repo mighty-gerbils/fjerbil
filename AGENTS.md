@@ -44,6 +44,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.20.0 | 2,496,280 | 12,618,312 | what nothing reaches taken out of the program and of Gambit's runtime, no inlining, less of OpenSSL, addresses in the data, a launcher that jumps into the program |
 | 0.21.0 | 2,497,880 | 12,619,528 | for more systems, no new commands |
 | 0.22.0 | 2,505,368 | 12,683,208 | places of pins, attachments, subscribers, `--unblocked`, `rerun --failed` |
+| 0.23.0 | 2,509,848 | 12,719,368 | `pr review draft`; nothing in a text commands the terminal |
 
 What makes it small, in `build.ss` and `tools/`:
 
