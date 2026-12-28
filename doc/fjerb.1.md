@@ -260,6 +260,12 @@ Packages are in no repository but belong to a user or an organisation, you if yo
 
 For organisations there are `org rename`, `org delete`, `org remove-member` and `org avatar`, and for yourself `user avatar` and `user blocked`.
 
+`org hooks` and `user hooks` are webhooks for all repositories of an organisation, or for all of yours. They work like `repo hooks`, but Forgejo can't send them a test message:
+
+    fjerb org hooks add mighty-gerbils https://example.com/hook --event release
+    fjerb org hooks edit mighty-gerbils 7 --off
+    fjerb user hooks list
+
 `user quota` and `org quota` show how much space is used, and the limits if the server names them: it can have one that it doesn't show. A full one refuses files of releases and pushes, too. `--files attachments`, `packages` or `artifacts` lists what takes up the space, the largest first:
 
     fjerb org quota mighty-gerbils --files attachments
@@ -1024,7 +1030,7 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 :   The new address
 
 `-e, --event <EVENT>`
-:   What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+:   What it is told from now on, instead of the events that it has. Can be given several times
 
 `-b, --branch <BRANCH>`
 :   Only for branches that fit this pattern
@@ -4667,6 +4673,89 @@ Verifies a GPG key You need to have the to-be-verified key installed locally in 
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
+### user hooks
+
+*Not in fj.* Webhooks for all your repositories.
+
+`fjerb user hooks [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `edit`, `delete`.
+
+### user hooks list
+
+*Not in fj.* List them.
+
+`fjerb user hooks list [OPTIONS]`
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user hooks add
+
+*Not in fj.* Add one.
+
+`fjerb user hooks add [OPTIONS] <URL>`
+
+`<URL>`
+:   Where it goes
+
+`-e, --event <EVENT>`
+:   What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+
+`-t, --type <TYPE>`
+:   What the other side understands [default: forgejo] [possible values: forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams, feishu, wechatwork, packagist]
+
+`-s, --secret <SECRET>`
+:   What Forgejo signs the messages with
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--form`
+:   Send a form instead of JSON
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user hooks edit
+
+*Not in fj.* Change a webhook. What you leave out stays.
+
+`fjerb user hooks edit [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
+`-u, --url <URL>`
+:   The new address
+
+`-e, --event <EVENT>`
+:   What it is told from now on, instead of the events that it has. Can be given several times
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`--on`
+:   Switch it on
+
+`--off`
+:   Switch it off
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### user hooks delete
+
+*Not in fj.* Delete one.
+
+`fjerb user hooks delete [OPTIONS] <ID>`
+
+`<ID>`
+:   The number before the webhook in the list
+
 ### user quota
 
 *Not in fj.* Show how much space you use, and the limits.
@@ -5312,6 +5401,101 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `<USER>`
 :   The user
+
+### org hooks
+
+*Not in fj.* Webhooks for all repositories of an organisation.
+
+`fjerb org hooks [OPTIONS] <COMMAND>`
+
+Commands: `list`, `add`, `edit`, `delete`.
+
+### org hooks list
+
+*Not in fj.* List them.
+
+`fjerb org hooks list [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The organisation
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### org hooks add
+
+*Not in fj.* Add one.
+
+`fjerb org hooks add [OPTIONS] <ORG> <URL>`
+
+`<ORG>`
+:   The organisation
+
+`<URL>`
+:   Where it goes
+
+`-e, --event <EVENT>`
+:   What it is told, such as push, create, issues, pull_request or release. Can be given several times. Without it, push
+
+`-t, --type <TYPE>`
+:   What the other side understands [default: forgejo] [possible values: forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams, feishu, wechatwork, packagist]
+
+`-s, --secret <SECRET>`
+:   What Forgejo signs the messages with
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--form`
+:   Send a form instead of JSON
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### org hooks edit
+
+*Not in fj.* Change a webhook. What you leave out stays.
+
+`fjerb org hooks edit [OPTIONS] <ORG> <ID>`
+
+`<ORG>`
+:   The organisation
+
+`<ID>`
+:   The number before the webhook in the list
+
+`-u, --url <URL>`
+:   The new address
+
+`-e, --event <EVENT>`
+:   What it is told from now on, instead of the events that it has. Can be given several times
+
+`-b, --branch <BRANCH>`
+:   Only for branches that fit this pattern
+
+`--authorization <AUTHORIZATION>`
+:   The Authorization header to send
+
+`--on`
+:   Switch it on
+
+`--off`
+:   Switch it off
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### org hooks delete
+
+*Not in fj.* Delete one.
+
+`fjerb org hooks delete [OPTIONS] <ORG> <ID>`
+
+`<ORG>`
+:   The organisation
+
+`<ID>`
+:   The number before the webhook in the list
 
 ### org quota
 

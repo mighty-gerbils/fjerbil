@@ -1,7 +1,7 @@
 ;;; cmd-repo-more.ss: what fj lacks for repositories: fjerb branch …, tag protect …, and repo collaborators, teams, keys, hooks, topics,
 ;;; mirrors, sync, transfer, generate, commits, files, stargazers and forks.
 (import :std/encoding/base64 ./sys ./text ./ftl ./style ./fail ./types ./date ./json ./api ./repo-info ./ui (only-in ./cmd-small run-tag status-mark rust-duration) (only-in ./cmd-repo run-repo))
-(export run-branch run-tags run-repos)
+(export run-branch run-tags run-repos run-hooks)
 
 (def (here) (open-repo (opt "repo") (opt "remote") (lambda () (fail! "couldn't get repo name, try specifying with --repo"))))
 (def (show-list l none f) (give (or l [])) (if (null? (or l [])) (say-err none) (for-each f l)))
@@ -77,18 +77,9 @@
     ((keys-list) (show-list (ask-all (here) 'repo_list_keys) "deploy-keys-none" show-key))
     ((keys-add) (let (r (here)) (show-key (give (ask r 'repo_create_key body: (obj 'title (opt "title") 'key (trim (read-file-or-stdin (opt "file"))) 'read_only (bool (not (opt "write")))))))))
     ((keys-delete) (ask (here) 'repo_delete_key (opt "id")) (say "deploy-keys-deleted" 'id (number->string (opt "id"))))
-    ((hooks-list) (show-list (ask-all (here) 'repo_list_hooks) "hooks-none" show-hook))
-    ((hooks-add)
-     (let* ((events (or (opt "event") '("push")))
-            (x (ask (here) 'repo_create_hook body: (obj 'type (opt "type") 'active #t 'events events 'branch_filter (opt "branch") 'authorization_header (opt "authorization")
-                                                        'config (obj 'url (opt "url") 'content_type (if (opt "form") "form" "json") 'secret (opt "secret")))))
-            (lost (keep (lambda (e) (not (member e (@l x 'events)))) events)))
-       (when (and (pair? lost) (null? (@l x 'events))) (ask (here) 'repo_delete_hook (@n x 'id)) (bail "hooks-unknown_event" 'event (names lost)))   ; Forgejo leaves out what it doesn't know, and says nothing
-       (give x) (show-hook x)))
-    ((hooks-edit) (edit-hook (here) (opt "id")))
-    ((write-file) (write-file)) ((delete-file) (delete-file!)) ((times) (show-times (here)))
-    ((hooks-delete) (ask (here) 'repo_delete_hook (opt "id")) (say "hooks-deleted" 'id (number->string (opt "id"))))
+    ((hooks-list hooks-add hooks-edit hooks-delete) (let (r (here)) (run-hooks cmd "repo" (lambda args (apply ask r args)) (lambda (what) (ask-all r what)))))
     ((hooks-test) (ask (here) 'repo_test_hook (opt "id")) (say "hooks-tested" 'id (number->string (opt "id"))))
+    ((write-file) (write-file)) ((delete-file) (delete-file!)) ((times) (show-times (here)))
     ((topics-list) (show-list (@l (ask (here) 'repo_list_topics) 'topics) "topics-none" outln))
     ((topics-add) (each "topics" 'repo_add_topic "topics-added")) ((topics-remove) (each "topics" 'repo_delete_topic "topics-removed"))
     ((mirrors-list) (show-list (ask-all (here) 'repo_list_push_mirrors) "mirrors-none" show-mirror))
@@ -146,12 +137,26 @@
     (say "repo-file-deleted" 'path path 'commit (short (@s (give (ask r 'repo_delete_file path body: (commit-fields 'sha (@s old 'sha)))) 'commit 'sha)))))
 (def (commit-fields . more) (apply obj 'message (opt "message") 'branch (opt "branch") 'new_branch (opt "new_branch") more))
 
-;; ---- webhooks. What isn't sent, Forgejo resets: the events to push, the branches to all
-(def (edit-hook r id)
-  (let* ((x (ask r 'repo_get_hook id)) (events (@l x 'events)) (new (opt "event")) (has? (lambda (e) (member e events)))
+;; ---- webhooks, of a repository, an organisation or oneself. hit and hit-all ask what is named whose_…_hook
+(def (run-hooks cmd whose hit hit-all)
+  (def (at what) (string->symbol (str whose "_" what))) (def id (opt "id"))
+  (case cmd
+    ((hooks-list) (show-list (hit-all (at "list_hooks")) "hooks-none" show-hook))
+    ((hooks-add)
+     (let* ((events (or (opt "event") '("push")))
+            (x (hit (at "create_hook") body: (obj 'type (opt "type") 'active #t 'events events 'branch_filter (opt "branch") 'authorization_header (opt "authorization")
+                                                  'config (obj 'url (opt "url") 'content_type (if (opt "form") "form" "json") 'secret (opt "secret")))))
+            (lost (keep (lambda (e) (not (member e (@l x 'events)))) events)))
+       (when (and (pair? lost) (null? (@l x 'events))) (hit (at "delete_hook") (@n x 'id)) (bail "hooks-unknown_event" 'event (names lost)))   ; Forgejo leaves out what it doesn't know, and says nothing
+       (give x) (show-hook x)))
+    ((hooks-edit) (edit-hook at hit id))
+    ((hooks-delete) (hit (at "delete_hook") id) (say "hooks-deleted" 'id (number->string id)))))
+;; What isn't sent, Forgejo resets: the events to push, the branches to all
+(def (edit-hook at hit id)
+  (let* ((x (hit (at "get_hook") id)) (events (@l x 'events)) (new (opt "event")) (has? (lambda (e) (member e events)))
          (same (append (keep identity (list (and (or (has? "pull_request_review_approved") (has? "pull_request_review_rejected")) "pull_request_review")))   ; and it has other names for what it takes than for what it gives
                        (map (lambda (e) (cond ((equal? e "issues") "issues_only") ((equal? e "pull_request") "pull_request_only") (else e))) events)))
-         (y (ask r 'repo_edit_hook id body: (let (o (obj 'active (cond ((opt "on") #t) ((opt "off") 'false) (else (bool (@ x 'active)))) 'events (or new same) 'authorization_header (or (opt "authorization") (@ x 'authorization_header)) 'config (and (opt "url") (obj 'url (opt "url")))))
+         (y (hit (at "edit_hook") id body: (let (o (obj 'active (cond ((opt "on") #t) ((opt "off") 'false) (else (bool (@ x 'active)))) 'events (or new same) 'authorization_header (or (opt "authorization") (@ x 'authorization_header)) 'config (and (opt "url") (obj 'url (opt "url")))))
                                                   (hash-put! o 'branch_filter (or (opt "branch") (@s x 'branch_filter))) o)))
          (lost (keep (lambda (e) (not (member e (@l y 'events)))) (or new events))))
     (unless (null? lost) (say-err "hooks-not_taken" 'event (names lost)))

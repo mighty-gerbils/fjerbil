@@ -1,5 +1,5 @@
-;;; cmd-extras.ss: what fj lacks for wikis, organisations and users, and fjerb package ….
-(import ./sys :std/encoding/base64 ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui (only-in ./cmd-small run-wiki) (only-in ./cmd-org run-org) (only-in ./cmd-user run-user))
+;;; cmd-extras.ss: what fj lacks for wikis, organisations and users, and fjerb package …. Webhooks are in cmd-repo-more.ss
+(import ./sys :std/encoding/base64 ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui (only-in ./cmd-small run-wiki) (only-in ./cmd-org run-org) (only-in ./cmd-user run-user) (only-in ./cmd-repo-more run-hooks))
 (export run-wikis run-orgs run-users run-package)
 
 (def (sure! id . args) (unless (or (opt "yes") (apply confirm? id args)) (bail "not_confirmed")))
@@ -42,6 +42,7 @@
     ((avatar) (if (opt "unset") (begin (hit (api-here) 'org_delete_avatar org) (say "avatar-unset"))
                   (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'org_update_avatar org body: (obj 'image i)) (say "avatar-set"))))
     ((quota) (quota (api-here) "org" (list org)))
+    ((hooks-list hooks-add hooks-edit hooks-delete) (let (api (api-here)) (run-hooks cmd "org" (lambda (what . args) (apply hit api what org args)) (lambda (what) (hit-all api what org)))))
     (else (run-org cmd))))
 
 ;; ---- user blocked, avatar
@@ -54,6 +55,7 @@
     ((avatar) (if (opt "unset") (begin (hit (api-here) 'user_delete_avatar) (say "avatar-unset"))
                   (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'user_update_avatar body: (obj 'image i)) (say "avatar-set"))))
     ((quota) (quota (api-here) "user" []))
+    ((hooks-list hooks-add hooks-edit hooks-delete) (let (api (api-here)) (run-hooks cmd "user" (lambda args (apply hit api args)) (lambda (what) (hit-all api what)))))
     (else (run-user cmd))))
 
 ;; ---- org quota, user quota

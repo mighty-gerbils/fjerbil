@@ -427,6 +427,17 @@ For organisations there are \f[CR]org rename\f[R],
 \f[CR]org avatar\f[R], and for yourself \f[CR]user avatar\f[R] and
 \f[CR]user blocked\f[R].
 .PP
+\f[CR]org hooks\f[R] and \f[CR]user hooks\f[R] are webhooks for all
+repositories of an organisation, or for all of yours.
+They work like \f[CR]repo hooks\f[R], but Forgejo can\(aqt send them a
+test message:
+.IP
+.EX
+fjerb org hooks add mighty\-gerbils https://example.com/hook \-\-event release
+fjerb org hooks edit mighty\-gerbils 7 \-\-off
+fjerb user hooks list
+.EE
+.PP
 \f[CR]user quota\f[R] and \f[CR]org quota\f[R] show how much space is
 used, and the limits if the server names them: it can have one that it
 doesn\(aqt show.
@@ -1249,9 +1260,8 @@ The number before the webhook in the list
 The new address
 .TP
 \f[CR]\-e, \-\-event <EVENT>\f[R]
-What it is told, such as push, create, issues, pull_request or release.
-Can be given several times.
-Without it, push
+What it is told from now on, instead of the events that it has.
+Can be given several times
 .TP
 \f[CR]\-b, \-\-branch <BRANCH>\f[R]
 Only for branches that fit this pattern
@@ -4797,6 +4807,86 @@ The ID of the GPG key to verify as shown in \f[CR]user gpg list\f[R]
 \f[CR]fjerb user blocked [OPTIONS]\f[R]
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user hooks
+\f[I]Not in fj.\f[R] Webhooks for all your repositories.
+.PP
+\f[CR]fjerb user hooks [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]edit\f[R],
+\f[CR]delete\f[R].
+.SS user hooks list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb user hooks list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user hooks add
+\f[I]Not in fj.\f[R] Add one.
+.PP
+\f[CR]fjerb user hooks add [OPTIONS] <URL>\f[R]
+.TP
+\f[CR]<URL>\f[R]
+Where it goes
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told, such as push, create, issues, pull_request or release.
+Can be given several times.
+Without it, push
+.TP
+\f[CR]\-t, \-\-type <TYPE>\f[R]
+What the other side understands [default: forgejo] [possible values:
+forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams,
+feishu, wechatwork, packagist]
+.TP
+\f[CR]\-s, \-\-secret <SECRET>\f[R]
+What Forgejo signs the messages with
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-form\f[R]
+Send a form instead of JSON
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user hooks edit
+\f[I]Not in fj.\f[R] Change a webhook.
+What you leave out stays.
+.PP
+\f[CR]fjerb user hooks edit [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.TP
+\f[CR]\-u, \-\-url <URL>\f[R]
+The new address
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told from now on, instead of the events that it has.
+Can be given several times
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-\-on\f[R]
+Switch it on
+.TP
+\f[CR]\-\-off\f[R]
+Switch it off
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS user hooks delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb user hooks delete [OPTIONS] <ID>\f[R]
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
 .SS user quota
 \f[I]Not in fj.\f[R] Show how much space you use, and the limits.
 .PP
@@ -5459,6 +5549,98 @@ The organisation
 .TP
 \f[CR]<USER>\f[R]
 The user
+.SS org hooks
+\f[I]Not in fj.\f[R] Webhooks for all repositories of an organisation.
+.PP
+\f[CR]fjerb org hooks [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]edit\f[R],
+\f[CR]delete\f[R].
+.SS org hooks list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb org hooks list [OPTIONS] <ORG>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS org hooks add
+\f[I]Not in fj.\f[R] Add one.
+.PP
+\f[CR]fjerb org hooks add [OPTIONS] <ORG> <URL>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<URL>\f[R]
+Where it goes
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told, such as push, create, issues, pull_request or release.
+Can be given several times.
+Without it, push
+.TP
+\f[CR]\-t, \-\-type <TYPE>\f[R]
+What the other side understands [default: forgejo] [possible values:
+forgejo, gitea, gogs, slack, discord, dingtalk, telegram, msteams,
+feishu, wechatwork, packagist]
+.TP
+\f[CR]\-s, \-\-secret <SECRET>\f[R]
+What Forgejo signs the messages with
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-form\f[R]
+Send a form instead of JSON
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS org hooks edit
+\f[I]Not in fj.\f[R] Change a webhook.
+What you leave out stays.
+.PP
+\f[CR]fjerb org hooks edit [OPTIONS] <ORG> <ID>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
+.TP
+\f[CR]\-u, \-\-url <URL>\f[R]
+The new address
+.TP
+\f[CR]\-e, \-\-event <EVENT>\f[R]
+What it is told from now on, instead of the events that it has.
+Can be given several times
+.TP
+\f[CR]\-b, \-\-branch <BRANCH>\f[R]
+Only for branches that fit this pattern
+.TP
+\f[CR]\-\-authorization <AUTHORIZATION>\f[R]
+The Authorization header to send
+.TP
+\f[CR]\-\-on\f[R]
+Switch it on
+.TP
+\f[CR]\-\-off\f[R]
+Switch it off
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS org hooks delete
+\f[I]Not in fj.\f[R] Delete one.
+.PP
+\f[CR]fjerb org hooks delete [OPTIONS] <ORG> <ID>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<ID>\f[R]
+The number before the webhook in the list
 .SS org quota
 \f[I]Not in fj.\f[R] Show how much space is used, and the limits.
 .PP

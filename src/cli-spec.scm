@@ -166,7 +166,7 @@
                         ("edit" own: #t json: #t own-about: "own-help-cmd-repo-hooks-edit"
                          args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")
                                 ("url" long: "url" short: #\u own-help: "own-help-more-hook_url")
-                                ("event" long: "event" short: #\e kind: many own-help: "own-help-repo-hooks-event")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-more-hook_events")
                                 ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
                                 ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
                                 ("on" long: "on" kind: flag own-help: "own-help-more-on")
@@ -914,6 +914,26 @@
                         ("verify" about: "help-cmd-user-gpg-verify" long-about: "help-cmd-user-gpg-verify-long"
                          args: (("id" required: #t type: i64 help: "help-arg-user-gpg-verify-id")))))
                 ("blocked" own: #t json: #t own-about: "own-help-cmd-user-blocked")
+                ("hooks" own: #t own-about: "own-help-cmd-user-hooks"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-hooks-list")
+                        ("add" own: #t json: #t own-about: "own-help-cmd-repo-hooks-add"
+                         args: (("url" required: #t own-help: "own-help-repo-hooks-url")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-repo-hooks-event")
+                                ("type" long: "type" short: #\t type: (("forgejo") ("gitea") ("gogs") ("slack") ("discord") ("dingtalk") ("telegram") ("msteams") ("feishu") ("wechatwork") ("packagist")) default: "forgejo" own-help: "own-help-repo-hooks-type")
+                                ("secret" long: "secret" short: #\s own-help: "own-help-repo-hooks-secret")
+                                ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
+                                ("form" long: "form" kind: flag own-help: "own-help-repo-hooks-form")))
+                        ("edit" own: #t json: #t own-about: "own-help-cmd-repo-hooks-edit"
+                         args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")
+                                ("url" long: "url" short: #\u own-help: "own-help-more-hook_url")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-more-hook_events")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
+                                ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
+                                ("on" long: "on" kind: flag own-help: "own-help-more-on")
+                                ("off" long: "off" kind: flag conflicts: ("on") own-help: "own-help-more-off")))
+                        ("delete" own: #t own-about: "own-help-cmd-repo-hooks-delete"
+                         args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")))))
                 ("quota" own: #t json: #t own-about: "own-help-cmd-user-quota"
                  args: (("files" long: "files" short: #\f type: (("attachments") ("packages") ("artifacts")) own-help: "own-help-more-files")))
                 ("avatar" own: #t own-about: "own-help-cmd-user-avatar"
@@ -1048,6 +1068,30 @@
                 ("remove-member" own: #t own-about: "own-help-cmd-org-remove-member"
                  args: (("org" required: #t own-help: "own-help-org-more-org")
                         ("user" required: #t own-help: "own-help-org-more-user")))
+                ("hooks" own: #t own-about: "own-help-cmd-org-hooks"
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-hooks-list"
+                         args: (("org" required: #t own-help: "own-help-org-more-org")))
+                        ("add" own: #t json: #t own-about: "own-help-cmd-repo-hooks-add"
+                         args: (("org" required: #t own-help: "own-help-org-more-org")
+                                ("url" required: #t own-help: "own-help-repo-hooks-url")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-repo-hooks-event")
+                                ("type" long: "type" short: #\t type: (("forgejo") ("gitea") ("gogs") ("slack") ("discord") ("dingtalk") ("telegram") ("msteams") ("feishu") ("wechatwork") ("packagist")) default: "forgejo" own-help: "own-help-repo-hooks-type")
+                                ("secret" long: "secret" short: #\s own-help: "own-help-repo-hooks-secret")
+                                ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
+                                ("form" long: "form" kind: flag own-help: "own-help-repo-hooks-form")))
+                        ("edit" own: #t json: #t own-about: "own-help-cmd-repo-hooks-edit"
+                         args: (("org" required: #t own-help: "own-help-org-more-org")
+                                ("id" required: #t type: usize own-help: "own-help-repo-hooks-id")
+                                ("url" long: "url" short: #\u own-help: "own-help-more-hook_url")
+                                ("event" long: "event" short: #\e kind: many own-help: "own-help-more-hook_events")
+                                ("branch" long: "branch" short: #\b own-help: "own-help-repo-hooks-branch")
+                                ("authorization" long: "authorization" own-help: "own-help-repo-hooks-authorization")
+                                ("on" long: "on" kind: flag own-help: "own-help-more-on")
+                                ("off" long: "off" kind: flag conflicts: ("on") own-help: "own-help-more-off")))
+                        ("delete" own: #t own-about: "own-help-cmd-repo-hooks-delete"
+                         args: (("org" required: #t own-help: "own-help-org-more-org")
+                                ("id" required: #t type: usize own-help: "own-help-repo-hooks-id")))))
                 ("quota" own: #t json: #t own-about: "own-help-cmd-org-quota"
                  args: (("org" required: #t own-help: "own-help-more-org")
                         ("files" long: "files" short: #\f type: (("attachments") ("packages") ("artifacts")) own-help: "own-help-more-files")))

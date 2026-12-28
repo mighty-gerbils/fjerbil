@@ -86,6 +86,10 @@ for line, want in [(f'wiki create Two --body x -r {D}', named('title', 'Two')), 
 for line, want in [('admin users create u{R} -e u{R}@example.com', lambda x: x['login'] == f'u{R}' and len(x['password']) == 20), ('admin users edit u{R} --lock', named('prohibit_login', True)), ('admin users list', some('login', 'ann')), ('admin tokens create u{R} one -s read:user', named('name', 'one')), ('admin tokens list u{R}', some('name', 'one')), ('admin orgs', list), ('admin emails u{R}', some('username', f'u{R}')), ('admin runners add r{R}', lambda x: x['token']), ('admin runners list', list), ('admin cron list', some('name', 'update_mirrors')), ('admin unadopted list', list)]: report(check(line, want))
 HK = json.loads(run(f'repo hooks list -r {D} --json').stdout)[0]['id']
 for line, want in [(f'repo write-file j.txt --from file.txt -r {D}', lambda x: x['content']['name'] == 'j.txt'), (f'repo delete-file j.txt -r {D}', lambda x: x['commit']['sha']), (f'repo hooks edit {HK} --off -r {D}', named('active', False)), (f'repo times -r {D}', some('time', 3600)), ('org quota {O}', lambda x: x['used']['size']), ('user quota --files artifacts', list)]: report(check(line, want))
+for w in ('org hooks {} {O}', 'user hooks {}'):
+    q = w.replace('{}', '%s'); report(check((q % 'add') + ' http://localhost:9/j', named('events', ['push']))); report(check(q % 'list', some('type', 'forgejo')))
+    i = [x['id'] for x in json.loads(run((q % 'list').replace('{O}', O) + ' --json').stdout) if x['config']['url'].endswith('/j')][-1]; report(check((q % 'edit') + f' {i} --off', named('active', False)))
+    if w[0] == 'u': run(f'user hooks delete {i}')
 for line, want in [('auth accounts', some('name', 'drew')), ('config list', list)]: report(check(line, want))
 # notifications: pr depend made none for drew, so ann makes one
 ann = dict(l.split() for l in open('.out/tokens'))['ann']; urllib.request.urlopen(urllib.request.Request(f'{H}/api/v1/repos/drew/{R}/issues/1/comments', b'{"body": "Hello, @drew"}', {'Content-Type': 'application/json', 'Authorization': 'token ' + ann}))
