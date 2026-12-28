@@ -127,7 +127,7 @@ What is wrong in Gerbil v0.19 on a BSD, not reported there yet; `tools/gerbil-bs
 - `std/os/sockaddr.ss` and `socket.ss` pass the length of the family's address on macOS only: NetBSD refuses to connect (EINVAL).
 - `std/os/sockopt.ss` wants `struct ip_mreq_source`, which NetBSD and OpenBSD lack.
 - `src/build/build-bach.ss` and `src/gerbil/compiler/driver.ss` link with `-ldl` on OpenBSD, which has none, and without `-lpthread`.
-- `./configure --disable-sqlite`, everywhere: `std/ensemble/client/util` wants `std/ensemble/ucan/context`, which is compiled with SQLite only.
+- `./configure --disable-sqlite`, everywhere: `std/ensemble/client/util` wants `std/ensemble/ucan/context`, which is compiled with SQLite only. Fixed by #1877 for v0.19.1: with that, `tools/gerbil-bsd.sh` can leave SQLite out.
 - OpenBSD: finding the dependencies of the standard library takes more than 4 GB in one process, which is root's limit (`ulimit -d`).
 
 ## Plans: what `fj` lacks
