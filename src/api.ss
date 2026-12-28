@@ -116,14 +116,14 @@
   (def (text) (utf8->string body))
   (def (structured thunk) (with-catch (lambda (e) (if (Fail? e) (raise e) (fail! "the response from forgejo was not properly structured" (short-error e)))) thunk))
   (case (and code (cadr code))
-    ((#f) (let (m (and (= status 403) (with-catch (lambda (e) #f) (lambda () (@ (parse-json (text)) 'message)))))   ; such as a token that may not do this
+    ((#f) (let (m (and (= status 403) (with-catch (lambda (e) #f) (lambda () (@ (tame-json! (parse-json (text))) 'message)))))   ; such as a token that may not do this
             (raise (if (and (string? m) (not (blank? m))) (make-Fail (str (cdr (assq 'forbidden +kinds+)) ": " m) [] 'forbidden) (make-Fail (str "unexpected status code " status " " (reason status)) [] (list 'status status))))))
-    ((ok) (values (case kind ((bytes) body) ((none) #f) ((text) (structured text)) (else (structured (lambda () (when (= 0 (u8vector-length body)) (fail! "the response from forgejo was not properly structured" "nothing was returned when a value was expected")) (let (j (parse-json (text))) (when (and (void? j) (not (eq? kind 'maybe))) (fail! "the response from forgejo was not properly structured" "invalid type: null, expected a value at line 1 column 4")) (if (void? j) #f j))))))
+    ((ok) (values (case kind ((bytes) body) ((none) #f) ((text) (structured text)) (else (structured (lambda () (when (= 0 (u8vector-length body)) (fail! "the response from forgejo was not properly structured" "nothing was returned when a value was expected")) (let (j (parse-json (text))) (when (and (void? j) (not (eq? kind 'maybe))) (fail! "the response from forgejo was not properly structured" "invalid type: null, expected a value at line 1 column 4")) (cond ((void? j) #f) (out-tty? (tame-json! j)) (else j)))))))
                   (let (t (header headers "x-total-count")) (and t (string->number (trim t))))))
     ((empty) (values #f #f))
     ((plain) (let (k (case status ((404) 'not-found) ((403) 'forbidden) ((401) 'unauthorized) (else #f))) (raise (make-Fail (if k (cdr (assq k +kinds+)) (str "status code " status " " (reason status))) [] k))))
     (else (let* ((m (with-catch (lambda (e) (raise (if (and (Fail? e) (= status 404) (equal? (trim (text)) "404 page not found")) (make-Fail (Fail-message e) (Fail-causes e) 'no-address) e)))   ; the server hasn't this address at all: turned off, or too old
-                                (lambda () (structured (lambda () (let (j (parse-json (text))) (@ j 'message))))))) (k (cadr code)))
+                                (lambda () (structured (lambda () (let (j (tame-json! (parse-json (text)))) (@ j 'message))))))) (k (cadr code)))
             (raise (make-Fail (str (cdr (assq k +kinds+)) (if m (str ": " m) "")) [] k))))))
 (def (hit api name . args) (let-values (((v n) (apply hit/total api name args))) v))
 ;; every page. Forgejo's count can be more than what it gives: an empty page is the end too

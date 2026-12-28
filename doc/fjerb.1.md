@@ -6109,6 +6109,7 @@ Better, on purpose:
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
 - To servers it calls itself `fjerb/0.22.0`, also under the name `fj`.
 - No `Location: src/….rs` under errors.
+- On a terminal, what others wrote can't command it: characters that would move the cursor, clear the screen or change the window's title are left out of titles, texts and names. fj prints them. Files, diffs and logs of runs are shown as they are, and a pipe or a file gets everything as it was written.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.
 - `pr review list --comments` says `a.txt:^20` for a comment on line 20 that was removed. fj says `a.txt:0`.
 - `pr create` pushes a branch that was never pushed. fj says that a setting wasn't found.

@@ -6245,6 +6245,13 @@ To servers it calls itself \f[CR]fjerb/0.22.0\f[R], also under the name
 .IP \(bu 2
 No \f[CR]Location: src/\&....rs\f[R] under errors.
 .IP \(bu 2
+On a terminal, what others wrote can\(aqt command it: characters that
+would move the cursor, clear the screen or change the window\(aqs title
+are left out of titles, texts and names.
+fj prints them.
+Files, diffs and logs of runs are shown as they are, and a pipe or a
+file gets everything as it was written.
+.IP \(bu 2
 \f[CR]release asset download\f[R] warns when the server sent a web page
 instead of the file, as a check for bots does.
 fj saves the page and says nothing.

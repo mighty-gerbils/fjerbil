@@ -84,11 +84,18 @@ api('POST', f'/repos/{D}/milestones', {'title': 'Soon'}); r = run('create', 'Wit
 long = 'A *few* words `and` more\n' * 9000 + '\nThe end'
 api('POST', f'/repos/{D}/issues', {'title': 'Long', 'body': long}); x = api('GET', f'/repos/{D}/issues?limit=1&type=issues')[0]
 r = run('view', f"{D}#{x['number']}"); true('a long one', r.returncode == 0 and 'The end' in r.stdout and r.stdout.count('few') == 9000, (r.returncode, r.stdout[-300:], r.stderr[-300:]))
-ours, its = pty.openpty(); p = subprocess.Popen([OURS, 'issue', 'view', f"{D}#{x['number']}"], cwd=home, stdin=its, stdout=its, stderr=its, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H, 'TERM': 'xterm'}); os.close(its); seen = b''
-while True:   # on a terminal it's Markdown
-    try: part = os.read(ours, 65536)
-    except OSError: break   # Linux says so when the program has ended
-    if not part: break
-    seen += part
-true('a long one on a terminal', p.wait(60) == 0 and b'The end' in seen and seen.count(b'few') == 9000, (p.returncode, seen[-300:]))
+def on_a_terminal(*a):
+    ours, its = pty.openpty(); p = subprocess.Popen([OURS, 'issue', *a], cwd=home, stdin=its, stdout=its, stderr=its, env={'HOME': home, 'PATH': '/nothing', 'FJ_FALLBACK_HOST': H, 'TERM': 'xterm'}); os.close(its); seen = b''
+    while True:
+        try: part = os.read(ours, 65536)
+        except OSError: break   # Linux says so when the program has ended
+        if not part: break
+        seen += part
+    os.close(ours); return p.wait(60), seen
+c, seen = on_a_terminal('view', f"{D}#{x['number']}")   # it's Markdown there
+true('a long one on a terminal', c == 0 and b'The end' in seen and seen.count(b'few') == 9000, (c, seen[-300:]))
+# what others wrote doesn't command the terminal; elsewhere it's as it was written
+api('POST', f'/repos/{D}/issues', {'title': 'Bad \x1b]0;owned\x07title', 'body': 'A\tb\r\nc\x1b[2Jd\x9b2Je\rf\x7fg'}); x = api('GET', f'/repos/{D}/issues?limit=1&type=issues')[0]; i = f"{D}#{x['number']}"
+c, seen = on_a_terminal('view', i); true('no commands to the terminal', c == 0 and b'owned' in seen and b'\x1b]' not in seen and b'\x07' not in seen and b'\x1b[2J' not in seen and b'\x9b' not in seen and b'\x7f' not in seen and b'e\rf' not in seen, (c, seen))
+r = run('view', i, '--json'); true('as written elsewhere', json.loads(r.stdout)['title'] == x['title'] and json.loads(r.stdout)['body'] == x['body'], r.stdout[:300])
 print(f'issues: {n - bad} of {n} right'); sys.exit(bool(bad))
