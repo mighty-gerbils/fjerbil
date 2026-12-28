@@ -46,7 +46,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.22.0 | 2,505,368 | 12,683,208 | places of pins, attachments, subscribers, `--unblocked`, `rerun --failed` |
 | 0.23.0 | 2,509,808 | 12,719,368 | `pr review draft`; nothing in a text commands the terminal |
 | 0.24.0 | 2,512,536 | 12,768,360 | webhooks of organisations and users, whom an organisation blocks |
-| 0.25.0 | | | webhooks of the whole forge, OAuth applications |
+| 0.25.0 | 2,511,728 | 12,818,248 | webhooks of the whole forge, OAuth applications |
 
 What makes it small, in `build.ss` and `tools/`:
 

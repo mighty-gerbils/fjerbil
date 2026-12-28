@@ -63,7 +63,7 @@ $ sleep 1
 issue comment bob/a1#1 hello
 $ sleep 1
 issue close bob/a1#1
-$ sleep 1
+$ for i in $(seq 30); do curl -sf {B}/api/v1/users/bob/activities/feeds -u drew:password1 | grep -q close_issue && break; sleep 0.5; done
 user activity
 user activity bob
 $ ssh-keygen -q -t ed25519 -N '' -C bob@here -f k && mkdir -p ~/.ssh && cp k.pub ~/.ssh/id_ed25519.pub && printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBl8q1mYp8mJ0h1K1mQ0x0m0yVw0mXyJx1yXh0a0b0c0 bob@fixed\n' > fixed.pub
