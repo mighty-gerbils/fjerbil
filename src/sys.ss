@@ -56,7 +56,7 @@
         (map (lambda (s) (with-catch (lambda (_) s) (lambda () (utf8->string (list->u8vector (map char->integer (string->list s))))))) argv))))
 
 ;; ---- our name. Started as fj, by a link of that name, it speaks of itself as fj, so that the tests can compare every word
-(def our-version "0.23.0")
+(def our-version "0.24.0")
 (def machine (map (lambda (x) (if (symbol? x) (symbol->string x) x)) (system-type)))   ; ("x86_64" "pc" "linux-musl")
 (def mac? (string-prefix? "darwin" (caddr machine)))
 (def (pick-prefix s l) (cond ((null? l) #f) ((string-prefix? (car l) s) (car l)) (else (pick-prefix s (cdr l)))))   ; the system without its version
