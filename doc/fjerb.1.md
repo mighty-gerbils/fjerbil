@@ -260,6 +260,12 @@ Packages are in no repository but belong to a user or an organisation, you if yo
 
 For organisations there are `org rename`, `org delete`, `org remove-member` and `org avatar`, and for yourself `user avatar` and `user blocked`.
 
+An organisation can block somebody, as you can with `user block`. Whoever is a member stays one: `org remove-member` takes them out.
+
+    fjerb org block mighty-gerbils bob
+    fjerb org blocked mighty-gerbils
+    fjerb org unblock mighty-gerbils bob
+
 `org hooks` and `user hooks` are webhooks for all repositories of an organisation, or for all of yours. They work like `repo hooks`, but Forgejo can't send them a test message:
 
     fjerb org hooks add mighty-gerbils https://example.com/hook --event release
@@ -5401,6 +5407,41 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `<USER>`
 :   The user
+
+### org block
+
+*Not in fj.* Block a user from an organisation.
+
+`fjerb org block [OPTIONS] <ORG> <USER>`
+
+`<ORG>`
+:   The organisation
+
+`<USER>`
+:   The user
+
+### org unblock
+
+*Not in fj.* Unblock a user.
+
+`fjerb org unblock [OPTIONS] <ORG> <USER>`
+
+`<ORG>`
+:   The organisation
+
+`<USER>`
+:   The user
+
+### org blocked
+
+*Not in fj.* List whom an organisation has blocked.
+
+`fjerb org blocked [OPTIONS] <ORG>`
+
+`<ORG>`
+:   The organisation
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### org hooks
 

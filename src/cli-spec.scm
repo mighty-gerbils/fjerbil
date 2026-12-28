@@ -1068,6 +1068,14 @@
                 ("remove-member" own: #t own-about: "own-help-cmd-org-remove-member"
                  args: (("org" required: #t own-help: "own-help-org-more-org")
                         ("user" required: #t own-help: "own-help-org-more-user")))
+                ("block" own: #t own-about: "own-help-cmd-org-block"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")
+                        ("user" required: #t own-help: "own-help-org-more-user")))
+                ("unblock" own: #t own-about: "own-help-cmd-org-unblock"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")
+                        ("user" required: #t own-help: "own-help-org-more-user")))
+                ("blocked" own: #t json: #t own-about: "own-help-cmd-org-blocked"
+                 args: (("org" required: #t own-help: "own-help-org-more-org")))
                 ("hooks" own: #t own-about: "own-help-cmd-org-hooks"
                  subs: (("list" own: #t json: #t own-about: "own-help-cmd-repo-hooks-list"
                          args: (("org" required: #t own-help: "own-help-org-more-org")))

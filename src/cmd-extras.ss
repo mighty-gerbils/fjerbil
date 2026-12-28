@@ -32,13 +32,16 @@
           ((and (char=? (car l) #\%) (pair? (cdr l)) (pair? (cddr l)) (string->number (string (cadr l) (caddr l)) 16)) => (lambda (b) (loop (cdddr l) (cons b bytes))))
           (else (loop (cdr l) (append (reverse (u8vector->list (string->utf8 (string (car l))))) bytes))))))
 
-;; ---- org delete, rename, remove-member, avatar
+;; ---- org delete, rename, remove-member, block, avatar
 (def (run-orgs cmd)
   (def org (opt "org"))
   (case cmd
     ((delete) (let (api (api-here)) (sure! "org-delete-confirm" 'org org) (hit api 'org_delete org) (say "org-deleted" 'org org)))
     ((rename) (hit (api-here) 'org_rename org body: (obj 'new_name (opt "new_name"))) (say "org-renamed" 'org org 'name (opt "new_name")))
     ((remove-member) (hit (api-here) 'org_delete_member org (opt "user")) (say "org-member-removed" 'org org 'user (opt "user")))
+    ((block) (hit (api-here) 'org_block_user org (opt "user")) (say "user-block-success" 'user (opt "user")))
+    ((unblock) (hit (api-here) 'org_unblock_user org (opt "user")) (say "user-unblock-success" 'user (opt "user")))
+    ((blocked) (let (api (api-here)) (show-blocked api (hit-all api 'org_list_blocked_users org) (lambda () (say-err "org-blocked-none" 'org org)))))
     ((avatar) (if (opt "unset") (begin (hit (api-here) 'org_delete_avatar org) (say "avatar-unset"))
                   (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'org_update_avatar org body: (obj 'image i)) (say "avatar-set"))))
     ((quota) (quota (api-here) "org" (list org)))
@@ -48,15 +51,15 @@
 ;; ---- user blocked, avatar
 (def (run-users cmd)
   (case cmd
-    ((blocked)
-     (let* ((api (api-here)) (l (hit-all api 'user_list_blocked_users)))   ; only ids: their names are asked for one by one
-       (for-each (lambda (x) (hash-put! x 'login (@s (let (l (@l (hit api 'user_search query: `(("uid" . ,(@n x 'block_id)))) 'data)) (if (pair? l) (car l) (obj))) 'login))) l)
-       (give l) (if (null? l) (say-err "user-blocked-none") (for-each (lambda (x) (outln (bullet) " " (if (blank? (@s x 'login)) (str "#" (@n x 'block_id)) (@s x 'login)) ", " (when-of x 'created_at))) l))))
+    ((blocked) (let (api (api-here)) (show-blocked api (hit-all api 'user_list_blocked_users) (lambda () (say-err "user-blocked-none")))))
     ((avatar) (if (opt "unset") (begin (hit (api-here) 'user_delete_avatar) (say "avatar-unset"))
                   (let (i (if (opt "file") (image) (bail "avatar-which"))) (hit (api-here) 'user_update_avatar body: (obj 'image i)) (say "avatar-set"))))
     ((quota) (quota (api-here) "user" []))
     ((hooks-list hooks-add hooks-edit hooks-delete) (let (api (api-here)) (run-hooks cmd "user" (lambda args (apply hit api args)) (lambda (what) (hit-all api what)))))
     (else (run-user cmd))))
+(def (show-blocked api l none)   ; the server gives only ids: their names are asked for one by one
+  (for-each (lambda (x) (hash-put! x 'login (@s (let (l (@l (hit api 'user_search query: `(("uid" . ,(@n x 'block_id)))) 'data)) (if (pair? l) (car l) (obj))) 'login))) l)
+  (give l) (if (null? l) (none) (for-each (lambda (x) (outln (bullet) " " (if (blank? (@s x 'login)) (str "#" (@n x 'block_id)) (@s x 'login)) ", " (when-of x 'created_at))) l)))
 
 ;; ---- org quota, user quota
 (def (quota api whose who)

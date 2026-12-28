@@ -143,7 +143,7 @@ Drew picks what comes next; the numbers are the order they were listed in on 202
 8. Repositories: done, but for git notes, git hooks, and the approvals' whitelist of a protected branch.
 9. Runners, and secrets and variables of organisations and users: done, but for jobs that wait for a runner.
 10. Releases: done.
-11. Wikis, packages, organisations: done, but for access tokens (Forgejo wants the password for them), OAuth applications, and whom an organisation blocks. The webhooks of repositories, organisations and users are one piece of code, `run-hooks` in `src/cmd-repo-more.ss`; Forgejo has no test message for the last two.
+11. Wikis, packages, organisations: done, but for access tokens (Forgejo wants the password for them), and OAuth applications. The webhooks of repositories, organisations and users are one piece of code, `run-hooks` in `src/cmd-repo-more.ss`; Forgejo has no test message for the last two.
 12. Server admin: `admin` has users, tokens, organisations, addresses, runners, cron and unadopted folders. Left out: quota, webhooks of the whole forge, jobs that wait, and making a repository, an organisation or a key for somebody else.
 13. Setup: done: default host (#809), from the environment (#444), settings per repository (#763), several accounts per host (#621), login without a browser (#689), scope of the token (#812, for `auth create-token`; Forgejo gives OAuth logins everything), token from a command (#452), git credential helper (#434), client certificates (#682; `:clan/git` gets them from `src/tls.ss` by its `current-ssl-context`), the right web address when SSH is on another port.
 

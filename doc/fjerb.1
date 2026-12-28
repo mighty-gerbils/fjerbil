@@ -427,6 +427,17 @@ For organisations there are \f[CR]org rename\f[R],
 \f[CR]org avatar\f[R], and for yourself \f[CR]user avatar\f[R] and
 \f[CR]user blocked\f[R].
 .PP
+An organisation can block somebody, as you can with
+\f[CR]user block\f[R].
+Whoever is a member stays one: \f[CR]org remove\-member\f[R] takes them
+out.
+.IP
+.EX
+fjerb org block mighty\-gerbils bob
+fjerb org blocked mighty\-gerbils
+fjerb org unblock mighty\-gerbils bob
+.EE
+.PP
 \f[CR]org hooks\f[R] and \f[CR]user hooks\f[R] are webhooks for all
 repositories of an organisation, or for all of yours.
 They work like \f[CR]repo hooks\f[R], but Forgejo can\(aqt send them a
@@ -5549,6 +5560,35 @@ The organisation
 .TP
 \f[CR]<USER>\f[R]
 The user
+.SS org block
+\f[I]Not in fj.\f[R] Block a user from an organisation.
+.PP
+\f[CR]fjerb org block [OPTIONS] <ORG> <USER>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<USER>\f[R]
+The user
+.SS org unblock
+\f[I]Not in fj.\f[R] Unblock a user.
+.PP
+\f[CR]fjerb org unblock [OPTIONS] <ORG> <USER>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.TP
+\f[CR]<USER>\f[R]
+The user
+.SS org blocked
+\f[I]Not in fj.\f[R] List whom an organisation has blocked.
+.PP
+\f[CR]fjerb org blocked [OPTIONS] <ORG>\f[R]
+.TP
+\f[CR]<ORG>\f[R]
+The organisation
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS org hooks
 \f[I]Not in fj.\f[R] Webhooks for all repositories of an organisation.
 .PP
