@@ -1,5 +1,5 @@
 ;;; cmd-admin.ss: fjerb admin …, for those who run the forge.
-(import ./sys ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui ./cmd-runners)
+(import ./sys ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui ./cmd-runners (only-in ./cmd-repo-more run-hooks))
 (export run-admin)
 
 (def (sure! id . args) (unless (or (opt "yes") (apply confirm? id args)) (bail "not_confirmed")))
@@ -47,6 +47,8 @@
        (if q (a-page api 'admin_search_emails "admin-emails-none" show query: `(("q" . ,q))) (a-page api 'admin_get_all_emails "admin-emails-none" show))))
     ((cron-list) (for-each (lambda (x) (outln (style 'bold) (@s x 'name) (style 'reset) " (" (@s x 'schedule) "): " (T "admin-cron-times" 'last (when-of x 'prev) 'next (when-of x 'next)))) (give (hit-all api 'admin_cron_list))))
     ((cron-run) (hit api 'admin_cron_run (opt "task")) (say "admin-cron-started" 'task (opt "task")))
+    ((hooks-list hooks-add hooks-edit hooks-delete)
+     (run-hooks cmd "admin" (lambda args (apply hit api args)) (lambda (what) (hit-all api what))) (when (opt "new_repos") (say-err "admin-hooks-not_listed")))
     ((unadopted-list) (a-page api 'admin_unadopted_list "admin-unadopted-none" outln query: `(("query" . ,(opt "query")))))   ; the API's description calls it pattern
     ((unadopted-adopt) (let-values (((owner name) (halves (opt "name")))) (hit api 'admin_adopt_repository owner name) (say "admin-unadopted-adopted" 'repo (opt "name"))))
     ((unadopted-delete) (let-values (((owner name) (halves (opt "name")))) (sure! "admin-unadopted-delete-confirm" 'repo (opt "name")) (hit api 'admin_delete_unadopted_repository owner name) (say "org-deleted" 'org (opt "name"))))))

@@ -137,7 +137,7 @@
     (say "repo-file-deleted" 'path path 'commit (short (@s (give (ask r 'repo_delete_file path body: (commit-fields 'sha (@s old 'sha)))) 'commit 'sha)))))
 (def (commit-fields . more) (apply obj 'message (opt "message") 'branch (opt "branch") 'new_branch (opt "new_branch") more))
 
-;; ---- webhooks, of a repository, an organisation or oneself. hit and hit-all ask what is named whose_…_hook
+;; ---- webhooks, of a repository, an organisation, oneself or the whole forge. hit and hit-all ask what is named whose_…_hook
 (def (run-hooks cmd whose hit hit-all)
   (def (at what) (string->symbol (str whose "_" what))) (def id (opt "id"))
   (case cmd
@@ -145,7 +145,8 @@
     ((hooks-add)
      (let* ((events (or (opt "event") '("push")))
             (x (hit (at "create_hook") body: (obj 'type (opt "type") 'active #t 'events events 'branch_filter (opt "branch") 'authorization_header (opt "authorization")
-                                                  'config (obj 'url (opt "url") 'content_type (if (opt "form") "form" "json") 'secret (opt "secret")))))
+                                                  'config (obj 'url (opt "url") 'content_type (if (opt "form") "form" "json") 'secret (opt "secret")
+                                                               'is_system_webhook (and (equal? whose "admin") (not (opt "new_repos")) "true")))))   ; without it the hook is one that is copied into new repositories, and in no list
             (lost (keep (lambda (e) (not (member e (@l x 'events)))) events)))
        (when (and (pair? lost) (null? (@l x 'events))) (hit (at "delete_hook") (@n x 'id)) (bail "hooks-unknown_event" 'event (names lost)))   ; Forgejo leaves out what it doesn't know, and says nothing
        (give x) (show-hook x)))
