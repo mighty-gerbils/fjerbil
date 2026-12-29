@@ -165,4 +165,6 @@ Open there: #1686 (`packed: #t`: executables that unpack themselves, with a comp
 
 `tools/build.sh small` works around two faults of v0.19's in single-file programs: `print-float.h` is included twice, and `std/os/file` takes `struct statx` from Linux's headers though musl has it. The fix is #1771, for v0.19.1: when the image has it, take the workaround out.
 
-Not reported there yet: the HTTP client doesn't follow a 308, and sends a POST again as a POST after a 302 (`fetch` in `src/api.ss` follows redirects itself, so it needs neither this nor #1679); Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).
+Fixed by #1870 for v0.19.1: the HTTP client follows a 308, and gets what a 303 points to with GET. After a 301 or 302 it still repeats a POST as a POST, as its manual says. `fetch` in `src/api.ss` follows redirects itself, so it needs neither this nor #1679.
+
+Not reported there yet: Gambit reads the command line as Latin-1 unless `LANG` ends in `.UTF-8` (`arguments` in `src/sys.ss`).
