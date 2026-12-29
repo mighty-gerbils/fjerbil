@@ -3,7 +3,7 @@
         (only-in :std/io tcp-connect StreamSocket StreamSocket-reader StreamSocket-writer StreamSocket-close open-buffered-reader open-buffered-writer read-all-from-reader BufferedReader-delimit BufferedWriter-write BufferedWriter-flush)
         (only-in :std/net/http/common/ioutil write-request-line! write-headers! write-string! read-status-line! read-headers! max-status-line-length max-headers-length) (only-in :std/net/http/common/chunked open-chunked-reader)
         ./text ./fail ./url ./json ./tls)
-(export make-Api Api-url Api-token request reason hit hit/total hit-all fetch header user-agent query-string write-u8vector)
+(export make-Api Api-url Api-token request reason hit hit/total hit-all fetch header user-agent query-string write-u8vector without-passwords)
 
 (defsyntax (include-datum stx)
   (syntax-case stx ()
@@ -112,18 +112,24 @@
             (let*-values (((type body) (cond ((opt form:) => multipart) ((opt body:) => (lambda (b) (values "application/json" (string->utf8 (to-json b))))) (else (values #f '#u8()))))
                           ((status headers body) (request api method url type body)))
               (answer kind (assv status codes) status headers body)))))))
+(def (without-passwords s)   ; no user:password@ in addresses: a server can repeat what somebody typed, such as for `repo migrate --login`
+  (let (i (index-of s "://"))
+    (if (not i) s
+        (let* ((start (+ i 3)) (end (let loop ((j start)) (if (or (= j (string-length s)) (memv (string-ref s j) '(#\/ #\space #\newline #\' #\" #\? #\#))) j (loop (+ j 1))))) (at (let loop ((j (- end 1))) (cond ((< j start) #f) ((eqv? (string-ref s j) #\@) j) (else (loop (- j 1)))))))
+          (str (upto s start) (substring s (if at (+ at 1) start) end) (without-passwords (from s end)))))))
 (def (answer kind code status headers body)
   (def (text) (utf8->string body))
+  (def (why)   ; what the server says about it, or #f: such as a token that may not do this
+    (let (m (with-catch (lambda (e) #f) (lambda () (@ (tame-json! (parse-json (text))) 'message)))) (and (string? m) (not (blank? m)) (without-passwords m))))
   (def (structured thunk) (with-catch (lambda (e) (if (Fail? e) (raise e) (fail! "the response from forgejo was not properly structured" (short-error e)))) thunk))
   (case (and code (cadr code))
-    ((#f) (let (m (and (= status 403) (with-catch (lambda (e) #f) (lambda () (@ (tame-json! (parse-json (text))) 'message)))))   ; such as a token that may not do this
-            (raise (if (and (string? m) (not (blank? m))) (make-Fail (str (cdr (assq 'forbidden +kinds+)) ": " m) [] 'forbidden) (make-Fail (str "unexpected status code " status " " (reason status)) [] (list 'status status))))))
+    ((#f) (let (m (why)) (raise (if (and m (= status 403)) (make-Fail (str (cdr (assq 'forbidden +kinds+)) ": " m) [] 'forbidden) (make-Fail (str "unexpected status code " status " " (reason status) (if m (str ": " m) "")) [] (list 'status status))))))
     ((ok) (values (case kind ((bytes) body) ((none) #f) ((text) (structured text)) (else (structured (lambda () (when (= 0 (u8vector-length body)) (fail! "the response from forgejo was not properly structured" "nothing was returned when a value was expected")) (let (j (parse-json (text))) (when (and (void? j) (not (eq? kind 'maybe))) (fail! "the response from forgejo was not properly structured" "invalid type: null, expected a value at line 1 column 4")) (cond ((void? j) #f) (out-tty? (tame-json! j)) (else j)))))))
                   (let (t (header headers "x-total-count")) (and t (string->number (trim t))))))
     ((empty) (values #f #f))
-    ((plain) (let (k (case status ((404) 'not-found) ((403) 'forbidden) ((401) 'unauthorized) (else #f))) (raise (make-Fail (if k (cdr (assq k +kinds+)) (str "status code " status " " (reason status))) [] k))))
+    ((plain) (let (k (case status ((404) 'not-found) ((403) 'forbidden) ((401) 'unauthorized) (else #f))) (raise (make-Fail (let (m (why)) (str (if k (cdr (assq k +kinds+)) (str "status code " status " " (reason status))) (if m (str ": " m) ""))) [] k))))
     (else (let* ((m (with-catch (lambda (e) (raise (if (and (Fail? e) (= status 404) (equal? (trim (text)) "404 page not found")) (make-Fail (Fail-message e) (Fail-causes e) 'no-address) e)))   ; the server hasn't this address at all: turned off, or too old
-                                (lambda () (structured (lambda () (let (j (tame-json! (parse-json (text)))) (@ j 'message))))))) (k (cadr code)))
+                                (lambda () (structured (lambda () (let* ((j (tame-json! (parse-json (text)))) (m (@ j 'message))) (if (string? m) (without-passwords m) m))))))) (k (cadr code)))
             (raise (make-Fail (str (cdr (assq k +kinds+)) (if m (str ": " m) "")) [] k))))))
 (def (hit api name . args) (let-values (((v n) (apply hit/total api name args))) v))
 ;; every page. Forgejo's count can be more than what it gives: an empty page is the end too

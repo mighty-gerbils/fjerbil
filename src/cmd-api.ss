@@ -49,7 +49,7 @@
 (def (check status body)
   (when (>= status 400)
     (let (m (with-catch (lambda (e) #f) (lambda () (@ (parse-json (utf8->string body)) 'message))))
-      (fail! (str status " " (reason status) (if (and (string? m) (not (blank? m))) (str ": " m) ""))))))
+      (fail! (str status " " (reason status) (if (and (string? m) (not (blank? m))) (str ": " (without-passwords m)) ""))))))
 
 ;; ---- --all: page after page, as one answer. A page is a list, or an object with one list in it
 (def (everything api url)

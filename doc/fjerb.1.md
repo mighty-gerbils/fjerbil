@@ -303,6 +303,13 @@ A new account gets a random password, which is printed, and has to be changed at
 
 `admin users delete` refuses while the account has repositories or organisations; `--purge` deletes those too. `admin runners` has the runners that work for every repository, `actions runners` those of one repository, of an organisation or your own. `admin unadopted` has folders that lie among the repositories on the server without being one.
 
+An administrator can make a repository, an organisation or an SSH key for somebody else, with `--for` on the usual commands:
+
+    fjerb repo create site --for ann --private
+    fjerb org create builders --for ann
+    fjerb user key upload ann.pub --for ann
+    fjerb user key list --for ann
+
 `admin hooks` are webhooks for all repositories of the forge, and work like `repo hooks`. With `--new-repos` a webhook isn't for all: each repository that is made from now on gets its own copy. Forgejo doesn't list those, so keep the number that `add` prints:
 
     fjerb admin hooks add https://example.com/hook --event repository
@@ -423,6 +430,11 @@ Create a new repository.
 :   Use SSH for the new remote instead of HTTP(S)
 
     [possible values: true, false]
+
+`--for <FOR>`
+:   For this account instead of yours. For administrators
+
+    Not in fj.
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
@@ -4624,6 +4636,11 @@ List your SSH keys.
 `-v, --verbose`
 :   Show detailed information about every key
 
+`--for <FOR>`
+:   Those of this account instead of yours
+
+    Not in fj.
+
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 ### user key view
@@ -4646,6 +4663,11 @@ Delete an SSH key.
 `<ID>`
 :   The ID of the key to delete as shown in `user key list`
 
+`--for <FOR>`
+:   For this account instead of yours. For administrators
+
+    Not in fj.
+
 ### user key upload
 
 Upload an SSH key.
@@ -4663,6 +4685,11 @@ Upload an SSH key.
 
 `-r, --read-only`
 :   If provided, the new key will only have read access
+
+`--for <FOR>`
+:   For this account instead of yours. For administrators
+
+    Not in fj.
 
 ### user gpg
 
@@ -4989,6 +5016,11 @@ Create a new organization.
 :   Whether the admin of a repo can change org teams' access to it
 
     [possible values: true, false]
+
+`--for <FOR>`
+:   For this account instead of yours. For administrators
+
+    Not in fj.
 
 Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
@@ -6785,7 +6817,7 @@ Better, on purpose:
 - In a new repository without commits, commands about its remote work. fj stops because the branch isn't there yet.
 - A forge can be below a path, as in `https://example.com/forge`. fj drops the path.
 - `user orgs` says that you're in no organisation. fj prints the name of the message.
-- When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`.
+- When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`, or `status code 409`.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
 - To servers it calls itself `fjerb/0.26.0`, also under the name `fj`.

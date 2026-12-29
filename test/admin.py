@@ -79,4 +79,14 @@ class West(Made):
         b = json.dumps(l).encode(); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.send_header('X-Total-Count', '4'); self.end_headers(); self.wfile.write(b)
 w = http.server.ThreadingHTTPServer(('127.0.0.1', 0), West); threading.Thread(target=w.serve_forever, daemon=True).start()
 r = run('users', 'list', '-H', f'http://127.0.0.1:{w.server_port}'); true('never, in another time zone', ['never' in l for l in r.stdout.splitlines()[:4]] == [True, True, True, False], r)
+# --for: a repository, an organisation and keys of somebody else
+F = f'fo{K}'; api('POST', '/admin/users', {'username': F, 'email': f'{F}@example.com', 'password': 'password1', 'must_change_password': False})
+def fj(*a, u='drew', say=''): return subprocess.run([OURS, *a], cwd=homes[u], input=say, capture_output=True, text=True, timeout=40, env={'HOME': homes[u], 'PATH': '/bin:/usr/bin', 'FJ_FALLBACK_HOST': H})
+r = fj('repo', 'create', 'one', '--for', F, '-P', '-d', 'Theirs'); x = api('GET', f'/repos/{F}/one'); true('a repository for somebody', r.returncode == 0 and f'/{F}/one' in r.stdout and x['owner']['login'] == F and x['private'] and x['description'] == 'Theirs', r)
+ok('the same again', fj('repo', 'create', 'one', '--for', F), 1, err='already exists'); ok('ann may not', fj('repo', 'create', 'two', '--for', F, u='ann'), 1, err='site admin'); ok('nobody', fj('repo', 'create', 'two', '--for', 'nosuchuser'), 1, err='not exist')
+r = fj('org', 'create', F + 'o', '--for', F, '-v', 'private'); true('an organisation for somebody', r.returncode == 0 and api('GET', f'/orgs/{F}o')['visibility'] == 'private' and [o['username'] for o in api('GET', f'/users/{F}/orgs', auth=basic(F, 'password1'))] == [F + 'o'], r); ok('ann may not make one', fj('org', 'create', F + 'p', '--for', F, u='ann'), 1, err='site admin')
+part = lambda b: len(b).to_bytes(4, 'big') + b
+key = 'ssh-ed25519 ' + base64.b64encode(part(b'ssh-ed25519') + part(os.urandom(32))).decode(); keys = lambda: api('GET', f'/users/{F}/keys')
+r = fj('user', 'key', 'upload', '-', '-t', 'laptop', '--for', F, say=key + '\n'); true('a key for somebody', r.returncode == 0 and [k['title'] for k in keys()] == ['laptop'], r); ok('the same key again', fj('user', 'key', 'upload', '-', '-t', 'other', '--for', F, say=key + '\n'), 1, err='has been used')
+r = fj('user', 'key', 'list', '--for', F); true('their keys', 'laptop' in r.stdout and 'laptop' not in fj('user', 'key', 'list').stdout, r); i = str(keys()[0]['id']); ok('ann may not delete it', fj('user', 'key', 'delete', i, '--for', F, u='ann'), 1, err='site admin'); ok('delete their key', fj('user', 'key', 'delete', i, '--for', F), out=None); true('it is gone', not keys())
 print(f'admin: {n - bad} of {n} right'); sys.exit(bool(bad))

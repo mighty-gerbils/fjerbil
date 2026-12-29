@@ -39,7 +39,7 @@
   (let* ((remote (or (opt "remote") "origin")) (wire? (or (opt "remote") (opt "push"))))
     (when wire? (when (remote-url (read-config (discover!)) remote) (bail "repo-create-remote_exists" 'remote_name remote)))
     (let* ((spec (obj 'auto_init 'false 'default_branch "main" 'description (opt "description") 'name (opt "repo") 'private (bool (opt "private")) 'readme "" 'template 'false 'trust_model "default"))
-           (new (if org (hit api 'create_org_repo org body: spec) (hit api 'create_current_user_repo body: spec))))
+           (new (cond (org (hit api 'create_org_repo org body: spec)) ((opt "for") => (lambda (who) (hit api 'admin_create_repo who body: spec))) (else (hit api 'create_current_user_repo body: spec)))))
       (say "repo-create-success" 'url (html-url new "new_repo"))
       (when wire?
         (let (g (discover!))

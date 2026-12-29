@@ -9,7 +9,8 @@
                         ("private" long: "private" short: #\P kind: flag own-help: "own-help-private")
                         ("remote" long: "remote" short: #\r help: "help-arg-repo-create-remote")
                         ("push" long: "push" short: #\p kind: flag help: "help-arg-repo-create-push" long-help: "help-arg-repo-create-push-long")
-                        ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")))
+                        ("ssh" long: "ssh" short: #\S kind: maybe type: bool help: "help-arg-repo-create-ssh")
+                        ("for" long: "for" own: #t own-help: "own-help-for")))
                 ("fork" json: #t about: "help-cmd-repo-fork"
                  args: (("repo" required: #t type: repo own-help: "own-help-repo")
                         ("name" long: "name" own-help: "own-help-repo-fork-name")
@@ -893,16 +894,19 @@
                                 ("unset" long: "unset" short: #\u kind: flag groups: ("arg") help: "help-arg-user-edit-website-unset")))))
                 ("key" about: "help-cmd-user-key"
                  subs: (("list" json: #t about: "help-cmd-user-key-list"
-                         args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-user-key-list-verbose")))
+                         args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-user-key-list-verbose")
+                                ("for" long: "for" own: #t own-help: "own-help-user-key-for")))
                         ("view" json: #t about: "help-cmd-user-key-view"
                          args: (("id" required: #t type: i64 help: "help-arg-user-key-view-id")))
                         ("delete" about: "help-cmd-user-key-delete"
-                         args: (("id" required: #t type: i64 help: "help-arg-user-key-delete-id")))
+                         args: (("id" required: #t type: i64 help: "help-arg-user-key-delete-id")
+                                ("for" long: "for" own: #t own-help: "own-help-for")))
                         ("upload" about: "help-cmd-user-key-upload"
                          args: (("keyfile" help: "help-arg-user-key-upload-keyfile")
                                 ("title" long: "title" short: #\t help: "help-arg-user-key-upload-title")
                                 ("force" long: "force" short: #\f kind: flag help: "help-arg-user-key-upload-force")
-                                ("read_only" long: "read-only" short: #\r kind: flag help: "help-arg-user-key-upload-read_only")))))
+                                ("read_only" long: "read-only" short: #\r kind: flag help: "help-arg-user-key-upload-read_only")
+                                ("for" long: "for" own: #t own-help: "own-help-for")))))
                 ("gpg" about: "help-cmd-user-gpg"
                  subs: (("list" json: #t about: "help-cmd-user-gpg-list"
                          args: (("verbose" long: "verbose" short: #\v kind: flag help: "help-arg-user-gpg-list-verbose")))
@@ -974,7 +978,8 @@
                         ("location" long: "location" short: #\l help: "help-arg-org-options-location")
                         ("website" long: "website" short: #\w help: "help-arg-org-options-website")
                         ("visibility" long: "visibility" short: #\v type: (("private") ("limited") ("public")) help: "help-arg-org-options-visibility" long-help: "help-arg-org-options-visibility-long")
-                        ("admin_can_change_team_access" long: "admin-can-change-team-access" short: #\a type: bool help: "help-arg-org-options-admin_can_change_team_access")))
+                        ("admin_can_change_team_access" long: "admin-can-change-team-access" short: #\a type: bool help: "help-arg-org-options-admin_can_change_team_access")
+                        ("for" long: "for" own: #t own-help: "own-help-for")))
                 ("edit" json: #t about: "help-cmd-org-edit"
                  args: (("name" required: #t help: "help-arg-org-edit-name" long-help: "help-arg-org-edit-name-long")
                         ("full_name" long: "full-name" short: #\f help: "help-arg-org-options-full_name" long-help: "help-arg-org-options-full_name-long")

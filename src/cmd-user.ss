@@ -33,9 +33,9 @@
       ((edit-activity) (set 'hide_activity (bool (equal? (opt "visibility") "hidden"))))
       ((edit-email) (when (opt "visibility") (set 'hide_activity (bool (equal? (opt "visibility") "hidden"))))   ; the activity, as in fj
                     (when (opt "add") (go 'user_add_email body: (obj 'emails (opt "add")))) (when (opt "rm") (go 'user_delete_email body: (obj 'emails (opt "rm")))))
-      ((key-list) (list-keys (hit-all api 'user_current_list_keys) "user-key-list" print-key #t (lambda (k) (str (or (@ k 'title) "?") (style 'reset) " " (or (@ k 'fingerprint) "?")))))
+      ((key-list) (list-keys (if (opt "for") (hit-all api 'user_list_keys (opt "for")) (hit-all api 'user_current_list_keys)) "user-key-list" print-key #t (lambda (k) (str (or (@ k 'title) "?") (style 'reset) " " (or (@ k 'fingerprint) "?")))))
       ((key-view) (print-key (give (go 'user_current_get_key (opt "id"))) 0))
-      ((key-delete) (go 'user_current_delete_key (opt "id")) (say "user-key-delete-success" 'id (opt "id")))
+      ((key-delete) (if (opt "for") (go 'admin_delete_user_public_key (opt "for") (opt "id")) (go 'user_current_delete_key (opt "id"))) (say "user-key-delete-success" 'id (opt "id")))
       ((key-upload) (upload-key api))
       ((gpg-list) (list-keys (hit-all api 'user_current_list_gpg_keys) "user-gpg-list" print-gpg #f (lambda (k) (str (or (@ k 'key_id) "?") (style 'reset)))))
       ((gpg-view) (print-gpg (give (go 'user_current_get_gpg_key (opt "id"))) 0))
@@ -129,7 +129,7 @@
     (let* ((content (if stdin? (stdin-all) (or (read-text file) (fail! (io-error file))))) (t (trim content)))
       (unless (or (opt "force") (and (starts? t "ssh-") (not (index-of t "\n")))) (bail "user-key-upload-invalid_key" 'path file))
       (let* ((title (or (opt "title") (let (guess (last (split t #\space))) (unless (confirm? "user-key-upload-confirm_key_title_prompt" 'title guess) (bail "user-key-upload-title_unconfirmed")) guess)))
-             (k (hit api 'user_current_post_key body: (obj 'key content 'read_only (bool (opt "read_only")) 'title title))))
+             (spec (obj 'key content 'read_only (bool (opt "read_only")) 'title title)) (k (if (opt "for") (hit api 'admin_create_public_key (opt "for") body: spec) (hit api 'user_current_post_key body: spec))))
         (say "user-key-upload-success") (newline) (print-key k 0)))))
 (def (gpg args input)   ; two values: what it wrote, its status; its warnings are seen only when it signs
   (force-output)

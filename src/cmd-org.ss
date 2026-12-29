@@ -26,7 +26,7 @@
                              (unless (opt "only_member_of") (say-err "org-list-page_number" 'page page 'total (pages total 20)))))))
         ((view) (view-org api name))
         ((create) (check-name name)
-                  (let (o (give (go 'org_create body: (apply obj 'username name (options)))))
+                  (let* ((spec (apply obj 'username name (options))) (who (opt "for")) (o (give (if who (go 'admin_create_org who body: spec) (go 'org_create body: spec)))))
                     (say "org-create-success" 'visibility (need (@ o 'visibility) "new org does not have visibility") 'full_name (some (@ o 'full_name)) 'name (need (@ o 'name) "new org does not have name"))))
         ((edit) (give (go 'org_edit name body: (apply obj (options)))))
         ((activity) (for-each print-activity (give (go 'org_list_activity_feeds name))))

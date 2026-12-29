@@ -516,6 +516,16 @@ or your own.
 \f[CR]admin unadopted\f[R] has folders that lie among the repositories
 on the server without being one.
 .PP
+An administrator can make a repository, an organisation or an SSH key
+for somebody else, with \f[CR]\-\-for\f[R] on the usual commands:
+.IP
+.EX
+fjerb repo create site \-\-for ann \-\-private
+fjerb org create builders \-\-for ann
+fjerb user key upload ann.pub \-\-for ann
+fjerb user key list \-\-for ann
+.EE
+.PP
 \f[CR]admin hooks\f[R] are webhooks for all repositories of the forge,
 and work like \f[CR]repo hooks\f[R].
 With \f[CR]\-\-new\-repos\f[R] a webhook isn\(aqt for all: each
@@ -729,6 +739,14 @@ Use SSH for the new remote instead of HTTP(S)
 .RS
 .PP
 [possible values: true, false]
+.RE
+.TP
+\f[CR]\-\-for <FOR>\f[R]
+For this account instead of yours.
+For administrators
+.RS
+.PP
+Not in fj.
 .RE
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
@@ -4816,6 +4834,13 @@ List your SSH keys.
 .TP
 \f[CR]\-v, \-\-verbose\f[R]
 Show detailed information about every key
+.TP
+\f[CR]\-\-for <FOR>\f[R]
+Those of this account instead of yours
+.RS
+.PP
+Not in fj.
+.RE
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .SS user key view
@@ -4834,6 +4859,14 @@ Delete an SSH key.
 .TP
 \f[CR]<ID>\f[R]
 The ID of the key to delete as shown in \f[CR]user key list\f[R]
+.TP
+\f[CR]\-\-for <FOR>\f[R]
+For this account instead of yours.
+For administrators
+.RS
+.PP
+Not in fj.
+.RE
 .SS user key upload
 Upload an SSH key.
 .PP
@@ -4853,6 +4886,14 @@ keys
 .TP
 \f[CR]\-r, \-\-read\-only\f[R]
 If provided, the new key will only have read access
+.TP
+\f[CR]\-\-for <FOR>\f[R]
+For this account instead of yours.
+For administrators
+.RS
+.PP
+Not in fj.
+.RE
 .SS user gpg
 Manage GPG keys.
 .PP
@@ -5172,6 +5213,14 @@ Whether the admin of a repo can change org teams\(aq access to it
 .RS
 .PP
 [possible values: true, false]
+.RE
+.TP
+\f[CR]\-\-for <FOR>\f[R]
+For this account instead of yours.
+For administrators
+.RS
+.PP
+Not in fj.
 .RE
 .PP
 Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
@@ -6945,7 +6994,8 @@ fj prints the name of the message.
 .IP \(bu 2
 When a server refuses something, as with a token that may not do it, you
 see the server\(aqs reason.
-fj often says only \f[CR]unexpected status code 403\f[R].
+fj often says only \f[CR]unexpected status code 403\f[R], or
+\f[CR]status code 409\f[R].
 .IP \(bu 2
 The editor always gets the text.
 fj now and then opens it on an empty file, before the text is written.

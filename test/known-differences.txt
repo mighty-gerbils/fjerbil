@@ -43,3 +43,13 @@ Steps of test/scenarios where ours may differ from fj 0.7.0. Most are in the man
 » -C c1 pr checkout 1
 » release list -r drew/tags --include-draft
 » user gpg upload bob@example.com --no-verify
+» issue assign drew/issues#1 nobody
+» issue depend add drew/issues#1 2
+» repo create one
+» repo fork drew/proj
+» repo fork drew/proj --name mine
+» repo migrate http://localhost:PORT/drew/proj moved
+» repo migrate http://localhost:PORT/drew/proj.git drew/moved2 --mirror --private
+» repo migrate http://localhost:PORT/drew/two moved4 --login
+» repo migrate http://localhost:PORT/drew/proj moved5 --include issues,labels --service forgejo
+» -C p tag create v1
