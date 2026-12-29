@@ -50,7 +50,8 @@ typedef Elf64_Ehdr Ehdr; typedef Elf64_Phdr Phdr;
 #define FRAMES 16
 #define THREADS 4
 
-extern const unsigned char packed[], packed_end[];
+extern const unsigned char packed[];
+extern const unsigned long long packed_size;   // not the address of its end: that can be odd, and code for s390x can't name an odd one
 extern char **environ;
 
 static struct { const unsigned char *in; size_t length; unsigned char *out; size_t size; } frame[FRAMES];
@@ -162,6 +163,7 @@ static void start(char **argv) {      /* as the kernel does: the stack is still 
 int main(int argc, char **argv) {
   (void)argc;
   size_t total = 0;
+  const unsigned char *packed_end = packed + packed_size;
   for (const unsigned char *in = packed; in < packed_end; frames++) {
     size_t length = ZSTD_findFrameCompressedSize(in, packed_end - in);
     unsigned long long size = ZSTD_getFrameContentSize(in, packed_end - in);

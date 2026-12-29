@@ -47,7 +47,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.23.0 | 2,509,808 | 12,719,368 | `pr review draft`; nothing in a text commands the terminal |
 | 0.24.0 | 2,512,536 | 12,768,360 | webhooks of organisations and users, whom an organisation blocks |
 | 0.25.0 | 2,511,728 | 12,818,248 | webhooks of the whole forge, OAuth applications |
-| 0.26.0 | | | `admin quota` |
+| 0.26.0 | 2,528,216 | 12,911,176 | `admin quota` |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -60,7 +60,7 @@ What makes it small, in `build.ss` and `tools/`:
 - `tools/gambit.sh`: Gambit's runtime made for size: no C entries, `-Os`, and in `tools/gambit-less.py` smaller procedures instead of some of Gambit's: `random-integer` is a simple generator (nothing secret comes from it: OpenSSL makes that), and there is no `read`. For Gerbil v0.19 only: a new Gerbil needs its version and checksum in there.
 - `tools/openssl.sh`: our own OpenSSL, with only what a TLS client needs and what Gerbil's modules name. Alpine's has everything. `tools/openssl-less.pl` edits its source where there is no option: no tables of multiples of P-256 and Curve25519 (a key costs 0.1 ms instead of 0.03), no server's side, no code that is for AVX only (AES-GCM still does more than 2 GB/s, ChaCha20 0.8), no names of objects that nothing uses. Whatever a system's `openssl.cnf` can name stays: X448, Ed448, CCM. −401 KB packed. It stops when a new version has something elsewhere.
 - The unwind tables of the libraries, taken out with `objcopy` in `tools/compile.sh`: −241 KB packed.
-- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs, and neither threads of the C library (`clone` with shared memory) nor `malloc`. See Speed.
+- `tools/pack.sh`: zstd at its highest, in four frames that up to four processors unpack at the same time, with a launcher that has only the part of zstd's decoder that it needs, and neither threads of the C library (`clone` with shared memory) nor `malloc`. See Speed. The length of what is packed is stored as a number: as the address of its end it stopped linking on s390x whenever it was odd (0.26.0).
 
 - `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. An address in the data says how far it is from the one before: −201 KB (4.7%) on 0.19.0, −153 KB on a smaller program. `xz` has only the first, for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
