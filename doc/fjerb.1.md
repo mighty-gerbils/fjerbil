@@ -301,6 +301,21 @@ A new account gets a random password, which is printed, and has to be changed at
     fjerb admin hooks add https://example.com/hook --event repository
     fjerb admin hooks add https://example.com/ci --new-repos
 
+`admin quota` says how much space people and organisations may use, on a server that has quotas turned on. A rule is a limit and what counts towards it, a group has rules, and people are in groups:
+
+    fjerb admin quota rules create packages --limit 2GB --for assets:packages:all
+    fjerb admin quota rules create code --limit 500MB --for git:all
+    fjerb admin quota rules create files --limit unlimited --for assets:all
+    fjerb admin quota groups create small --rule packages --rule code --rule files
+    fjerb admin quota groups add-user small ann
+    fjerb admin quota show ann
+
+- Whoever is in a group may do only what a rule of their groups names. With `packages` alone, ann couldn't push any more. `add-user` and `show` say what nothing names.
+- Within a group every rule has to allow it. Of several groups, one that allows it is enough.
+- Whoever is in no group has the server's own limit, which it doesn't tell.
+- `all` has everything in it, `git:all` has `repos:all` and `git:lfs`, and `assets:all` has files of issues and releases, artifacts, packages and wikis. A push is `git:all`, so a rule for `repos:all` doesn't allow it. Forgejo doesn't count the size of wikis yet.
+- A kB is 1000 bytes, a KiB 1024.
+
 ## SETTINGS
 
 *Not in fj.* `fjerb config` keeps settings where git has its own, in `~/.gitconfig` or in `.git/config` of one repository, under `fjerb`:
@@ -6138,6 +6153,220 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `<ID>`
 :   The number before the webhook in the list
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota
+
+*Not in fj.* How much space people and organisations may use.
+
+`fjerb admin quota [OPTIONS] <COMMAND>`
+
+Commands: `show`, `rules`, `groups`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota show
+
+*Not in fj.* Show how much space somebody uses, and their limits.
+
+`fjerb admin quota show [OPTIONS] <USER>`
+
+`<USER>`
+:   The name of the person or the organisation
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota rules
+
+*Not in fj.* Rules: a limit, and what counts towards it.
+
+`fjerb admin quota rules [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`, `edit`, `delete`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota rules list
+
+*Not in fj.* List them.
+
+`fjerb admin quota rules list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota rules create
+
+*Not in fj.* Make one. It counts for nobody until it is in a group.
+
+`fjerb admin quota rules create [OPTIONS] --limit <LIMIT> --for <FOR> <NAME>`
+
+`<NAME>`
+:   The name of the rule
+
+`-l, --limit <LIMIT>`
+:   How much is allowed, such as 500MB, 1.5GB, 2GiB, or unlimited. With 0 nothing is
+
+`-f, --for <FOR>`
+:   What counts. Given several times, the sum of them all counts [possible values: all, git:all, git:lfs, repos:all, repos:public, repos:private, assets:all, assets:attachments:all, assets:attachments:issues, assets:attachments:releases, assets:artifacts, assets:packages:all, assets:wiki]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota rules edit
+
+*Not in fj.* Change one, for everybody in a group that has it.
+
+`fjerb admin quota rules edit [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the rule
+
+`-l, --limit <LIMIT>`
+:   How much is allowed, such as 500MB, 1.5GB, 2GiB, or unlimited. With 0 nothing is
+
+`-f, --for <FOR>`
+:   What counts from now on, instead of what did. Given several times, the sum of them all counts [possible values: all, git:all, git:lfs, repos:all, repos:public, repos:private, assets:all, assets:attachments:all, assets:attachments:issues, assets:attachments:releases, assets:artifacts, assets:packages:all, assets:wiki]
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota rules delete
+
+*Not in fj.* Delete one, and take it out of every group.
+
+`fjerb admin quota rules delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the rule
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota groups
+
+*Not in fj.* Groups: rules, and the people and organisations they count for.
+
+`fjerb admin quota groups [OPTIONS] <COMMAND>`
+
+Commands: `list`, `create`, `delete`, `add-rule`, `remove-rule`, `users`, `add-user`, `remove-user`.
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota groups list
+
+*Not in fj.* List them, with their rules.
+
+`fjerb admin quota groups list [OPTIONS]`
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota groups create
+
+*Not in fj.* Make one.
+
+`fjerb admin quota groups create [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the group
+
+`-r, --rule <RULE>`
+:   A rule that it has, which must be there already. Can be given several times
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota groups delete
+
+*Not in fj.* Delete one. Its rules stay.
+
+`fjerb admin quota groups delete [OPTIONS] <NAME>`
+
+`<NAME>`
+:   The name of the group
+
+`-y, --yes`
+:   Don't ask first
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota groups add-rule
+
+*Not in fj.* Give a group another rule.
+
+`fjerb admin quota groups add-rule [OPTIONS] <GROUP> <RULE>`
+
+`<GROUP>`
+:   The name of the group
+
+`<RULE>`
+:   The name of the rule
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota groups remove-rule
+
+*Not in fj.* Take a rule out of a group.
+
+`fjerb admin quota groups remove-rule [OPTIONS] <GROUP> <RULE>`
+
+`<GROUP>`
+:   The name of the group
+
+`<RULE>`
+:   The name of the rule
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota groups users
+
+*Not in fj.* List who is in a group.
+
+`fjerb admin quota groups users [OPTIONS] <GROUP>`
+
+`<GROUP>`
+:   The name of the group
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin quota groups add-user
+
+*Not in fj.* Put a person or an organisation into a group. From then on only what a rule of their groups names is allowed.
+
+`fjerb admin quota groups add-user [OPTIONS] <GROUP> <USER>`
+
+`<GROUP>`
+:   The name of the group
+
+`<USER>`
+:   The name of the person or the organisation
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+### admin quota groups remove-user
+
+*Not in fj.* Take a person or an organisation out of a group. Without any group the server's own limit counts.
+
+`fjerb admin quota groups remove-user [OPTIONS] <GROUP> <USER>`
+
+`<GROUP>`
+:   The name of the group
+
+`<USER>`
+:   The name of the person or the organisation
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 

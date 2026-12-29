@@ -1225,6 +1225,44 @@
                                 ("off" long: "off" kind: flag conflicts: ("on") own-help: "own-help-more-off")))
                         ("delete" own: #t own-about: "own-help-cmd-repo-hooks-delete"
                          args: (("id" required: #t type: usize own-help: "own-help-repo-hooks-id")))))
+                ("quota" own: #t own-about: "own-help-cmd-admin-quota"
+                 subs: (("show" own: #t json: #t own-about: "own-help-cmd-admin-quota-show"
+                         args: (("user" required: #t own-help: "own-help-admin-quota-user")))
+                        ("rules" own: #t own-about: "own-help-cmd-admin-quota-rules"
+                         subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-quota-rules-list")
+                                ("create" own: #t json: #t own-about: "own-help-cmd-admin-quota-rules-create"
+                                 args: (("name" required: #t own-help: "own-help-admin-quota-rule")
+                                        ("limit" long: "limit" short: #\l required: #t own-help: "own-help-admin-quota-limit")
+                                        ("for" long: "for" short: #\f kind: many required: #t type: (("all") ("git:all") ("git:lfs") ("repos:all") ("repos:public") ("repos:private") ("assets:all") ("assets:attachments:all") ("assets:attachments:issues") ("assets:attachments:releases") ("assets:artifacts") ("assets:packages:all") ("assets:wiki")) own-help: "own-help-admin-quota-for")))
+                                ("edit" own: #t json: #t own-about: "own-help-cmd-admin-quota-rules-edit"
+                                 args: (("name" required: #t own-help: "own-help-admin-quota-rule")
+                                        ("limit" long: "limit" short: #\l own-help: "own-help-admin-quota-limit")
+                                        ("for" long: "for" short: #\f kind: many type: (("all") ("git:all") ("git:lfs") ("repos:all") ("repos:public") ("repos:private") ("assets:all") ("assets:attachments:all") ("assets:attachments:issues") ("assets:attachments:releases") ("assets:artifacts") ("assets:packages:all") ("assets:wiki")) own-help: "own-help-admin-quota-new_for")))
+                                ("delete" own: #t own-about: "own-help-cmd-admin-quota-rules-delete"
+                                 args: (("name" required: #t own-help: "own-help-admin-quota-rule")
+                                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))))
+                        ("groups" own: #t own-about: "own-help-cmd-admin-quota-groups"
+                         subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-quota-groups-list")
+                                ("create" own: #t json: #t own-about: "own-help-cmd-admin-quota-groups-create"
+                                 args: (("name" required: #t own-help: "own-help-admin-quota-group")
+                                        ("rule" long: "rule" short: #\r kind: many own-help: "own-help-admin-quota-with_rule")))
+                                ("delete" own: #t own-about: "own-help-cmd-admin-quota-groups-delete"
+                                 args: (("name" required: #t own-help: "own-help-admin-quota-group")
+                                        ("yes" long: "yes" short: #\y kind: flag own-help: "own-help-yes")))
+                                ("add-rule" own: #t own-about: "own-help-cmd-admin-quota-groups-add-rule"
+                                 args: (("group" required: #t own-help: "own-help-admin-quota-group")
+                                        ("rule" required: #t own-help: "own-help-admin-quota-rule")))
+                                ("remove-rule" own: #t own-about: "own-help-cmd-admin-quota-groups-remove-rule"
+                                 args: (("group" required: #t own-help: "own-help-admin-quota-group")
+                                        ("rule" required: #t own-help: "own-help-admin-quota-rule")))
+                                ("users" own: #t json: #t own-about: "own-help-cmd-admin-quota-groups-users"
+                                 args: (("group" required: #t own-help: "own-help-admin-quota-group")))
+                                ("add-user" own: #t own-about: "own-help-cmd-admin-quota-groups-add-user"
+                                 args: (("group" required: #t own-help: "own-help-admin-quota-group")
+                                        ("user" required: #t own-help: "own-help-admin-quota-user")))
+                                ("remove-user" own: #t own-about: "own-help-cmd-admin-quota-groups-remove-user"
+                                 args: (("group" required: #t own-help: "own-help-admin-quota-group")
+                                        ("user" required: #t own-help: "own-help-admin-quota-user")))))))
                 ("cron" own: #t own-about: "own-help-cmd-admin-cron"
                  subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-cron-list")
                         ("run" own: #t own-about: "own-help-cmd-admin-cron-run"

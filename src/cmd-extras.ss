@@ -1,6 +1,6 @@
 ;;; cmd-extras.ss: what fj lacks for wikis, organisations and users, and fjerb package …. Webhooks are in cmd-repo-more.ss
 (import ./sys :std/encoding/base64 ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui (only-in ./cmd-small run-wiki) (only-in ./cmd-org run-org) (only-in ./cmd-user run-user) (only-in ./cmd-repo-more run-hooks))
-(export run-wikis run-orgs run-users run-package)
+(export run-wikis run-orgs run-users run-package quota size strip-prefix*)   ; the last three for cmd-quota.ss
 
 (def (sure! id . args) (unless (or (opt "yes") (apply confirm? id args)) (bail "not_confirmed")))
 (def (when-of x key) (let (d (and (@ x key) (parse-date (@s x key)))) (if d (T "notifications-at" 'at d) "")))

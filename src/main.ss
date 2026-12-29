@@ -1,5 +1,5 @@
 ;;; main.ss: fj, in Gerbil.
-(import ./sys ./tls ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-setup ./cmd-repo-more ./cmd-extras ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
+(import ./sys ./tls ./text ./ftl ./style ./fail ./clap ./keys ./repo-info ./cmd-repo ./cmd-small ./cmd-release ./cmd-issue ./cmd-issue-more ./cmd-pr ./cmd-user ./cmd-org ./cmd-auth ./cmd-setup ./cmd-repo-more (only-in ./cmd-extras run-wikis run-orgs run-users run-package) ./cmd-admin ./cmd-api ./cmd-runs ./cmd-runners ./cmd-notifications ./cmd-dashboard ./ui ./completion)
 (export main)
 
 (def groups

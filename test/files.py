@@ -65,7 +65,7 @@ class Off(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self): t = b'404 page not found\n'; self.send_response(404); self.send_header('Content-Type', 'text/plain; charset=utf-8'); self.send_header('Content-Length', str(len(t))); self.end_headers(); self.wfile.write(t)
 off = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Off); threading.Thread(target=off.serve_forever, daemon=True).start(); at = f'http://127.0.0.1:{off.server_port}'
-for a in (['org', 'quota', 'some'], ['org', 'quota', 'some', '--files', 'packages'], ['user', 'quota']):
+for a in (['org', 'quota', 'some'], ['org', 'quota', 'some', '--files', 'packages'], ['user', 'quota'], ['admin', 'quota', 'rules', 'list'], ['admin', 'quota', 'groups', 'delete', 'g', '-y'], ['admin', 'quota', 'show', 'some']):
     r = subprocess.run([OURS, *a], cwd=homes['drew'], capture_output=True, text=True, env={'HOME': homes['drew'], 'PATH': '/nothing', 'FJ_FALLBACK_HOST': at, 'FJERB_HOST': at, 'FJERB_TOKEN': 'x'}); ok('no quotas: ' + ' '.join(a), r, 1, err='This server has no quotas')
 r = run('org', 'quota', 'nobody-here'); ok('no such organisation', r, 1, err='not found')
 

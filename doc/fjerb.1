@@ -512,6 +512,39 @@ prints:
 fjerb admin hooks add https://example.com/hook \-\-event repository
 fjerb admin hooks add https://example.com/ci \-\-new\-repos
 .EE
+.PP
+\f[CR]admin quota\f[R] says how much space people and organisations may
+use, on a server that has quotas turned on.
+A rule is a limit and what counts towards it, a group has rules, and
+people are in groups:
+.IP
+.EX
+fjerb admin quota rules create packages \-\-limit 2GB \-\-for assets:packages:all
+fjerb admin quota rules create code \-\-limit 500MB \-\-for git:all
+fjerb admin quota rules create files \-\-limit unlimited \-\-for assets:all
+fjerb admin quota groups create small \-\-rule packages \-\-rule code \-\-rule files
+fjerb admin quota groups add\-user small ann
+fjerb admin quota show ann
+.EE
+.IP \(bu 2
+Whoever is in a group may do only what a rule of their groups names.
+With \f[CR]packages\f[R] alone, ann couldn\(aqt push any more.
+\f[CR]add\-user\f[R] and \f[CR]show\f[R] say what nothing names.
+.IP \(bu 2
+Within a group every rule has to allow it.
+Of several groups, one that allows it is enough.
+.IP \(bu 2
+Whoever is in no group has the server\(aqs own limit, which it
+doesn\(aqt tell.
+.IP \(bu 2
+\f[CR]all\f[R] has everything in it, \f[CR]git:all\f[R] has
+\f[CR]repos:all\f[R] and \f[CR]git:lfs\f[R], and \f[CR]assets:all\f[R]
+has files of issues and releases, artifacts, packages and wikis.
+A push is \f[CR]git:all\f[R], so a rule for \f[CR]repos:all\f[R]
+doesn\(aqt allow it.
+Forgejo doesn\(aqt count the size of wikis yet.
+.IP \(bu 2
+A kB is 1000 bytes, a KiB 1024.
 .SH SETTINGS
 \f[I]Not in fj.\f[R] \f[CR]fjerb config\f[R] keeps settings where git
 has its own, in \f[CR]\(ti/.gitconfig\f[R] or in \f[CR].git/config\f[R]
@@ -6268,6 +6301,210 @@ Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .TP
 \f[CR]<ID>\f[R]
 The number before the webhook in the list
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota
+\f[I]Not in fj.\f[R] How much space people and organisations may use.
+.PP
+\f[CR]fjerb admin quota [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]show\f[R], \f[CR]rules\f[R], \f[CR]groups\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota show
+\f[I]Not in fj.\f[R] Show how much space somebody uses, and their
+limits.
+.PP
+\f[CR]fjerb admin quota show [OPTIONS] <USER>\f[R]
+.TP
+\f[CR]<USER>\f[R]
+The name of the person or the organisation
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota rules
+\f[I]Not in fj.\f[R] Rules: a limit, and what counts towards it.
+.PP
+\f[CR]fjerb admin quota rules [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]create\f[R], \f[CR]edit\f[R],
+\f[CR]delete\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota rules list
+\f[I]Not in fj.\f[R] List them.
+.PP
+\f[CR]fjerb admin quota rules list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota rules create
+\f[I]Not in fj.\f[R] Make one.
+It counts for nobody until it is in a group.
+.PP
+\f[CR]fjerb admin quota rules create [OPTIONS] \-\-limit <LIMIT> \-\-for <FOR> <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the rule
+.TP
+\f[CR]\-l, \-\-limit <LIMIT>\f[R]
+How much is allowed, such as 500MB, 1.5GB, 2GiB, or unlimited.
+With 0 nothing is
+.TP
+\f[CR]\-f, \-\-for <FOR>\f[R]
+What counts.
+Given several times, the sum of them all counts [possible values: all,
+git:all, git:lfs, repos:all, repos:public, repos:private, assets:all,
+assets:attachments:all, assets:attachments:issues,
+assets:attachments:releases, assets:artifacts, assets:packages:all,
+assets:wiki]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota rules edit
+\f[I]Not in fj.\f[R] Change one, for everybody in a group that has it.
+.PP
+\f[CR]fjerb admin quota rules edit [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the rule
+.TP
+\f[CR]\-l, \-\-limit <LIMIT>\f[R]
+How much is allowed, such as 500MB, 1.5GB, 2GiB, or unlimited.
+With 0 nothing is
+.TP
+\f[CR]\-f, \-\-for <FOR>\f[R]
+What counts from now on, instead of what did.
+Given several times, the sum of them all counts [possible values: all,
+git:all, git:lfs, repos:all, repos:public, repos:private, assets:all,
+assets:attachments:all, assets:attachments:issues,
+assets:attachments:releases, assets:artifacts, assets:packages:all,
+assets:wiki]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota rules delete
+\f[I]Not in fj.\f[R] Delete one, and take it out of every group.
+.PP
+\f[CR]fjerb admin quota rules delete [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the rule
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota groups
+\f[I]Not in fj.\f[R] Groups: rules, and the people and organisations
+they count for.
+.PP
+\f[CR]fjerb admin quota groups [OPTIONS] <COMMAND>\f[R]
+.PP
+Commands: \f[CR]list\f[R], \f[CR]create\f[R], \f[CR]delete\f[R],
+\f[CR]add\-rule\f[R], \f[CR]remove\-rule\f[R], \f[CR]users\f[R],
+\f[CR]add\-user\f[R], \f[CR]remove\-user\f[R].
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota groups list
+\f[I]Not in fj.\f[R] List them, with their rules.
+.PP
+\f[CR]fjerb admin quota groups list [OPTIONS]\f[R]
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota groups create
+\f[I]Not in fj.\f[R] Make one.
+.PP
+\f[CR]fjerb admin quota groups create [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the group
+.TP
+\f[CR]\-r, \-\-rule <RULE>\f[R]
+A rule that it has, which must be there already.
+Can be given several times
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota groups delete
+\f[I]Not in fj.\f[R] Delete one.
+Its rules stay.
+.PP
+\f[CR]fjerb admin quota groups delete [OPTIONS] <NAME>\f[R]
+.TP
+\f[CR]<NAME>\f[R]
+The name of the group
+.TP
+\f[CR]\-y, \-\-yes\f[R]
+Don\(aqt ask first
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota groups add\-rule
+\f[I]Not in fj.\f[R] Give a group another rule.
+.PP
+\f[CR]fjerb admin quota groups add\-rule [OPTIONS] <GROUP> <RULE>\f[R]
+.TP
+\f[CR]<GROUP>\f[R]
+The name of the group
+.TP
+\f[CR]<RULE>\f[R]
+The name of the rule
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota groups remove\-rule
+\f[I]Not in fj.\f[R] Take a rule out of a group.
+.PP
+\f[CR]fjerb admin quota groups remove\-rule [OPTIONS] <GROUP> <RULE>\f[R]
+.TP
+\f[CR]<GROUP>\f[R]
+The name of the group
+.TP
+\f[CR]<RULE>\f[R]
+The name of the rule
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota groups users
+\f[I]Not in fj.\f[R] List who is in a group.
+.PP
+\f[CR]fjerb admin quota groups users [OPTIONS] <GROUP>\f[R]
+.TP
+\f[CR]<GROUP>\f[R]
+The name of the group
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin quota groups add\-user
+\f[I]Not in fj.\f[R] Put a person or an organisation into a group.
+From then on only what a rule of their groups names is allowed.
+.PP
+\f[CR]fjerb admin quota groups add\-user [OPTIONS] <GROUP> <USER>\f[R]
+.TP
+\f[CR]<GROUP>\f[R]
+The name of the group
+.TP
+\f[CR]<USER>\f[R]
+The name of the person or the organisation
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.SS admin quota groups remove\-user
+\f[I]Not in fj.\f[R] Take a person or an organisation out of a group.
+Without any group the server\(aqs own limit counts.
+.PP
+\f[CR]fjerb admin quota groups remove\-user [OPTIONS] <GROUP> <USER>\f[R]
+.TP
+\f[CR]<GROUP>\f[R]
+The name of the group
+.TP
+\f[CR]<USER>\f[R]
+The name of the person or the organisation
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SS admin cron

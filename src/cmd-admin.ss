@@ -1,5 +1,5 @@
 ;;; cmd-admin.ss: fjerb admin …, for those who run the forge.
-(import ./sys ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui ./cmd-runners (only-in ./cmd-repo-more run-hooks))
+(import ./sys ./text ./ftl ./style ./fail ./types ./date ./url ./json ./api ./repo-info ./ui ./cmd-runners (only-in ./cmd-repo-more run-hooks) (only-in ./cmd-quota run-quota))
 (export run-admin)
 
 (def (sure! id . args) (unless (or (opt "yes") (apply confirm? id args)) (bail "not_confirmed")))
@@ -14,7 +14,7 @@
 
 (def (run-admin cmd)
   (if (memq cmd '(runners-list runners-add runners-delete)) (parameterize ((whole-forge? #t)) (run-actions-more cmd))
-      (let-values (((api _) (open-host (opt "remote")))) (admin api cmd))))
+      (let-values (((api _) (open-host (opt "remote")))) (if (starts? (symbol->string cmd) "quota-") (run-quota api cmd) (admin api cmd)))))
 (def (admin api cmd)
   (def user (opt "user"))
   (def (state x) (join (keep (lambda (s) s) (list (and (@ x 'is_admin) (T "admin-user-admin")) (and (@ x 'prohibit_login) (T "admin-user-locked")) (and (not (@ x 'active)) (T "admin-user-inactive")) (and (@ x 'restricted) (T "admin-user-restricted")))) ", "))
