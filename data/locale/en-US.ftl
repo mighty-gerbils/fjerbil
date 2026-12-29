@@ -2258,6 +2258,9 @@ msg-sync-done = {$count ->
 own-help-actions-scope-org = Those of this organisation instead
 own-help-actions-scope-mine = Your own, for all of your repositories
 own-help-cmd-actions-runners-list = List them
+own-help-actions-runners-all = Also those of the organisation and of the whole forge that work for it
+own-help-cmd-actions-runners-jobs = List the jobs that wait for a runner, with the reason, and those that run
+own-help-actions-runners-labels = Only jobs that a runner with these labels could do, such as docker,arm64
 own-help-actions-runners-name = Its name
 own-help-actions-runners-description = What it is for
 own-help-actions-runners-ephemeral = It does one job only, and is gone then
@@ -2285,6 +2288,7 @@ own-help-repo-checks-description = A few words about it
 own-help-repo-checks-url = Where to read more
 own-help-cmd-repo-set-check = Report a check of your own for a commit
 msg-runners-none = No runners
+msg-runners-no_jobs = No jobs wait or run
 msg-runners-added = Made the runner {$name}. Put these into its configuration; the token isn't shown again:
 msg-runners-deleted = Deleted runner {$id}
 msg-release-download-none = This release has no files like that
@@ -2298,6 +2302,15 @@ msg-runners-state = {$state ->
     [offline] offline
     [idle] idle
     [active] at work
+   *[other] {$state}
+}
+msg-runners-job = {$state ->
+    [running] running
+    [none] no runner fits
+    [offline] its runners are offline
+    [active] its runners are at work
+    [idle] a runner is free
+    [waiting] waiting
    *[other] {$state}
 }
 
@@ -2400,6 +2413,7 @@ own-help-cmd-admin-tokens-create = Make one, and print it. It isn't shown again
 own-help-cmd-admin-tokens-delete = Delete one
 own-help-admin-id = The number before its name in the list
 own-help-cmd-admin-runners-list = List them
+own-help-admin-runners-all = Also those of repositories, organisations and users
 own-help-admin-runner_name = Its name
 own-help-admin-description = What it is for
 own-help-admin-ephemeral = It does one job only, and is gone then

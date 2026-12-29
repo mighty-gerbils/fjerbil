@@ -134,7 +134,14 @@ Runners, variables and secrets belong to a repository, or with `--org` to an org
     fjerb actions variables list --mine
     fjerb actions secrets create TOKEN abc --org mighty-gerbils
 
-`runners add` prints a uuid and a token, which go into the runner's configuration.
+`runners add` prints a uuid and a token, which go into the runner's configuration. `runners list --all` has every runner that works for the repository, wherever it belongs.
+
+When a job doesn't start, `runners jobs` says why: no runner has the labels that it wants, or those that do are offline or at work. `--labels` shows only what a runner with these labels could do:
+
+    fjerb actions runners jobs
+    fjerb actions runners jobs --org mighty-gerbils --labels docker,arm64
+
+`admin runners jobs` has those of the whole forge. A job that waits for another job isn't in the list.
 
 A check of your own, from a script or another CI, goes to a commit with `repo set-check main lint success`, and `repo checks` shows all that a commit has.
 
@@ -3372,7 +3379,7 @@ Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#wh
 
 `fjerb actions runners [OPTIONS] <COMMAND>`
 
-Commands: `list`, `add`, `delete`.
+Commands: `list`, `jobs`, `add`, `delete`.
 
 `-o, --org <ORG>`
 :   Those of this organisation instead
@@ -3387,6 +3394,28 @@ Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#wh
 *Not in fj.* List them.
 
 `fjerb actions runners list [OPTIONS]`
+
+`-a, --all`
+:   Also those of the organisation and of the whole forge that work for it
+
+`-o, --org <ORG>`
+:   Those of this organisation instead
+
+`--mine`
+:   Your own, for all of your repositories
+
+Also `-R, --remote <REMOTE>` and `-r, --repo <REPO>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### actions runners jobs
+
+*Not in fj.* List the jobs that wait for a runner, with the reason, and those that run.
+
+`fjerb actions runners jobs [OPTIONS]`
+
+`-l, --labels <LABELS>`
+:   Only jobs that a runner with these labels could do, such as docker,arm64
 
 `-o, --org <ORG>`
 :   Those of this organisation instead
@@ -6016,7 +6045,7 @@ Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
 
 `fjerb admin runners [OPTIONS] <COMMAND>`
 
-Commands: `list`, `add`, `delete`.
+Commands: `list`, `jobs`, `add`, `delete`.
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 
@@ -6025,6 +6054,22 @@ Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 *Not in fj.* List them.
 
 `fjerb admin runners list [OPTIONS]`
+
+`-a, --all`
+:   Also those of repositories, organisations and users
+
+Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
+
+Also `--json`, not in fj: see [Scripts and JSON](#scripts-and-json).
+
+### admin runners jobs
+
+*Not in fj.* List the jobs that wait for a runner, with the reason, and those that run.
+
+`fjerb admin runners jobs [OPTIONS]`
+
+`-l, --labels <LABELS>`
+:   Only jobs that a runner with these labels could do, such as docker,arm64
 
 Also `-R, --remote <REMOTE>`: see [Which repository](#which-repository).
 

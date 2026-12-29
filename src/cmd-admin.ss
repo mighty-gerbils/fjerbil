@@ -13,7 +13,7 @@
       (when (> (or total 0) 50) (say-err "runs-page_number" 'page (opt "page") 'total (quotient (+ total 49) 50))))))
 
 (def (run-admin cmd)
-  (if (memq cmd '(runners-list runners-add runners-delete)) (parameterize ((whole-forge? #t)) (run-actions-more cmd))
+  (if (memq cmd '(runners-list runners-jobs runners-add runners-delete)) (parameterize ((whole-forge? #t)) (run-actions-more cmd))
       (let-values (((api _) (open-host (opt "remote")))) (if (starts? (symbol->string cmd) "quota-") (run-quota api cmd) (admin api cmd)))))
 (def (admin api cmd)
   (def user (opt "user"))

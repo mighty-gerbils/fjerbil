@@ -662,7 +662,10 @@
                 ("runners" own: #t own-about: "own-help-cmd-actions-runners"
                  args: (("org" long: "org" short: #\o global: #t own-help: "own-help-actions-scope-org")
                         ("mine" long: "mine" kind: flag conflicts: ("org") global: #t own-help: "own-help-actions-scope-mine"))
-                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-actions-runners-list")
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-actions-runners-list"
+                         args: (("all" long: "all" short: #\a kind: flag own-help: "own-help-actions-runners-all")))
+                        ("jobs" own: #t json: #t own-about: "own-help-cmd-actions-runners-jobs"
+                         args: (("labels" long: "labels" short: #\l own-help: "own-help-actions-runners-labels")))
                         ("add" own: #t json: #t own-about: "own-help-cmd-actions-runners-add"
                          args: (("name" required: #t own-help: "own-help-actions-runners-name")
                                 ("description" long: "description" short: #\d own-help: "own-help-actions-runners-description")
@@ -1197,7 +1200,10 @@
                  args: (("query" own-help: "own-help-admin-email_query")
                         ("page" long: "page" short: #\p default: "1" type: page own-help: "own-help-page_number")))
                 ("runners" own: #t own-about: "own-help-cmd-admin-runners"
-                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-runners-list")
+                 subs: (("list" own: #t json: #t own-about: "own-help-cmd-admin-runners-list"
+                         args: (("all" long: "all" short: #\a kind: flag own-help: "own-help-admin-runners-all")))
+                        ("jobs" own: #t json: #t own-about: "own-help-cmd-actions-runners-jobs"
+                         args: (("labels" long: "labels" short: #\l own-help: "own-help-actions-runners-labels")))
                         ("add" own: #t json: #t own-about: "own-help-cmd-admin-runners-add"
                          args: (("name" required: #t own-help: "own-help-admin-runner_name")
                                 ("description" long: "description" short: #\d own-help: "own-help-admin-description")

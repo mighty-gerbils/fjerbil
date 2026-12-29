@@ -215,6 +215,21 @@ fjerb actions secrets create TOKEN abc \-\-org mighty\-gerbils
 .PP
 \f[CR]runners add\f[R] prints a uuid and a token, which go into the
 runner\(aqs configuration.
+\f[CR]runners list \-\-all\f[R] has every runner that works for the
+repository, wherever it belongs.
+.PP
+When a job doesn\(aqt start, \f[CR]runners jobs\f[R] says why: no runner
+has the labels that it wants, or those that do are offline or at work.
+\f[CR]\-\-labels\f[R] shows only what a runner with these labels could
+do:
+.IP
+.EX
+fjerb actions runners jobs
+fjerb actions runners jobs \-\-org mighty\-gerbils \-\-labels docker,arm64
+.EE
+.PP
+\f[CR]admin runners jobs\f[R] has those of the whole forge.
+A job that waits for another job isn\(aqt in the list.
 .PP
 A check of your own, from a script or another CI, goes to a commit with
 \f[CR]repo set\-check main lint success\f[R], and \f[CR]repo checks\f[R]
@@ -3558,7 +3573,8 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 .PP
 \f[CR]fjerb actions runners [OPTIONS] <COMMAND>\f[R]
 .PP
-Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R].
+Commands: \f[CR]list\f[R], \f[CR]jobs\f[R], \f[CR]add\f[R],
+\f[CR]delete\f[R].
 .TP
 \f[CR]\-o, \-\-org <ORG>\f[R]
 Those of this organisation instead
@@ -3572,6 +3588,28 @@ Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
 \f[I]Not in fj.\f[R] List them.
 .PP
 \f[CR]fjerb actions runners list [OPTIONS]\f[R]
+.TP
+\f[CR]\-a, \-\-all\f[R]
+Also those of the organisation and of the whole forge that work for it
+.TP
+\f[CR]\-o, \-\-org <ORG>\f[R]
+Those of this organisation instead
+.TP
+\f[CR]\-\-mine\f[R]
+Your own, for all of your repositories
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R] and
+\f[CR]\-r, \-\-repo <REPO>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS actions runners jobs
+\f[I]Not in fj.\f[R] List the jobs that wait for a runner, with the
+reason, and those that run.
+.PP
+\f[CR]fjerb actions runners jobs [OPTIONS]\f[R]
+.TP
+\f[CR]\-l, \-\-labels <LABELS>\f[R]
+Only jobs that a runner with these labels could do, such as docker,arm64
 .TP
 \f[CR]\-o, \-\-org <ORG>\f[R]
 Those of this organisation instead
@@ -6171,13 +6209,29 @@ Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
 .PP
 \f[CR]fjerb admin runners [OPTIONS] <COMMAND>\f[R]
 .PP
-Commands: \f[CR]list\f[R], \f[CR]add\f[R], \f[CR]delete\f[R].
+Commands: \f[CR]list\f[R], \f[CR]jobs\f[R], \f[CR]add\f[R],
+\f[CR]delete\f[R].
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .SS admin runners list
 \f[I]Not in fj.\f[R] List them.
 .PP
 \f[CR]fjerb admin runners list [OPTIONS]\f[R]
+.TP
+\f[CR]\-a, \-\-all\f[R]
+Also those of repositories, organisations and users
+.PP
+Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
+.PP
+Also \f[CR]\-\-json\f[R], not in fj: see Scripts and JSON.
+.SS admin runners jobs
+\f[I]Not in fj.\f[R] List the jobs that wait for a runner, with the
+reason, and those that run.
+.PP
+\f[CR]fjerb admin runners jobs [OPTIONS]\f[R]
+.TP
+\f[CR]\-l, \-\-labels <LABELS>\f[R]
+Only jobs that a runner with these labels could do, such as docker,arm64
 .PP
 Also \f[CR]\-R, \-\-remote <REMOTE>\f[R]: see Which repository.
 .PP

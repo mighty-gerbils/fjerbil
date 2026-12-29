@@ -1973,6 +1973,9 @@ msg-sync-done = 已将 {$count} 个提交同步到 {$branch}
 own-help-actions-scope-org = 改为此组织的
 own-help-actions-scope-mine = 改为您自己的，适用于您的所有仓库
 own-help-cmd-actions-runners-list = 列出运行器
+own-help-actions-runners-all = 同时列出可为其工作的组织及整个站点的运行器
+own-help-cmd-actions-runners-jobs = 列出等待运行器的作业及其原因，以及正在运行的作业
+own-help-actions-runners-labels = 仅列出具有这些标签的运行器能执行的作业，例如 docker,arm64
 own-help-actions-runners-name = 名称
 own-help-actions-runners-description = 用途
 own-help-actions-runners-ephemeral = 仅执行一个作业，之后移除
@@ -2000,6 +2003,7 @@ own-help-repo-checks-description = 简短说明
 own-help-repo-checks-url = 详情地址
 own-help-cmd-repo-set-check = 为提交报告您自己的检查
 msg-runners-none = 没有运行器
+msg-runners-no_jobs = 没有等待或正在运行的作业
 msg-runners-added = 已新建运行器 {$name}。请将以下内容写入其配置；令牌不会再次显示：
 msg-runners-deleted = 已删除运行器 {$id}
 msg-release-download-none = 此发行版没有匹配的文件
@@ -2013,6 +2017,15 @@ msg-runners-state = {$state ->
     [offline] 离线
     [idle] 空闲
     [active] 工作中
+   *[other] {$state}
+}
+msg-runners-job = {$state ->
+    [running] 正在运行
+    [none] 没有合适的运行器
+    [offline] 合适的运行器均离线
+    [active] 合适的运行器正忙
+    [idle] 有空闲的运行器
+    [waiting] 等待中
    *[other] {$state}
 }
 
@@ -2115,6 +2128,7 @@ own-help-cmd-admin-tokens-create = 创建并输出令牌，之后不再显示
 own-help-cmd-admin-tokens-delete = 删除令牌
 own-help-admin-id = 列表中名称前的编号
 own-help-cmd-admin-runners-list = 列出运行器
+own-help-admin-runners-all = 同时列出仓库、组织和用户的运行器
 own-help-admin-runner_name = 名称
 own-help-admin-description = 用途
 own-help-admin-ephemeral = 仅执行一个作业，之后移除
