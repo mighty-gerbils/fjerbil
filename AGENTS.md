@@ -118,6 +118,8 @@ With containers: the real `fj` runs in `fjerbil-real` (`Containerfile.test`, hos
 
 FreeBSD runs no program from memory: `fexecve` of a `memfd` is EBADF there (14.5). The launcher unpacks to the program's own addresses and jumps in, as on Linux, and has no other way there if that isn't allowed. It has no C library (`tools/pack/freebsd.c`): with FreeBSD's it was 685 KB.
 
+`tools/gerbil-bsd.sh` also worked unchanged on FreeBSD 15.1 (drew-Web, 2026-12-28: 25 minutes with 8 processors), and Capable's tests pass with that Gerbil. It leaves out Gerbil's tools, which we don't need; for `gerbil build` see `gerbil/references/freebsd.md` in `mighty-gerbils/skills`, a page that others follow, so tell drew-Web when the script changes.
+
 NetBSD 11.1 on x86-64: compiles, starts and speaks TLS; 13.8 MB, 2.6 as `.tar.xz` (the launcher doesn't know how it starts a program). The test suites didn't run there.
 
 OpenBSD 7.9 on x86-64: Gerbil compiles with what is in `tools/gerbil-bsd.sh`, but our program doesn't link yet: `EVP_MAC_final` and others of OpenSSL 3 are undefined, as if the linker took the system's LibreSSL although `-L` names our library first (2026-12-26, not found out why). Its GCC wants `-nopie`, its `objcopy` breaks new libraries, and Gambit needs `ulimit -d unlimited`.
