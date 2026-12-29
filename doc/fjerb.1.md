@@ -6726,7 +6726,7 @@ fjerb needs no other programs, not even git. It uses `ssh` for SSH addresses, `g
 
 fjerb keeps fj's commands and adds its own. When it's started under the name `fj`, through a link, it calls itself that.
 
-`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.25.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
+`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.26.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
 
 Better, on purpose:
 
@@ -6743,7 +6743,7 @@ Better, on purpose:
 - When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
-- To servers it calls itself `fjerb/0.25.0`, also under the name `fj`.
+- To servers it calls itself `fjerb/0.26.0`, also under the name `fj`.
 - No `Location: src/….rs` under errors.
 - On a terminal, what others wrote can't command it: characters that would move the cursor, clear the screen or change the window's title are left out of titles, texts and names. fj prints them. Files, diffs and logs of runs are shown as they are, and a pipe or a file gets everything as it was written.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.

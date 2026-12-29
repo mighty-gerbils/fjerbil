@@ -24,7 +24,7 @@ tar -xf fjerb-netbsd-x86_64.tar.xz -C ~/.local/bin
 tar --hfsCompression -xf fjerb-macos-arm64.tar.xz -C ~/.local/bin
 ```
 
-The ones for Linux and FreeBSD are packed, 2.4 to 2.9 MB. On a Mac, with `--hfsCompression`, the file system keeps the program compressed: 5 MB instead of 16 or 17. `cp` would write it out in full.
+The ones for Linux and FreeBSD are packed, 2.4 to 3.0 MB. On a Mac, with `--hfsCompression`, the file system keeps the program compressed: 5 MB instead of 16 or 17. `cp` would write it out in full.
 
 ## Build
 
