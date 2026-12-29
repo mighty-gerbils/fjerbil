@@ -46,12 +46,12 @@
     (when (and (pair? groups) (pair? l)) (say-err "admin-quota-refused" 'user user 'what (join l ", ")))))
 (def (above s) (cond ((equal? s "git:all") '("all")) ((or (equal? s "repos:all") (equal? s "git:lfs")) '("git:all" "all")) ((starts? s "assets:attachments:") '("assets:attachments:all" "assets:all" "all")) (else '("assets:all" "all"))))
 
-;; 500MB, 1.5G, 2GiB, 1000 or unlimited, in bytes; as shown, a kB is 1000
+;; 500MB, 1.5G, 2GiB, 1000 or unlimited, in bytes; as shown, a kB is 1000. Without expt: it brings Gambit's logarithms, roots and complex numbers into the program
 (def (bytes s)
   (def (wrong) (bail "admin-quota-size" 'size s))
   (if (equal? (string-downcase s) "unlimited") -1
       (let* ((n (let loop ((i 0)) (if (and (< i (string-length s)) (or (char<=? #\0 (string-ref s i) #\9) (char=? (string-ref s i) #\.))) (loop (+ i 1)) i))) (unit (string-downcase (trim (from s n))))
              (x (and (> n 0) (not (memv (string-ref s 0) '(#\.))) (not (char=? (string-ref s (- n 1)) #\.)) (string->number (upto s n))))
              (f (cond ((member unit '("" "b")) 1) ((and (memv (string-ref unit 0) '(#\k #\m #\g #\t)) (member (from unit 1) '("" "b" "ib")))
-                       (expt (if (ends? unit "ib") 1024 1000) (cdr (assv (string-ref unit 0) '((#\k . 1) (#\m . 2) (#\g . 3) (#\t . 4)))))) (else #f))))
+                       (let (k (if (ends? unit "ib") 1024 1000)) (let loop ((c (string-ref unit 0)) (l '(#\k #\m #\g #\t)) (f k)) (if (eqv? c (car l)) f (loop c (cdr l) (* f k)))))) (else #f))))
         (if (and x f) (let (b (inexact->exact (round (* x f)))) (if (< b 9223372036854775807) b (wrong))) (wrong)))))
