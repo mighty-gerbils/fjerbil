@@ -7,6 +7,7 @@ It's a child of `fj`: it has and keeps `fj`'s commands, and adds what they lack 
 - **The same commands.** Every command and option of `fj` 0.7.0, with the same output, errors and exit codes, in English, German and Chinese, and the same help where `fj` has any.
 - **The same files.** It reads and writes `fj`'s own `keys.json` and `client_ids`: if you are signed in with `fj`, you are with `fjerb`. A program or link named `fj` calls itself `fj`.
 - **One file.** A static program for Linux (x86-64, ARM64, riscv64, armv7, x86, ppc64le, s390x, loongarch64), FreeBSD (x86-64, ARM64) and NetBSD (x86-64), that needs no libraries, and one for macOS that needs only the system's. In Windows the Linux one runs in WSL2. It does the git work itself, so `git` needn't be installed. `ssh` and `gpg` are used by the commands that need them.
+- **What `fj` lacks.** `--json` for scripts and `fjerb api` for the whole API; runs, logs and artifacts of Actions, runners, and why a job waits; reviews with comments on lines; notifications and a dashboard; protected branches, webhooks, packages, quotas, and administration of a forge; several accounts, and settings per repository. The [manual](doc/fjerb.1.md) describes it all.
 - **Checked against the original.** The tests do the same things with the real `fj` and with this one, each on its own Forgejo, and compare every answer.
 
 ## Install
@@ -35,7 +36,7 @@ tools/build.sh static      # a few minutes
 cp .static/bin/fjerb ~/.local/bin/
 ```
 
-That is 51 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` and, packed, `.small/bin/fjerb-packed`; what GitHub builds, with an OpenSSL and a Gambit runtime of our own, is 12.6 MB, and 2.6 packed. A small program is a goal: [AGENTS.md](AGENTS.md#size) has the size of each version. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that lets a program make memory executable, or start one from memory (`vm.memfd_noexec` below 2), as is usual. The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
+That is 51 MB. `tools/build.sh small` takes a quarter of an hour and 8 GB of memory, and leaves out the code that is never used: `.small/bin/fjerb` and, packed, `.small/bin/fjerb-packed`; what GitHub builds, with an OpenSSL and a Gambit runtime of our own, is 13.0 MB, and 2.5 packed. A small program is a goal: [AGENTS.md](AGENTS.md#size) has the size of each version. The packed one unpacks itself into memory each time it starts, which takes a few hundredths of a second; it needs a Linux that lets a program make memory executable, or start one from memory (`vm.memfd_noexec` below 2), as is usual. The image for it: `podman build -t localhost/fjerbil-pack -f Containerfile.pack`.
 
 Then as with `fj`: `fjerb auth login`, `fjerb repo view`, `fjerb issue search`, `fjerb completion bash`.
 

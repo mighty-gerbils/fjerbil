@@ -126,6 +126,12 @@ With `view --wait` and `logs --follow` the exit status is 1 when the run didn't 
 
 Logs come without the time in front of each line; `--time` keeps it. Jobs that run at the same time are followed one after the other.
 
+`runs rerun` runs all of it again, and with `--failed` only the jobs that failed or were cancelled:
+
+    fjerb actions runs rerun --failed
+
+`runs cancel` stops a run. `artifacts list` shows the files that a run left behind, and `artifacts download NAME` gets one as a ZIP file.
+
 Forgejo 16 doesn't tell the steps of a job and can't run one again; that needs Forgejo 17.
 
 Runners, variables and secrets belong to a repository, or with `--org` to an organisation, or with `--mine` to you and all of your repositories:
@@ -188,7 +194,14 @@ A line is counted as in the new file, and with `^` as in the old one. It has to 
     fjerb pr review 12 dismiss ann --message "Fixed since"
     fjerb pr review 12 unrequest bob
 
-When you began a review on the web page and didn't send it, the next one from here is added to it and sends both.
+A review can grow comment by comment before anybody sees it. `draft` collects them, without options shows them, and the next verdict sends all of them:
+
+    fjerb pr review 12 draft --line "src/main.ss:40:This can fail"
+    fjerb pr review 12 draft --line "src/util.ss:7:Is this still used?"
+    fjerb pr review 12 draft
+    fjerb pr review 12 request-changes --body "Two things"
+
+`draft --rm` takes out one comment and `draft --discard` all of them. A review that you began on the web page and didn't send is the same draft.
 
 ## ISSUES
 
@@ -201,8 +214,13 @@ When you began a review on the web page and didn't send it, the next one from he
     fjerb issue due 12 2027-01-31
     fjerb issue time add 12 1h30m
     fjerb issue timeline 12
+    fjerb issue pin 12 --position 1
 
 `delete` deletes for good, so it asks first, unless you give `--yes`. `delete`, `attach` and `react` can also mean a comment: `--comment 0` is the first one.
+
+`search --unblocked` leaves out what waits for another issue that is still open, as `issue depend` says. It can go together with `--unassigned`, to find something to work on.
+
+`attachments` lists, renames and deletes attached files. `pinned` shows the pinned issues in their order. `subscribe` gives you notifications about an issue, and `subscribers` shows who subscribed.
 
 `time start` and `time stop` work like a stopwatch and add the time in between. `time running` shows the ones that are running, in any repository.
 
@@ -6765,6 +6783,9 @@ Print a script that lets a shell complete commands and options.
 
 ## ENVIRONMENT
 
+`FJERB_HOST`, `FJERB_TOKEN`, `FJERB_ACCOUNT`
+:   Not in fj: the server, a token for it, and which account. See [Settings](#settings).
+
 `FJ_FALLBACK_HOST`
 :   The address of the Forgejo to use when nothing else says which, such as `https://codeberg.org`.
 
@@ -6791,6 +6812,12 @@ Print a script that lets a shell complete commands and options.
 `~/.local/share/forgejo-cli/keys.json`
 :   Who is signed in where, with the tokens: keep it to yourself. It's the same file as fj's, so signing in with one is signing in with both.
 
+`~/.local/share/forgejo-cli/accounts.json`
+:   Not in fj: your other accounts, with their tokens. See [Signing in](#signing-in).
+
+`~/.gitconfig`, `.git/config`
+:   The settings of `fjerb config`, and git's own. See [Settings](#settings).
+
 `~/.config/forgejo-cli/client_ids`, `/etc/fj/client_ids`
 :   For `auth login` on a Forgejo that fjerb doesn't know: a line for each, with the host and the client id of the OAuth application that was made for it. `#` begins a comment.
 
@@ -6803,7 +6830,7 @@ fjerb needs no other programs, not even git. It uses `ssh` for SSH addresses, `g
 
 fjerb keeps fj's commands and adds its own. When it's started under the name `fj`, through a link, it calls itself that.
 
-`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.26.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
+`fjerb version` says its own version, and that of the fj whose commands it has: `fjerb 0.27.0 (fj 0.7.0)`. Under the name `fj` it says `fj v0.7.0`, as fj does. `--check` looks for a newer release of fjerb on git.cons.io, or, under the name `fj`, of fj on codeberg.org.
 
 Better, on purpose:
 
@@ -6817,10 +6844,10 @@ Better, on purpose:
 - In a new repository without commits, commands about its remote work. fj stops because the branch isn't there yet.
 - A forge can be below a path, as in `https://example.com/forge`. fj drops the path.
 - `user orgs` says that you're in no organisation. fj prints the name of the message.
-- When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`, or `status code 409`.
+- When a server refuses something, as with a token that may not do it, you see the server's reason. fj often says only `unexpected status code 403`, or `status code 409`. If the server repeats an address with a password in it, the password is left out.
 - The editor always gets the text. fj now and then opens it on an empty file, before the text is written.
 - An issue form takes negative numbers, and keeps what you typed as it is instead of putting backslashes in it.
-- To servers it calls itself `fjerb/0.26.0`, also under the name `fj`.
+- To servers it calls itself `fjerb/0.27.0`, also under the name `fj`.
 - No `Location: src/….rs` under errors.
 - On a terminal, what others wrote can't command it: characters that would move the cursor, clear the screen or change the window's title are left out of titles, texts and names. fj prints them. Files, diffs and logs of runs are shown as they are, and a pipe or a file gets everything as it was written.
 - `release asset download` warns when the server sent a web page instead of the file, as a check for bots does. fj saves the page and says nothing.

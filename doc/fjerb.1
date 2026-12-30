@@ -1,6 +1,6 @@
 .\" Made from fjerb.1.md by tools/manual.py
 .\"
-.TH "FJERB" "1" "" "fjerb 0.26.0 (fj 0.7.0)" "Forgejo from the command line"
+.TH "FJERB" "1" "" "fjerb 0.27.0 (fj 0.7.0)" "Forgejo from the command line"
 .SH NAME
 fjerb \- work with a Forgejo from the command line
 .SH SYNOPSIS
@@ -200,6 +200,17 @@ Logs come without the time in front of each line; \f[CR]\-\-time\f[R]
 keeps it.
 Jobs that run at the same time are followed one after the other.
 .PP
+\f[CR]runs rerun\f[R] runs all of it again, and with
+\f[CR]\-\-failed\f[R] only the jobs that failed or were cancelled:
+.IP
+.EX
+fjerb actions runs rerun \-\-failed
+.EE
+.PP
+\f[CR]runs cancel\f[R] stops a run.
+\f[CR]artifacts list\f[R] shows the files that a run left behind, and
+\f[CR]artifacts download NAME\f[R] gets one as a ZIP file.
+.PP
 Forgejo 16 doesn\(aqt tell the steps of a job and can\(aqt run one
 again; that needs Forgejo 17.
 .PP
@@ -313,8 +324,21 @@ fjerb pr review 12 dismiss ann \-\-message \(dqFixed since\(dq
 fjerb pr review 12 unrequest bob
 .EE
 .PP
-When you began a review on the web page and didn\(aqt send it, the next
-one from here is added to it and sends both.
+A review can grow comment by comment before anybody sees it.
+\f[CR]draft\f[R] collects them, without options shows them, and the next
+verdict sends all of them:
+.IP
+.EX
+fjerb pr review 12 draft \-\-line \(dqsrc/main.ss:40:This can fail\(dq
+fjerb pr review 12 draft \-\-line \(dqsrc/util.ss:7:Is this still used?\(dq
+fjerb pr review 12 draft
+fjerb pr review 12 request\-changes \-\-body \(dqTwo things\(dq
+.EE
+.PP
+\f[CR]draft \-\-rm\f[R] takes out one comment and
+\f[CR]draft \-\-discard\f[R] all of them.
+A review that you began on the web page and didn\(aqt send is the same
+draft.
 .SH ISSUES
 \f[I]Not in fj.\f[R] To Forgejo a pull request is an issue too, so all
 of these work with a pull request\(aqs number as well:
@@ -327,12 +351,23 @@ fjerb issue react 12 heart
 fjerb issue due 12 2027\-01\-31
 fjerb issue time add 12 1h30m
 fjerb issue timeline 12
+fjerb issue pin 12 \-\-position 1
 .EE
 .PP
 \f[CR]delete\f[R] deletes for good, so it asks first, unless you give
 \f[CR]\-\-yes\f[R].
 \f[CR]delete\f[R], \f[CR]attach\f[R] and \f[CR]react\f[R] can also mean
 a comment: \f[CR]\-\-comment 0\f[R] is the first one.
+.PP
+\f[CR]search \-\-unblocked\f[R] leaves out what waits for another issue
+that is still open, as \f[CR]issue depend\f[R] says.
+It can go together with \f[CR]\-\-unassigned\f[R], to find something to
+work on.
+.PP
+\f[CR]attachments\f[R] lists, renames and deletes attached files.
+\f[CR]pinned\f[R] shows the pinned issues in their order.
+\f[CR]subscribe\f[R] gives you notifications about an issue, and
+\f[CR]subscribers\f[R] shows who subscribed.
 .PP
 \f[CR]time start\f[R] and \f[CR]time stop\f[R] work like a stopwatch and
 add the time in between.
@@ -6894,6 +6929,10 @@ It didn\(aqt; standard error says why.
 The command line isn\(aqt right.
 .SH ENVIRONMENT
 .TP
+\f[CR]FJERB_HOST\f[R], \f[CR]FJERB_TOKEN\f[R], \f[CR]FJERB_ACCOUNT\f[R]
+Not in fj: the server, a token for it, and which account.
+See Settings.
+.TP
 \f[CR]FJ_FALLBACK_HOST\f[R]
 The address of the Forgejo to use when nothing else says which, such as
 \f[CR]https://codeberg.org\f[R].
@@ -6928,6 +6967,14 @@ Who is signed in where, with the tokens: keep it to yourself.
 It\(aqs the same file as fj\(aqs, so signing in with one is signing in
 with both.
 .TP
+\f[CR]\(ti/.local/share/forgejo\-cli/accounts.json\f[R]
+Not in fj: your other accounts, with their tokens.
+See Signing in.
+.TP
+\f[CR]\(ti/.gitconfig\f[R], \f[CR].git/config\f[R]
+The settings of \f[CR]fjerb config\f[R], and git\(aqs own.
+See Settings.
+.TP
 \f[CR]\(ti/.config/forgejo\-cli/client_ids\f[R], \f[CR]/etc/fj/client_ids\f[R]
 For \f[CR]auth login\f[R] on a Forgejo that fjerb doesn\(aqt know: a
 line for each, with the host and the client id of the OAuth application
@@ -6947,7 +6994,7 @@ When it\(aqs started under the name \f[CR]fj\f[R], through a link, it
 calls itself that.
 .PP
 \f[CR]fjerb version\f[R] says its own version, and that of the fj whose
-commands it has: \f[CR]fjerb 0.26.0 (fj 0.7.0)\f[R].
+commands it has: \f[CR]fjerb 0.27.0 (fj 0.7.0)\f[R].
 Under the name \f[CR]fj\f[R] it says \f[CR]fj v0.7.0\f[R], as fj does.
 \f[CR]\-\-check\f[R] looks for a newer release of fjerb on git.cons.io,
 or, under the name \f[CR]fj\f[R], of fj on codeberg.org.
@@ -6996,6 +7043,8 @@ When a server refuses something, as with a token that may not do it, you
 see the server\(aqs reason.
 fj often says only \f[CR]unexpected status code 403\f[R], or
 \f[CR]status code 409\f[R].
+If the server repeats an address with a password in it, the password is
+left out.
 .IP \(bu 2
 The editor always gets the text.
 fj now and then opens it on an empty file, before the text is written.
@@ -7003,7 +7052,7 @@ fj now and then opens it on an empty file, before the text is written.
 An issue form takes negative numbers, and keeps what you typed as it is
 instead of putting backslashes in it.
 .IP \(bu 2
-To servers it calls itself \f[CR]fjerb/0.26.0\f[R], also under the name
+To servers it calls itself \f[CR]fjerb/0.27.0\f[R], also under the name
 \f[CR]fj\f[R].
 .IP \(bu 2
 No \f[CR]Location: src/\&....rs\f[R] under errors.
