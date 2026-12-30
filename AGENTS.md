@@ -48,6 +48,7 @@ A small program is one of our goals: Drew wants what we give away as small as it
 | 0.24.0 | 2,512,536 | 12,768,360 | webhooks of organisations and users, whom an organisation blocks |
 | 0.25.0 | 2,511,728 | 12,818,248 | webhooks of the whole forge, OAuth applications |
 | 0.26.0 | 2,528,216 | 12,911,176 | `admin quota` |
+| 0.27.0 | 2,538,200 | 12,954,312 | `runners jobs`, `--for`, the server's reasons |
 
 What makes it small, in `build.ss` and `tools/`:
 
@@ -65,19 +66,19 @@ What makes it small, in `build.ss` and `tools/`:
 - `-fno-schedule-insns2 -fno-reorder-blocks`: the code is as long as before, but more regular: −94 KB packed (2.2%), and no slower that we could measure.
 - `tools/pack/filter.h`: before compressing, a call in the code says where its target is instead of how far away, so calls of the same function look the same. The launcher undoes it. −143 KB packed (3.2%) on x86-64, for 1 or 2 ms at each start; −193 KB with one frame on ARM64. An address in the data says how far it is from the one before: −201 KB (4.7%) on 0.19.0, −153 KB on a smaller program. `xz` has only the first, for the Macs' archives (`--x86`, `--arm64`): −73 KB for Intel, −224 KB for Apple Silicon.
 
-The other systems, 0.21.0; 0.19.0 is without what `less.py` leaves out. The filter for calls takes 112 KB (riscv64) to 192 KB (s390x) off, measured on 0.19.0 with one frame:
+The other systems, 0.27.0; 0.19.0 is without what `less.py` leaves out. The filter for calls takes 112 KB (riscv64) to 192 KB (s390x) off, measured on 0.19.0 with one frame:
 
 | | Packed | Unpacked | Packed, 0.19.0 |
 | --- | ---: | ---: | ---: |
-| Linux, riscv64 | 2,369,608 | 11,116,688 | 3,740,632 |
-| Linux, loongarch64 | 2,399,152 | 12,369,008 | 3,867,264 |
-| Linux, armv7 | 2,453,488 | 8,973,784 | 4,117,212 |
-| Linux, s390x | 2,533,488 | 13,970,568 | 4,109,072 |
-| Linux, x86 (with SSE2) | 2,691,748 | 11,191,736 | 4,403,884 |
-| Linux, ppc64le | 2,946,640 | 14,662,904 | 4,653,912 |
-| FreeBSD, x86-64 | 2,824,864 | 13,520,144 | 4,634,576 |
-| FreeBSD, ARM64 | 2,674,328 | 12,804,312 | 4,230,880 |
-| NetBSD, x86-64 (`.tar.xz`) | 2,631,972 | 13,760,536 | 4,132,000 |
+| Linux, riscv64 | 2,403,152 | 11,429,696 | 3,740,632 |
+| Linux, loongarch64 | 2,432,176 | 12,694,304 | 3,867,264 |
+| Linux, armv7 | 2,487,280 | 9,226,808 | 4,117,212 |
+| Linux, s390x | 2,571,760 | 14,324,536 | 4,109,072 |
+| Linux, x86 (with SSE2) | 2,732,708 | 11,462,168 | 4,403,884 |
+| Linux, ppc64le | 2,985,296 | 14,988,200 | 4,653,912 |
+| FreeBSD, x86-64 | 2,864,768 | 13,854,896 | 4,634,576 |
+| FreeBSD, ARM64 | 2,712,672 | 13,121,640 | 4,230,880 |
+| NetBSD, x86-64 (`.tar.xz`) | 2,682,280 | 14,095,288 | 4,132,000 |
 
 A build of the same sources (but for the version number) was 5,150,056 an hour before 0.18.2: 20 KB less, and we don't know why. Perhaps it matters which modules were compiled again.
 
